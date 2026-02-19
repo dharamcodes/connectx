@@ -1,0 +1,13 @@
+{
+  "clusters": [
+    {
+      "id": "smbd5y3",
+      "name": "Local1",
+      "bootstrap_servers": "Local",
+      "security_protocol": "Plaintext",
+      "auth": "None",
+      "environment": "Local",
+      "color": null
+    }
+  ]
+}

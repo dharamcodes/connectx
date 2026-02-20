@@ -2,7 +2,7 @@ import React from 'react';
 import {
     Dialog, DialogTitle, DialogContent, DialogActions, Stack, Typography, Chip, Box, Button, alpha, Alert, useTheme
 } from '@mui/material';
-import { Replay as ReplayIcon } from '@mui/icons-material';
+import { ReplayRounded as ReplayIcon } from '@mui/icons-material';
 import { HistoryEntry, tryFormatJson } from '../types';
 
 interface MessageDetailDialogProps {

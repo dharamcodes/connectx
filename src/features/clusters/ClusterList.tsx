@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
     Box, Typography, Card, CardContent, Stack, Button, Grid
 } from '@mui/material';
-import { Settings as SettingsIcon, Add as AddIcon, Cable as EmptyIcon } from '@mui/icons-material';
+import { SettingsRounded as SettingsIcon, AddRounded as AddIcon, CableRounded as EmptyIcon } from '@mui/icons-material';
 import { useKafka } from '../../store/KafkaContext';
 import { Cluster, INITIAL_FORM_STATE } from './types';
 import { useClusters } from './hooks/useClusters';
@@ -46,7 +46,7 @@ const ClusterList: React.FC = () => {
             name: cluster.name,
             env: cluster.environment,
             bootstrap: cluster.bootstrap_servers,
-            protocol: cluster.security_protocol,
+            protocol: cluster.security_protocol as any,
             tabIndex: authType === 'None' ? 0 : 1,
             saslMech: authType === 'None' ? 'SaslScram512' : authType,
             saslUser: user,

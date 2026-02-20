@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card, CardContent, Typography, Box, Chip, alpha, useTheme } from '@mui/material';
-import { TrendingUp, TrendingDown } from '@mui/icons-material';
+import { TrendingUpRounded as TrendingUp, TrendingDownRounded as TrendingDown } from '@mui/icons-material';
 import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 
 interface PerformanceStatsProps {

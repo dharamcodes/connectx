@@ -1,6 +1,6 @@
 import React from 'react';
 import { Box, Typography, Chip, Button, IconButton, useTheme, alpha } from '@mui/material';
-import { Refresh as RefreshIcon, CloudQueue as CloudIcon } from '@mui/icons-material';
+import { RefreshRounded as RefreshIcon, CloudQueueRounded as CloudIcon } from '@mui/icons-material';
 
 interface DashboardHeaderProps {
     clusterName: string;

@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import {
-    Box, Typography, List, IconButton, CircularProgress, alpha, Stack, Button
+    Box, Typography, List, IconButton, CircularProgress, Button
 } from '@mui/material';
-import { Add as AddIcon } from '@mui/icons-material';
+import { AddRounded as AddIcon } from '@mui/icons-material';
 import { useKafka } from '../../store/KafkaContext';
 import { Cluster } from './types';
 import { useClusters } from './hooks/useClusters';
@@ -85,7 +85,7 @@ const ClusterSidebar: React.FC = () => {
             <ClusterModal
                 open={modalOpen}
                 onClose={() => setModalOpen(false)}
-                onSave={saveCluster}
+                onSave={async (c, e) => { await saveCluster(c, e); }}
                 clusterToEdit={editingCluster}
             />
 

@@ -1,9 +1,6 @@
 import React from 'react';
 import { Card, CardContent, Stack, Box, Typography, Chip, Button, IconButton, CircularProgress } from '@mui/material';
-import {
-    Storage as ClusterIcon, Link as ConnectIcon, LinkOff as DisconnectIcon,
-    Edit as EditIcon, Delete as DeleteIcon
-} from '@mui/icons-material';
+import { StorageRounded as ClusterIcon, LinkRounded as ConnectIcon, LinkOffRounded as DisconnectIcon, EditRounded as EditIcon, DeleteRounded as DeleteIcon } from '@mui/icons-material';
 import { Cluster } from '../types';
 
 interface ClusterCardProps {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Stack, Box, Typography, IconButton, CircularProgress, alpha, useTheme } from '@mui/material';
-import { Refresh as RefreshIcon, Storage as ClusterIcon } from '@mui/icons-material';
+import { RefreshRounded as RefreshIcon, StorageRounded as ClusterIcon } from '@mui/icons-material';
 
 interface ConnectionHeaderProps {
     clusterName: string;

@@ -8,7 +8,7 @@ import {
     useMediaQuery,
     useTheme
 } from '@mui/material';
-import { Menu as MenuIcon } from '@mui/icons-material';
+import { MenuRounded as MenuIcon } from '@mui/icons-material';
 import ClusterSidebar from '../clusters/ClusterSidebar';
 import TopicList from '../topics/TopicList';
 import { useKafka } from '../../store/KafkaContext';

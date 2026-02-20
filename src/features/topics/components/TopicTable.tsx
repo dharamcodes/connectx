@@ -14,11 +14,7 @@ import {
     TablePagination,
     Stack
 } from '@mui/material';
-import {
-    RemoveRedEye as ViewIcon,
-    Edit as EditIcon,
-    Delete as DeleteIcon
-} from '@mui/icons-material';
+import { RemoveRedEyeRounded as ViewIcon, EditRounded as EditIcon, DeleteRounded as DeleteIcon } from '@mui/icons-material';
 import { Topic } from '../types';
 
 interface TopicTableProps {
@@ -36,7 +32,6 @@ interface TopicTableProps {
 
 export const TopicTable: React.FC<TopicTableProps> = ({
     topics,
-    loading,
     onViewDetails,
     onEdit,
     onDelete,

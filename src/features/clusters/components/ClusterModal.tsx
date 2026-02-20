@@ -35,7 +35,7 @@ export const ClusterModal: React.FC<ClusterModalProps> = ({ open, onClose, onSav
                     name: clusterToEdit.name,
                     env: clusterToEdit.environment,
                     bootstrap: clusterToEdit.bootstrap_servers,
-                    protocol: clusterToEdit.security_protocol,
+                    protocol: clusterToEdit.security_protocol as any,
                     tabIndex: authType === 'None' ? 0 : 1,
                     saslMech: authType === 'None' ? 'SaslScram512' : authType,
                     saslUser: user,

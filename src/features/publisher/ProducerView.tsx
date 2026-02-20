@@ -70,6 +70,7 @@ const ProducerView: React.FC = () => {
             setHistPage(0);
             if (res.success) {
                 setFeedback({ type: 'success', text: `✅ Delivered → partition ${res.result.partition}, offset ${res.result.offset}` });
+                refreshTopicStats();
             } else {
                 setFeedback({ type: 'error', text: `❌ ${res.error}` });
             }

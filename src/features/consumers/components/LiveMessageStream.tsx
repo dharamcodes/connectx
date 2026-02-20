@@ -3,12 +3,7 @@ import {
     Card, CardContent, Stack, Typography, Box, Table, TableBody, TableCell,
     TableHead, TableRow, TablePagination, CircularProgress, IconButton, Tooltip, alpha, useTheme
 } from '@mui/material';
-import {
-    Circle as DotIcon,
-    Stop as StopIcon,
-    DeleteSweep as ClearIcon,
-    Visibility as ViewIcon
-} from '@mui/icons-material';
+import { CircleRounded as DotIcon, StopRounded as StopIcon, DeleteSweepRounded as ClearIcon, VisibilityRounded as ViewIcon } from '@mui/icons-material';
 import { ConsumedMessage } from '../../../store/KafkaContext';
 
 interface LiveMessageStreamProps {

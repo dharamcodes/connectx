@@ -1,10 +1,10 @@
 import React from 'react';
 import {
-    Card, CardContent, Stack, Typography, Box, IconButton, Tooltip,
+    Card, CardContent, Stack, Typography, Box, IconButton,
     Table, TableBody, TableCell, TableHead, TableRow, TablePagination,
     Chip, alpha, CircularProgress, useTheme
 } from '@mui/material';
-import { BarChart as BarChartIcon, Refresh as RefreshIcon } from '@mui/icons-material';
+import { BarChartRounded as BarChartIcon, RefreshRounded as RefreshIcon } from '@mui/icons-material';
 import { TopicStat } from '../types';
 
 interface TopicStatsTableProps {

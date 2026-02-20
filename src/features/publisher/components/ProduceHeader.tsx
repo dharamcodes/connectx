@@ -3,7 +3,7 @@ import {
     Card, CardContent, Stack, Typography, FormControl, InputLabel,
     Select, MenuItem, SelectChangeEvent, Chip, Box, alpha
 } from '@mui/material';
-import { Place as PlaceIcon, Compress as CompressionIcon } from '@mui/icons-material';
+import { PlaceRounded as PlaceIcon, CompressRounded as CompressionIcon } from '@mui/icons-material';
 import { Topic, COMPRESSIONS } from '../types';
 
 interface ProduceHeaderProps {

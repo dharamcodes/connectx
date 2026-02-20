@@ -1,6 +1,6 @@
 import React from 'react';
 import { Stack, TextField, InputAdornment, Button, Typography, Box } from '@mui/material';
-import { Search as SearchIcon, Add as AddIcon } from '@mui/icons-material';
+import { SearchRounded as SearchIcon, AddRounded as AddIcon } from '@mui/icons-material';
 
 interface TopicHeaderProps {
     searchTerm: string;

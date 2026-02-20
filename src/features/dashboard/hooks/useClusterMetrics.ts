@@ -55,7 +55,7 @@ export const useClusterMetrics = (timeRange: string = '1h') => {
         if (metricsHistory.length < 2) return 0;
         const current = metricsHistory[metricsHistory.length - 1].throughput;
         const prev = metricsHistory[metricsHistory.length - 2].throughput;
-        if (prev === 0) return 0;
+        if (prev === 0) return current > 0 ? 100 : 0;
         return ((current - prev) / prev) * 100;
     }, [metricsHistory]);
 

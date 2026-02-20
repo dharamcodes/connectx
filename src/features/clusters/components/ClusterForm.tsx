@@ -2,7 +2,7 @@ import React from 'react';
 import {
     Stack, TextField, MenuItem, Tabs, Tab, InputAdornment, IconButton
 } from '@mui/material';
-import { Visibility as VisibilityIcon, VisibilityOff as VisibilityOffIcon } from '@mui/icons-material';
+import { VisibilityRounded as VisibilityIcon, VisibilityOffRounded as VisibilityOffIcon } from '@mui/icons-material';
 import { PROTOCOLS, SASL_MECHANISMS } from '../types';
 
 interface ClusterFormProps {

@@ -3,11 +3,11 @@ import {
     Card, CardContent, Stack, Typography, Box, Tabs, Tab,
     TextField, IconButton, Button, Alert, CircularProgress, alpha
 } from '@mui/material';
-import {
-    DataObject as DataObjectIcon, Add as AddIcon,
-    Send as SendIcon, Clear as ClearIcon, TextFields as StringIcon,
-    Code as JsonIcon, Memory as BinaryIcon
-} from '@mui/icons-material';
+import { DataObjectRounded as DataObjectIcon, AddRounded as AddIcon, SendRounded as SendIcon, ClearRounded as ClearIcon, TextFieldsRounded as StringIcon, CodeRounded as JsonIcon, MemoryRounded as BinaryIcon } from '@mui/icons-material';
+import Editor from 'react-simple-code-editor';
+import Prism from 'prismjs';
+import 'prismjs/components/prism-json';
+import 'prismjs/themes/prism-tomorrow.css';
 import { Header } from '../types';
 
 interface ProduceMessageInputProps {
@@ -73,24 +73,67 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                     />
 
                     <Box sx={{ flex: '0 0 40%', minHeight: 150, display: 'flex', flexDirection: 'column' }}>
-                        <TextField
-                            fullWidth
-                            label="Message Value"
-                            required
-                            multiline
-                            minRows={5}
-                            maxRows={10}
-                            value={msgValue}
-                            onChange={(e) => onValueChange(e.target.value)}
-                            placeholder={
-                                formatIndex === 0 ? 'Hello World' :
-                                    formatIndex === 1 ? '{"id": 1, "action": "login", "user": "john"}' :
-                                        '48656c6c6f20576f726c64'
-                            }
-                            error={formatIndex === 1 && msgValue.length > 0 && (() => { try { JSON.parse(msgValue); return false; } catch { return true; } })()}
-                            helperText={formatIndex === 1 && msgValue.length > 0 && (() => { try { JSON.parse(msgValue); return ""; } catch { return "Invalid JSON format"; } })()}
-                            sx={{ flex: 1, '& .MuiInputBase-root': { height: '100%', alignItems: 'flex-start' }, '& .MuiInputBase-input': { overflow: 'auto' } }}
-                        />
+                        {formatIndex === 1 ? (
+                            <Box sx={{
+                                flex: 1,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                position: 'relative',
+                                borderRadius: 1,
+                                border: (theme) => `1px solid ${(() => { try { JSON.parse(msgValue || "{}"); return theme.palette.divider; } catch { return theme.palette.error.main; } })()}`,
+                                bgcolor: 'background.paper',
+                                overflow: 'hidden',
+                                '&:hover': {
+                                    borderColor: 'primary.main',
+                                }
+                            }}>
+                                <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ bgcolor: 'action.hover', px: 1.5, py: 0.75, borderBottom: '1px solid', borderColor: 'divider' }}>
+                                    <Typography variant="caption" fontWeight={700} color="text.secondary">Message Value (JSON)</Typography>
+                                    <Button
+                                        size="small"
+                                        onClick={() => {
+                                            try {
+                                                const formatted = JSON.stringify(JSON.parse(msgValue), null, 4);
+                                                onValueChange(formatted);
+                                            } catch (e) { }
+                                        }}
+                                        sx={{ fontSize: '0.65rem', minWidth: 0, py: 0.25 }}
+                                    >
+                                        Format
+                                    </Button>
+                                </Stack>
+                                <Box sx={{ flex: 1, overflow: 'auto', p: 1 }}>
+                                    <Editor
+                                        value={msgValue}
+                                        onValueChange={onValueChange}
+                                        highlight={(code: string) => Prism.highlight(code, Prism.languages.json, 'json')}
+                                        padding={10}
+                                        style={{
+                                            fontFamily: '"Fira code", "Fira Mono", monospace',
+                                            fontSize: 13,
+                                            minHeight: '100%',
+                                        }}
+                                        placeholder='{"key": "value"}'
+                                    />
+                                </Box>
+                                {msgValue.length > 0 && (() => { try { JSON.parse(msgValue); return null; } catch { return <Typography color="error" variant="caption" sx={{ px: 1, pb: 1 }}>Invalid JSON format</Typography>; } })()}
+                            </Box>
+                        ) : (
+                            <TextField
+                                fullWidth
+                                label="Message Value"
+                                required
+                                multiline
+                                minRows={5}
+                                maxRows={10}
+                                value={msgValue}
+                                onChange={(e) => onValueChange(e.target.value)}
+                                placeholder={
+                                    formatIndex === 0 ? 'Hello World' : '48656c6c6f20576f726c64'
+                                }
+                                sx={{ flex: 1, '& .MuiInputBase-root': { height: '100%', alignItems: 'flex-start' }, '& .MuiInputBase-input': { overflow: 'auto' } }}
+                            />
+                        )}
                     </Box>
 
                     <Box>

@@ -2,15 +2,7 @@ import React from 'react';
 import {
     AppBar, Toolbar, Box, Typography, Tabs, Tab, useTheme, alpha
 } from '@mui/material';
-import {
-    Brightness4 as DarkModeIcon,
-    Brightness7 as LightModeIcon,
-    Hub as LogoIcon,
-    Dashboard as DashboardIcon,
-    SettingsEthernet as ConnectIcon,
-    Group as ConsumersIcon,
-    Send as PublisherIcon
-} from '@mui/icons-material';
+import { Brightness4Rounded as DarkModeIcon, Brightness7Rounded as LightModeIcon, DashboardRounded as DashboardIcon, SettingsEthernetRounded as ConnectIcon, GroupRounded as ConsumersIcon, SendRounded as PublisherIcon } from '@mui/icons-material';
 
 interface GlobalHeaderProps {
     mode: 'light' | 'dark';
@@ -33,17 +25,23 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
     ];
 
     return (
-        <AppBar position="fixed" sx={{ zIndex: (t) => t.zIndex.drawer + 1 }}>
+        <AppBar position="fixed" sx={{
+            zIndex: (t) => t.zIndex.drawer + 1,
+            backgroundColor: mode === 'dark' ? 'rgba(9, 10, 15, 0.75)' : 'rgba(255, 255, 255, 0.8)',
+            backdropFilter: 'blur(12px)',
+            WebkitBackdropFilter: 'blur(12px)',
+            borderBottom: `1px solid ${mode === 'dark' ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)'}`,
+        }}>
             <Toolbar sx={{ px: 1.5, height: APPBAR_H, minHeight: APPBAR_H, justifyContent: 'space-between', gap: 1 }}>
                 {/* Logo */}
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0 }}>
                     <Box sx={{
-                        width: 28, height: 28, borderRadius: 1.5,
-                        bgcolor: theme.palette.primary.main,
+                        width: 32, height: 32, borderRadius: 2,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        flexShrink: 0,
+                        flexShrink: 0, overflow: 'hidden',
+                        boxShadow: mode === 'dark' ? '0 2px 8px rgba(139, 92, 246, 0.35)' : '0 2px 8px rgba(79, 70, 229, 0.25)',
                     }}>
-                        <LogoIcon sx={{ fontSize: 15, color: '#fff' }} />
+                        <img src="/app-icon.svg" alt="ConnectX Logo" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
                     </Box>
                     <Box sx={{ display: { xs: 'none', sm: 'block' }, lineHeight: 1 }}>
                         <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', letterSpacing: '-0.02em', color: 'text.primary', lineHeight: 1.1 }}>ConnectX</Typography>

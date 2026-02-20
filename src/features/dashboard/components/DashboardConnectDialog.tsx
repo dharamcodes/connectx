@@ -3,7 +3,7 @@ import {
     Dialog, DialogTitle, DialogContent, Stack, Box, Typography,
     FormControl, Select, MenuItem, Button, alpha
 } from '@mui/material';
-import { Storage as ClusterIcon } from '@mui/icons-material';
+import { StorageRounded as ClusterIcon } from '@mui/icons-material';
 import { Cluster } from '../../clusters/types';
 
 interface DashboardConnectDialogProps {

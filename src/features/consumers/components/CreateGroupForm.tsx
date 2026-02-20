@@ -4,7 +4,7 @@ import {
     Select, MenuItem, TextField, Button, Checkbox, ListItemText, OutlinedInput,
     Alert, CircularProgress, SelectChangeEvent
 } from '@mui/material';
-import { GroupAdd as GroupAddIcon } from '@mui/icons-material';
+import { GroupAddRounded as GroupAddIcon } from '@mui/icons-material';
 
 interface CreateGroupFormProps {
     topics: { name: string; partitions: number }[];

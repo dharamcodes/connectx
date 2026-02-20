@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a0b10" />
+      <stop offset="100%" stop-color="#161824" />
+    </linearGradient>
+    <linearGradient id="primary" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#a78bfa" />
+      <stop offset="100%" stop-color="#6366f1" />
+    </linearGradient>
+    <linearGradient id="secondary" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2dd4bf" />
+      <stop offset="100%" stop-color="#0ea5e9" />
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="15" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+  </defs>
+
+  <rect x="0" y="0" width="1024" height="1024" fill="url(#bg)" />
+
+  <g filter="url(#glow)">
+    <!-- C Shape -->
+    <path d="M 680, 280 A 280,280 0 1,0 680, 744" fill="none" stroke="url(#primary)" stroke-width="120" stroke-linecap="round"/>
+    
+    <!-- X Shape overlapping -->
+    <path d="M 450, 240 L 780, 784" fill="none" stroke="url(#secondary)" stroke-width="110" stroke-linecap="round" />
+    <path d="M 780, 240 L 450, 784" fill="none" stroke="url(#secondary)" stroke-width="110" stroke-linecap="round" />
+    
+    <!-- Central Node -->
+    <circle cx="615" cy="512" r="70" fill="#ffffff" />
+  </g>
+</svg>

@@ -2,10 +2,7 @@ import React from 'react';
 import {
     ListItemButton, ListItemIcon, ListItemText, Stack, Typography, Chip, IconButton, CircularProgress, alpha
 } from '@mui/material';
-import {
-    Storage as ClusterIcon, Edit as EditIcon, Delete as DeleteIcon,
-    Link as ConnectIcon, LinkOff as DisconnectIcon
-} from '@mui/icons-material';
+import { StorageRounded as ClusterIcon, EditRounded as EditIcon, DeleteRounded as DeleteIcon, LinkRounded as ConnectIcon, LinkOffRounded as DisconnectIcon } from '@mui/icons-material';
 import { Cluster } from '../types';
 
 interface ClusterSidebarItemProps {

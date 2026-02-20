@@ -17,15 +17,7 @@ import {
     CircularProgress,
     alpha
 } from '@mui/material';
-import {
-    Add as AddIcon,
-    Save as SaveIcon,
-    Settings as SettingsIcon,
-    Timer as TimerIcon,
-    Speed as SpeedIcon,
-    Security as SecurityIcon,
-    Delete as DeleteIcon
-} from '@mui/icons-material';
+import { AddRounded as AddIcon, SaveRounded as SaveIcon, SettingsRounded as SettingsIcon, TimerRounded as TimerIcon, SpeedRounded as SpeedIcon, SecurityRounded as SecurityIcon, DeleteRounded as DeleteIcon } from '@mui/icons-material';
 import { CONFIG_GROUPS, Topic } from '../types';
 
 interface TopicFormDialogProps {

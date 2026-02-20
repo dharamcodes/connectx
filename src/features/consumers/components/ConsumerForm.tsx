@@ -3,7 +3,7 @@ import {
     Card, CardContent, Stack, Typography, FormControl, InputLabel,
     Select, MenuItem, TextField, Button, Chip, Box, alpha, SelectChangeEvent, useTheme
 } from '@mui/material';
-import { PlayArrow as PlayIcon, Stop as StopIcon } from '@mui/icons-material';
+import { PlayArrowRounded as PlayIcon, StopRounded as StopIcon } from '@mui/icons-material';
 import { ConsumerGroup } from '../types';
 
 interface ConsumerFormProps {

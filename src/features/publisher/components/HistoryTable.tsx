@@ -2,12 +2,9 @@ import React from 'react';
 import {
     Card, CardContent, Stack, Typography, Box, IconButton, Tooltip,
     Table, TableBody, TableCell, TableHead, TableRow, TablePagination,
-    Chip, alpha, Button
+    Button
 } from '@mui/material';
-import {
-    List as ListIcon, Delete as DeleteIcon, Visibility as ViewIcon,
-    Replay as ReplayIcon, CheckCircle as SuccessIcon, Error as ErrorIcon
-} from '@mui/icons-material';
+import { ListRounded as ListIcon, DeleteRounded as DeleteIcon, VisibilityRounded as ViewIcon, ReplayRounded as ReplayIcon, CheckCircleRounded as SuccessIcon, ErrorRounded as ErrorIcon } from '@mui/icons-material';
 import { HistoryEntry } from '../types';
 
 interface HistoryTableProps {
@@ -47,40 +44,67 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({
                 </Stack>
 
                 <Box sx={{ flex: 1, overflow: 'auto' }}>
-                    <Table size="small" stickyHeader>
+                    <Table size="small" stickyHeader sx={{ tableLayout: 'fixed' }}>
+                        <colgroup>
+                            <col style={{ width: '20%' }} />
+                            <col style={{ width: '25%' }} />
+                            <col style={{ width: '35%' }} />
+                            <col style={{ width: '8%' }} />
+                            <col style={{ width: '12%' }} />
+                        </colgroup>
                         <TableHead>
                             <TableRow sx={{ bgcolor: 'action.hover' }}>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>TIME</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>TOPIC</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>PAYLOAD</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>STATE</TableCell>
-                                <TableCell align="right" sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>ACTIONS</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>TIME</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>TOPIC</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>PAYLOAD</TableCell>
+                                <TableCell align="center" sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>STATE</TableCell>
+                                <TableCell align="right" sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>ACTIONS</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
                             {history.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((e) => (
-                                <TableRow key={e.id} hover sx={{ '& td': { py: 1 } }}>
-                                    <TableCell sx={{ fontSize: '0.7rem', color: 'text.secondary', whiteSpace: 'nowrap' }}>
+                                <TableRow key={e.id} hover sx={{ '& td': { py: 0.5, px: 1 } }}>
+                                    <TableCell sx={{ fontSize: '0.7rem', color: 'text.secondary', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                         {new Date(e.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                                     </TableCell>
-                                    <TableCell sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'primary.main', maxWidth: 100, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                    <TableCell sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'primary.main', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                         {e.topic}
                                     </TableCell>
-                                    <TableCell sx={{ fontSize: '0.7rem', maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', opacity: 0.7, fontFamily: 'monospace' }}>
+                                    <TableCell sx={{ fontSize: '0.7rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', opacity: 0.7, fontFamily: 'monospace' }}>
+                                        {e.key && (
+                                            <Typography component="span" sx={{
+                                                fontSize: '0.65rem',
+                                                bgcolor: 'background.paper',
+                                                px: 0.5,
+                                                py: 0.1,
+                                                borderRadius: 1,
+                                                mr: 0.5,
+                                                border: '1px solid',
+                                                borderColor: 'divider',
+                                                display: 'inline-block',
+                                                maxWidth: 60,
+                                                overflow: 'hidden',
+                                                textOverflow: 'ellipsis',
+                                                verticalAlign: 'bottom',
+                                                color: 'primary.light'
+                                            }}>
+                                                {e.key}
+                                            </Typography>
+                                        )}
                                         {e.value}
                                     </TableCell>
-                                    <TableCell>
+                                    <TableCell align="center">
                                         <Tooltip title={e.status === 'ok' ? `Offset: ${e.offset}` : `Error: ${e.error}`}>
-                                            <Box sx={{ display: 'flex', alignItems: 'center', color: e.status === 'ok' ? 'success.main' : 'error.main' }}>
-                                                {e.status === 'ok' ? <SuccessIcon sx={{ fontSize: 14 }} /> : <ErrorIcon sx={{ fontSize: 14 }} />}
+                                            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: e.status === 'ok' ? 'success.main' : 'error.main' }}>
+                                                {e.status === 'ok' ? <SuccessIcon sx={{ fontSize: 16 }} /> : <ErrorIcon sx={{ fontSize: 16 }} />}
                                             </Box>
                                         </Tooltip>
                                     </TableCell>
                                     <TableCell align="right">
-                                        <Stack direction="row" spacing={0.25} justifyContent="flex-end">
-                                            <Tooltip title="View Details"><IconButton size="small" onClick={() => onView(e)}><ViewIcon sx={{ fontSize: 14 }} /></IconButton></Tooltip>
-                                            <Tooltip title="Reproduce"><IconButton size="small" color="primary" onClick={() => onReproduce(e)}><ReplayIcon sx={{ fontSize: 14 }} /></IconButton></Tooltip>
-                                            <Tooltip title="Remove Record"><IconButton size="small" color="error" onClick={() => onDelete(e.id)}><DeleteIcon sx={{ fontSize: 14 }} /></IconButton></Tooltip>
+                                        <Stack direction="row" spacing={0} justifyContent="flex-end">
+                                            <Tooltip title="View Details"><IconButton size="small" onClick={() => onView(e)}><ViewIcon sx={{ fontSize: 18 }} /></IconButton></Tooltip>
+                                            <Tooltip title="Reproduce"><IconButton size="small" color="primary" onClick={() => onReproduce(e)}><ReplayIcon sx={{ fontSize: 18 }} /></IconButton></Tooltip>
+                                            <Tooltip title="Remove Record"><IconButton size="small" color="error" onClick={() => onDelete(e.id)}><DeleteIcon sx={{ fontSize: 18 }} /></IconButton></Tooltip>
                                         </Stack>
                                     </TableCell>
                                 </TableRow>

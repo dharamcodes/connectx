@@ -3,11 +3,7 @@ import {
     Dialog, DialogTitle, DialogContent, DialogActions, Button,
     Typography, Box, Stack, Divider, Chip, alpha
 } from '@mui/material';
-import {
-    DataObject as DataIcon,
-    AccessTime as TimeIcon,
-    Tag as TagIcon
-} from '@mui/icons-material';
+import { DataObjectRounded as DataIcon, AccessTimeRounded as TimeIcon, TagRounded as TagIcon } from '@mui/icons-material';
 import { ConsumedMessage } from '../../../store/KafkaContext';
 
 interface MessageDetailDialogProps {

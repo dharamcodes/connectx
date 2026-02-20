@@ -1,10 +1,10 @@
 import React from 'react';
 import {
-    Card, CardContent, Stack, Typography, Box, IconButton, Tooltip,
+    Card, CardContent, Stack, Typography, Box, IconButton,
     Table, TableBody, TableCell, TableHead, TableRow, TablePagination,
     Chip, alpha, CircularProgress, useTheme
 } from '@mui/material';
-import { Refresh as RefreshIcon, Delete as DeleteIcon, Circle as DotIcon } from '@mui/icons-material';
+import { RefreshRounded as RefreshIcon, DeleteRounded as DeleteIcon, CircleRounded as DotIcon } from '@mui/icons-material';
 import { ConsumerGroup, STATE_COLORS } from '../types';
 
 interface ConsumerGroupsTableProps {
@@ -77,7 +77,7 @@ export const ConsumerGroupsTable: React.FC<ConsumerGroupsTableProps> = ({
                                             size="small"
                                             color="error"
                                             id={`delete-btn-${g.id}`}
-                                            onClick={(e) => {
+                                            onClick={() => {
                                                 console.log('[ConsumerGroupsTable] Delete clicked for:', g.id);
                                                 onDelete(g.id);
                                             }}

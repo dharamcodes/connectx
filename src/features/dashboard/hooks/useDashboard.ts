@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { Cluster } from '../clusters/types';
+import { Cluster } from '../../clusters/types';
 
 export const useDashboard = (activeCluster: Cluster | null, setActiveCluster: (c: Cluster | null) => void) => {
     const [lastRefresh, setLastRefresh] = useState(new Date());

@@ -1,11 +1,6 @@
 import React from 'react';
 import { Grid, Box, Stack, Typography, alpha, useTheme } from '@mui/material';
-import {
-    Topic as TopicIcon,
-    Assessment as SummaryIcon,
-    BarChart as MetricsIcon,
-    Security as SecurityIcon
-} from '@mui/icons-material';
+import { TopicRounded as TopicIcon, AssessmentRounded as SummaryIcon, BarChartRounded as MetricsIcon, SecurityRounded as SecurityIcon } from '@mui/icons-material';
 import { ClusterMetadata } from '../types';
 
 interface StatCardsGridProps {

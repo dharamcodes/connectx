@@ -8,10 +8,7 @@ import {
     Typography,
     CircularProgress
 } from '@mui/material';
-import {
-    Delete as DeleteIcon,
-    InfoOutlined as InfoIcon
-} from '@mui/icons-material';
+import { DeleteRounded as DeleteIcon, InfoRounded as InfoIcon } from '@mui/icons-material';
 
 interface DeleteConfirmDialogProps {
     open: boolean;

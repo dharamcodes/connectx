@@ -7,9 +7,11 @@ import {
     Card,
     CardContent,
     alpha,
-    Divider,
     CircularProgress,
-    IconButton
+    IconButton,
+    Drawer,
+    useMediaQuery,
+    useTheme
 } from '@mui/material';
 import {
     Topic as TopicIcon,
@@ -17,7 +19,8 @@ import {
     BarChart as MetricsIcon,
     Security as SecurityIcon,
     Assessment as SummaryIcon,
-    Refresh as RefreshIcon
+    Refresh as RefreshIcon,
+    Menu as MenuIcon
 } from '@mui/icons-material';
 import { invoke } from '@tauri-apps/api/core';
 import ClusterSidebar from '../clusters/ClusterSidebar';
@@ -60,6 +63,9 @@ const ConnectionView: React.FC = () => {
     const [metadata, setMetadata] = useState<ClusterMetadata | null>(null);
     const [loading, setLoading] = useState(false);
     const [refreshKey, setRefreshKey] = useState(0);
+    const [sidebarOpen, setSidebarOpen] = useState(false);
+    const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
     useEffect(() => {
         if (activeCluster) {
@@ -88,30 +94,81 @@ const ConnectionView: React.FC = () => {
     };
 
     return (
-        <Box sx={{ display: 'flex', height: '100%', overflow: 'hidden' }}>
-            {/* Sidebar Column (Adaptive Width) */}
-            <Box sx={{
-                width: { xs: '100%', md: '260px' },
-                minWidth: { md: '260px' },
-                height: { xs: 'auto', md: '100%' },
-                borderRight: 1,
-                borderColor: 'divider',
-                bgcolor: 'background.paper'
-            }}>
-                <ClusterSidebar />
-            </Box>
+        <Box sx={{
+            display: 'flex',
+            height: '100%',
+            overflow: 'hidden',
+            flexDirection: { xs: 'column', md: 'row' },
+            p: { xs: 1.5, sm: 2, md: 2.5 },
+            gap: { xs: 2, md: 2.5 },
+            bgcolor: 'background.default'
+        }}>
+            {/* Left Column (30%) - Sidebar */}
+            {isMobile ? (
+                <>
+                    <IconButton
+                        onClick={() => setSidebarOpen(true)}
+                        sx={{
+                            position: 'fixed', bottom: 16, right: 16, zIndex: 1000,
+                            bgcolor: 'primary.main', color: 'white', '&:hover': { bgcolor: 'primary.dark' },
+                            boxShadow: 3
+                        }}
+                    >
+                        <MenuIcon />
+                    </IconButton>
+                    <Drawer
+                        open={sidebarOpen}
+                        onClose={() => setSidebarOpen(false)}
+                        variant="temporary"
+                        sx={{
+                            '& .MuiDrawer-paper': {
+                                width: 280,
+                                boxSizing: 'border-box',
+                                bgcolor: 'background.paper',
+                            }
+                        }}
+                    >
+                        <ClusterSidebar />
+                    </Drawer>
+                </>
+            ) : (
+                <Box sx={{
+                    flex: '0 0 30%',
+                    minWidth: 320,
+                    height: '100%',
+                    border: `1px solid`,
+                    borderColor: 'divider',
+                    borderRadius: 1,
+                    bgcolor: 'background.paper',
+                    overflow: 'hidden',
+                    display: 'flex',
+                    flexDirection: 'column'
+                }}>
+                    <ClusterSidebar />
+                </Box>
+            )}
 
-            {/* Main Content Column */}
-            <Box sx={{ flex: 1, height: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden', bgcolor: 'background.default' }}>
+            {/* Right Column (70%) - Main Content */}
+            <Box sx={{
+                flex: 1,
+                minWidth: 0,
+                height: '100%',
+                display: 'flex',
+                flexDirection: 'column',
+                overflow: 'hidden',
+                gap: 2
+            }}>
                 {!activeCluster ? (
-                    <Box sx={{
+                    <Card sx={{
                         height: '100%',
                         display: 'flex',
                         flexDirection: 'column',
                         justifyContent: 'center',
                         alignItems: 'center',
-                        p: 4,
-                        textAlign: 'center'
+                        textAlign: 'center',
+                        border: '1px dashed',
+                        borderColor: 'divider',
+                        bgcolor: alpha(theme.palette.primary.main, 0.02)
                     }}>
                         <Box sx={{
                             p: 3,
@@ -123,118 +180,105 @@ const ConnectionView: React.FC = () => {
                         }}>
                             <ClusterIcon sx={{ fontSize: 48, color: 'primary.main', opacity: 0.7 }} />
                         </Box>
-                        <Typography variant="h6" fontWeight={700} gutterBottom>No Active Connection</Typography>
+                        <Typography variant="h6" fontWeight={700} sx={{
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.05em',
+                            color: '#6366F1',
+                        }} gutterBottom>No Active Connection</Typography>
                         <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 360 }}>
-                            Select a cluster from the sidebar/connect dialog to view details.
+                            Select a cluster from the sidebar to view detailed metadata and topic management.
                         </Typography>
-                    </Box>
+                    </Card>
                 ) : (
-                    <Box sx={{ p: { xs: 2, md: 3 }, height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        {/* Detail Cards and Header Container */}
-                        <Box sx={{ flex: '0 0 auto', display: 'flex', flexDirection: 'column' }}>
-                            {/* Summary Header */}
-                            <Box sx={{ mb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <Box>
-                                    <Typography variant="h5" sx={{
-                                        fontWeight: 700,
-                                        letterSpacing: '-0.01em',
-                                        color: 'text.primary',
-                                        lineHeight: 1,
-                                        mb: 0.5
-                                    }}>
-                                        {activeCluster.name}
-                                    </Typography>
-                                    <Stack direction="row" spacing={1} alignItems="center">
-                                        <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ letterSpacing: '0.5px' }}>
-                                            OPERATIONAL HUB
-                                        </Typography>
-                                        <Typography variant="caption" sx={{ color: 'text.disabled' }}>•</Typography>
-                                        <Typography variant="caption" color="text.secondary" fontWeight={600} sx={{ letterSpacing: '0.5px' }}>
-                                            {activeCluster.environment.toUpperCase()}
-                                        </Typography>
+                    <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                        {/* Header & Stats Container */}
+                        <Card>
+                            <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                                {/* Header Row */}
+                                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                                    <Stack direction="row" alignItems="center" spacing={1.5}>
+                                        <Box sx={{
+                                            p: 0.75, borderRadius: 1,
+                                            bgcolor: alpha(theme.palette.primary.main, 0.1),
+                                            color: 'primary.main', display: 'flex'
+                                        }}>
+                                            <ClusterIcon sx={{ fontSize: 20 }} />
+                                        </Box>
+                                        <Box>
+                                            <Typography variant="h5" sx={{ color: 'primary.main', lineHeight: 1.2, mb: 0.25 }}>
+                                                {activeCluster.name}
+                                            </Typography>
+                                            <Typography variant="caption" color="text.secondary" sx={{ textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.05em' }}>
+                                                {activeCluster.environment} · {activeCluster.security_protocol} · {activeCluster.bootstrap_servers.split(',')[0]}
+                                            </Typography>
+                                        </Box>
                                     </Stack>
+                                    <IconButton
+                                        size="small"
+                                        onClick={handleRefresh}
+                                        disabled={loading}
+                                        sx={{ border: `1px solid`, borderColor: 'divider', borderRadius: 1, width: 32, height: 32 }}
+                                    >
+                                        {loading ? <CircularProgress size={14} /> : <RefreshIcon sx={{ fontSize: 16 }} />}
+                                    </IconButton>
                                 </Box>
-                                <IconButton
-                                    onClick={handleRefresh}
-                                    disabled={loading}
-                                    sx={{
-                                        bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1),
-                                        '&:hover': { bgcolor: (theme) => alpha(theme.palette.primary.main, 0.2) }
-                                    }}
-                                >
-                                    <RefreshIcon />
-                                </IconButton>
-                            </Box>
 
-                            {/* Detail Cards */}
-                            <Grid container spacing={2} sx={{ mb: 2.5, flex: 1 }}>
-                                {[
-                                    {
-                                        label: 'Active Topics',
-                                        value: loading ? <CircularProgress size={16} /> : metadata?.topic_count ?? '...',
-                                        icon: <TopicIcon />,
-                                        color: 'primary.main',
-                                        bgcolor: 'primary.light'
-                                    },
-                                    {
-                                        label: 'Cluster Health',
-                                        value: loading ? <CircularProgress size={16} /> : metadata?.cluster_state ?? 'Unknown',
-                                        icon: <SummaryIcon />,
-                                        color: metadata?.cluster_state === 'Healthy' ? 'success.main' : 'warning.main',
-                                        bgcolor: metadata?.cluster_state === 'Healthy' ? 'success.light' : 'warning.light'
-                                    },
-                                    {
-                                        label: 'Infrastructure',
-                                        value: loading ? <CircularProgress size={16} /> : metadata?.mode ?? 'Detecting...',
-                                        icon: <MetricsIcon />,
-                                        color: 'warning.main',
-                                        bgcolor: 'warning.light'
-                                    },
-                                    {
-                                        label: 'Auth Policy',
-                                        value: activeCluster.security_protocol,
-                                        icon: <SecurityIcon />,
-                                        color: 'info.main',
-                                        bgcolor: 'info.light'
-                                    },
-                                ].map((card, idx) => (
-                                    <Grid size={{ xs: 12, sm: 6, md: 3 }} key={idx} sx={{ height: '100%' }}>
-                                        <Card sx={{ height: '100%', position: 'relative', display: 'flex', alignItems: 'center' }}>
-                                            <CardContent sx={{ p: 2, width: '100%', '&:last-child': { pb: 2 } }}>
-                                                <Stack direction="row" spacing={2} alignItems="center">
-                                                    <Box sx={{
-                                                        p: 1,
-                                                        borderRadius: 1.5,
-                                                        bgcolor: (theme) => alpha(theme.palette.text.primary, 0.04), // Neutral background for icon
-                                                        color: card.color,
-                                                        display: 'flex',
-                                                        '& .MuiSvgIcon-root': { fontSize: '1.2rem' }
-                                                    }}>
-                                                        {card.icon}
-                                                    </Box>
-                                                    <Box>
-                                                        <Typography variant="caption" sx={{
-                                                            fontSize: '0.65rem',
-                                                            fontWeight: 700,
-                                                            textTransform: 'uppercase',
-                                                            color: 'text.secondary',
-                                                            letterSpacing: 0.5,
-                                                            display: 'block',
-                                                            mb: 0.25
-                                                        }}>
-                                                            {card.label}
-                                                        </Typography>
-                                                        <Typography variant="h6" fontWeight={700} sx={{ lineHeight: 1.2 }}>{card.value}</Typography>
-                                                    </Box>
+                                {/* Stat Cards Grid */}
+                                <Grid container spacing={1.5}>
+                                    {[
+                                        {
+                                            label: 'Topics',
+                                            value: loading ? '…' : (metadata?.topic_count ?? '—'),
+                                            icon: <TopicIcon sx={{ fontSize: 16 }} />,
+                                            color: '#818CF8',
+                                            borderColor: 'rgba(129,140,248,0.4)',
+                                        },
+                                        {
+                                            label: 'Health',
+                                            value: loading ? '…' : (metadata?.cluster_state ?? '—'),
+                                            icon: <SummaryIcon sx={{ fontSize: 16 }} />,
+                                            color: metadata?.cluster_state === 'Healthy' ? '#10B981' : '#FBBF24',
+                                            borderColor: metadata?.cluster_state === 'Healthy' ? 'rgba(16,185,129,0.4)' : 'rgba(251,191,36,0.4)',
+                                        },
+                                        {
+                                            label: 'Brokers',
+                                            value: loading ? '…' : (metadata?.broker_count ?? '—'),
+                                            icon: <MetricsIcon sx={{ fontSize: 16 }} />,
+                                            color: '#FBBF24',
+                                            borderColor: 'rgba(251,191,36,0.35)',
+                                        },
+                                        {
+                                            label: 'Partitions',
+                                            value: loading ? '…' : (metadata?.partition_count ?? '—'),
+                                            icon: <SecurityIcon sx={{ fontSize: 16 }} />,
+                                            color: '#38BDF8',
+                                            borderColor: 'rgba(56,189,248,0.35)',
+                                        },
+                                    ].map((card, idx) => (
+                                        <Grid size={{ xs: 6, sm: 3 }} key={idx}>
+                                            <Box sx={{
+                                                p: 1.5,
+                                                borderRadius: 1,
+                                                border: '1px solid',
+                                                borderColor: 'divider',
+                                                borderLeft: `3px solid ${card.color}`,
+                                                bgcolor: alpha(card.color, 0.02)
+                                            }}>
+                                                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.5 }}>
+                                                    <Box sx={{ color: card.color, display: 'flex' }}>{card.icon}</Box>
+                                                    <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.6rem' }}>
+                                                        {card.label}
+                                                    </Typography>
                                                 </Stack>
-                                            </CardContent>
-                                        </Card>
-                                    </Grid>
-                                ))}
-                            </Grid>
-
-                            <Divider sx={{ mb: 0 }} />
-                        </Box>
+                                                <Typography variant="h6" sx={{ color: card.color, fontWeight: 800, lineHeight: 1 }}>
+                                                    {card.value}
+                                                </Typography>
+                                            </Box>
+                                        </Grid>
+                                    ))}
+                                </Grid>
+                            </CardContent>
+                        </Card>
 
                         {/* Topics Table Integration */}
                         <Box sx={{ flex: 1, minHeight: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
@@ -248,7 +292,7 @@ const ConnectionView: React.FC = () => {
                     </Box>
                 )}
             </Box>
-        </Box>
+        </Box >
     );
 };
 

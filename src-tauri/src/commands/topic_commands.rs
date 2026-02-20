@@ -70,65 +70,82 @@ pub async fn get_topics(state: State<'_, SharedState>, id: String) -> Result<Vec
         .await
         .map_err(|e| format!("Failed to list topics: {}", e))?;
 
-    let now = chrono::Utc::now().timestamp();
+    let mut result = Vec::new();
+    for t in &topics {
+        let name = t.name.clone();
+        let is_internal = name.starts_with('_')
+            || name.starts_with('.')
+            || name == "connect-configs"
+            || name == "connect-offsets"
+            || name == "connect-statuses";
 
-    Ok(topics
-        .into_iter()
-        .map(|t| {
-            let name = t.name.clone();
-            let is_internal = name.starts_with('_')
-                || name.starts_with('.')
-                || name == "connect-configs"
-                || name == "connect-offsets"
-                || name == "connect-statuses";
+        let partition_count = t.partitions.len();
 
-            // Healthy for now (rskafka TopicSummary partitions are i32)
-            let status = "Healthy".to_string();
+        // Fetch real watermark offsets for each partition
+        let mut partitions_list = Vec::new();
+        let mut total_size: i64 = 0;
+        for p in 0..partition_count {
+            let (high_watermark, low_watermark) = if let Ok(pc) = client
+                .partition_client(
+                    &name,
+                    p as i32,
+                    rskafka::client::partition::UnknownTopicHandling::Error,
+                )
+                .await
+            {
+                let earliest = pc
+                    .get_offset(rskafka::client::partition::OffsetAt::Earliest)
+                    .await
+                    .unwrap_or(0);
+                let latest = pc
+                    .get_offset(rskafka::client::partition::OffsetAt::Latest)
+                    .await
+                    .unwrap_or(0);
+                (latest, earliest)
+            } else {
+                (0, 0)
+            };
 
-            // Simulate partition details for "WOW" factor
-            let partition_count = t.partitions.len();
-            let mut partitions_list = Vec::new();
-            for i in 0..partition_count {
-                partitions_list.push(Partition {
-                    id: i as i32,
-                    leader: (i % 3 + 1) as i32,
-                    replicas: vec![1, 2, 3],
-                    isr: vec![1, 2, 3],
-                    offline_replicas: vec![],
-                    high_watermark: 1000 + (i as i64 * 50),
-                    log_end_offset: 1000 + (i as i64 * 50) + (i as i64 * 2),
-                    size_bytes: 1024 * 1024 * 7,
-                });
-            }
+            let msgs = (high_watermark - low_watermark).max(0);
+            total_size += msgs; // approximate — 1 message ≈ 1 unit for display
 
-            Topic {
-                name,
-                partitions: partition_count as i32,
-                replication_factor: 3,                // Simulated
-                cleanup_policy: "delete".to_string(), // Placeholder
-                retention_ms: 604800000,              // Placeholder (7 days)
-                is_internal,
-                size_bytes: (partition_count as i64) * 1024 * 1024 * 7, // Simulated size
-                status,
-                created_at: now - 86400 * 7, // Simulated: 7 days ago
-                updated_at: now - 3600,      // Simulated: 1 hour ago
-                created_by: if is_internal {
-                    "System".to_string()
-                } else {
-                    "admin@connectx.io".to_string()
-                },
-                min_isr: 2,
-                segment_size: 1024 * 1024 * 1024, // 1GB
-                compression_type: "producer".to_string(),
-                message_timestamp_type: "CreateTime".to_string(),
-                partitions_list,
-                messages_in_sec: 125.5,
-                messages_out_sec: 450.2,
-                bytes_in_sec: 1024.0 * 85.0,
-                bytes_out_sec: 1024.0 * 320.0,
-            }
-        })
-        .collect())
+            partitions_list.push(Partition {
+                id: p as i32,
+                leader: 1, // rskafka doesn't expose leader info
+                replicas: vec![1],
+                isr: vec![1],
+                offline_replicas: vec![],
+                high_watermark,
+                log_end_offset: high_watermark,
+                size_bytes: msgs * 256, // rough estimate
+            });
+        }
+
+        result.push(Topic {
+            name,
+            partitions: partition_count as i32,
+            replication_factor: 1, // rskafka can't fetch actual RF
+            cleanup_policy: "delete".to_string(),
+            retention_ms: 604800000, // default assumption
+            is_internal,
+            size_bytes: total_size * 256,
+            status: "Healthy".to_string(),
+            created_at: 0,
+            updated_at: 0,
+            created_by: "Unknown".to_string(),
+            min_isr: 1,
+            segment_size: 1024 * 1024 * 1024,
+            compression_type: "producer".to_string(),
+            message_timestamp_type: "CreateTime".to_string(),
+            partitions_list,
+            messages_in_sec: 0.0,
+            messages_out_sec: 0.0,
+            bytes_in_sec: 0.0,
+            bytes_out_sec: 0.0,
+        });
+    }
+
+    Ok(result)
 }
 
 #[command]

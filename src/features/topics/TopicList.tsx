@@ -532,36 +532,34 @@ const TopicList: React.FC<TopicListProps> = ({
 
     return (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-            <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'flex-end' }} sx={{ mb: 2, flex: '0 0 auto', gap: 2 }}>
+            <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }} sx={{ mb: 1.5, flex: '0 0 auto', gap: 1.5 }}>
                 <Box>
                     <Typography variant="h5" sx={{
-                        fontWeight: 800,
-                        letterSpacing: '0.5px',
+                        fontWeight: 700,
+                        letterSpacing: '0.04em',
                         textTransform: 'uppercase',
-                        background: 'linear-gradient(135deg, #10B981 0%, #3B82F6 100%)',
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent',
-                        backgroundClip: 'text',
+                        color: 'primary.main',
                         lineHeight: 1,
-                        mb: 1
+                        mb: 0.5
                     }}>
                         Topics
                     </Typography>
-                    <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ letterSpacing: '0.5px' }}>
-                        MANAGE KAFKA ASSETS & CONFIGURATIONS
+                    <Typography variant="caption" color="text.secondary" sx={{ letterSpacing: '0.04em', fontSize: '0.62rem' }}>
+                        Manage Kafka assets & configurations
                     </Typography>
                 </Box>
-                <Stack direction="row" spacing={2} sx={{ width: { xs: '100%', sm: 'auto' }, alignItems: 'center' }}>
+                <Stack direction="row" spacing={1} sx={{ width: { xs: '100%', sm: 'auto' }, alignItems: 'center' }}>
                     <IconButton
+                        size="small"
                         onClick={loadTopics}
                         disabled={loading || !activeCluster}
-                        sx={{ bgcolor: 'action.hover' }}
+                        sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, width: 28, height: 28 }}
                     >
-                        <RefreshIcon />
+                        <RefreshIcon sx={{ fontSize: 14 }} />
                     </IconButton>
                     <TextField
                         size="small"
-                        placeholder="Search topics..."
+                        placeholder="Search topics…"
                         value={searchTerm}
                         onChange={e => setSearchTerm(e.target.value)}
                         InputProps={{
@@ -571,14 +569,14 @@ const TopicList: React.FC<TopicListProps> = ({
                                 </InputAdornment>
                             ),
                         }}
-                        sx={{ flexGrow: 1, minWidth: { xs: '150px', sm: '250px' } }}
+                        sx={{ flexGrow: 1, minWidth: { xs: '120px', sm: '200px' } }}
                     />
                     <Button
                         variant="contained"
                         onClick={handleOpenCreate}
-                        startIcon={<AddIcon fontSize="small" />}
+                        startIcon={<AddIcon sx={{ fontSize: 14 }} />}
                         disabled={!activeCluster}
-                        sx={{ fontWeight: 600, textTransform: 'none', whiteSpace: 'nowrap' }}
+                        sx={{ fontWeight: 700, whiteSpace: 'nowrap', fontSize: '0.72rem' }}
                     >
                         New Topic
                     </Button>
@@ -599,15 +597,15 @@ const TopicList: React.FC<TopicListProps> = ({
                     <Table stickyHeader>
                         <TableHead>
                             <TableRow sx={{ '& th': { bgcolor: 'background.paper' } }}>
-                                <TableCell sx={{ fontWeight: 700, color: 'text.secondary', py: 2 }}>STATUS</TableCell>
-                                <TableCell sx={{ fontWeight: 700, color: 'text.secondary', py: 2 }}>TOPIC NAME</TableCell>
-                                <TableCell sx={{ fontWeight: 700, color: 'text.secondary', py: 2 }}>PARTITIONS</TableCell>
-                                <TableCell sx={{ fontWeight: 700, color: 'text.secondary', py: 2 }}>CLEANUP</TableCell>
-                                <TableCell sx={{ fontWeight: 700, color: 'text.secondary', py: 2 }}>RETENTION</TableCell>
-                                <TableCell sx={{ fontWeight: 700, color: 'text.secondary', py: 2 }}>SIZE</TableCell>
-                                <TableCell sx={{ fontWeight: 700, color: 'text.secondary', py: 2 }}>CREATED BY</TableCell>
-                                <TableCell sx={{ fontWeight: 700, color: 'text.secondary', py: 2 }}>CREATED</TableCell>
-                                <TableCell align="right" sx={{ fontWeight: 700, color: 'text.secondary', py: 2 }}>ACTIONS</TableCell>
+                                <TableCell sx={{ py: 1.5 }}>Status</TableCell>
+                                <TableCell sx={{ py: 1.5 }}>Topic Name</TableCell>
+                                <TableCell sx={{ py: 1.5 }}>Partitions</TableCell>
+                                <TableCell sx={{ py: 1.5, display: { xs: 'none', sm: 'table-cell' } }}>Cleanup</TableCell>
+                                <TableCell sx={{ py: 1.5, display: { xs: 'none', sm: 'table-cell' } }}>Retention</TableCell>
+                                <TableCell sx={{ py: 1.5, display: { xs: 'none', md: 'table-cell' } }}>Size</TableCell>
+                                <TableCell sx={{ py: 1.5, display: { xs: 'none', lg: 'table-cell' } }}>Created By</TableCell>
+                                <TableCell sx={{ py: 1.5, display: { xs: 'none', lg: 'table-cell' } }}>Created</TableCell>
+                                <TableCell align="right" sx={{ py: 1.5 }}>Actions</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -667,26 +665,26 @@ const TopicList: React.FC<TopicListProps> = ({
                                             <Typography variant="body2" fontWeight={600}>{topic.partitions}</Typography>
                                             <Typography variant="caption" color="text.secondary">replicas: {topic.replication_factor}</Typography>
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
                                             <Chip
                                                 label={topic.cleanup_policy}
                                                 size="small"
                                                 variant="outlined"
-                                                sx={{ fontSize: '0.7rem', height: 20, bgcolor: 'action.hover', border: 'none' }}
+                                                sx={{ fontSize: '0.7rem', height: 20, bgcolor: 'action.hover', border: 'none', textTransform: 'lowercase' }}
                                             />
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell sx={{ display: { xs: 'none', sm: 'table-cell' } }}>
                                             <Typography variant="body2">{topic.retention_ms ? (topic.retention_ms / (1000 * 60 * 60 * 24)).toFixed(0) + ' days' : 'Infinite'}</Typography>
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell sx={{ display: { xs: 'none', md: 'table-cell' } }}>
                                             <Typography variant="body2" fontWeight={500}>{(topic.size_bytes / (1024 * 1024)).toFixed(1)} MB</Typography>
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell sx={{ display: { xs: 'none', lg: 'table-cell' } }}>
                                             <Typography variant="caption" sx={{ color: 'primary.main', fontWeight: 600 }}>
                                                 {topic.created_by.split('@')[0]}
                                             </Typography>
                                         </TableCell>
-                                        <TableCell>
+                                        <TableCell sx={{ display: { xs: 'none', lg: 'table-cell' } }}>
                                             <Typography variant="caption" sx={{ color: 'text.secondary', whiteSpace: 'nowrap' }}>
                                                 {new Date(topic.created_at * 1000).toLocaleDateString()}
                                             </Typography>
@@ -1038,7 +1036,7 @@ const TopicList: React.FC<TopicListProps> = ({
                     </Button>
                 </DialogActions>
             </Dialog>
-        </Box>
+        </Box >
     );
 };
 

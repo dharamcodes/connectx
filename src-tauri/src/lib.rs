@@ -29,7 +29,14 @@ pub fn run() {
             commands::topic_commands::update_topic_configs,
             commands::metadata_commands::get_cluster_metadata,
             commands::cluster_commands::connect_cluster,
-            commands::metrics_commands::get_cluster_metrics
+            commands::metrics_commands::get_cluster_metrics,
+            commands::producer_commands::produce_message,
+            commands::consumer_commands::get_consumer_groups,
+            commands::consumer_commands::fetch_messages,
+            commands::consumer_commands::get_topic_offsets,
+            commands::consumer_commands::create_consumer_group,
+            commands::consumer_commands::delete_consumer_group,
+            commands::consumer_commands::get_topic_stats
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

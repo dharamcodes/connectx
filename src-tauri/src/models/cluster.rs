@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub enum KafkaAuth {
@@ -26,7 +27,16 @@ pub struct ClusterConfig {
     pub color: Option<String>,
 }
 
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct StoredConsumerGroup {
+    pub id: String,
+    pub topics: Vec<String>,
+    pub protocol: String,
+}
+
 #[derive(Debug, Serialize, Deserialize, Default)]
 pub struct AppState {
     pub clusters: Vec<ClusterConfig>,
+    #[serde(default)]
+    pub consumer_groups: HashMap<String, Vec<StoredConsumerGroup>>,
 }

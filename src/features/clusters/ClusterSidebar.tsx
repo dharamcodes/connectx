@@ -137,18 +137,23 @@ const ClusterSidebar: React.FC = () => {
 
     return (
         <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper' }}>
-            <Box sx={{ p: 3, borderBottom: 1, borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Box sx={{ p: 2.5, pb: 2, borderBottom: 1, borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <Box>
-                    <Typography variant="h6" fontWeight={800} sx={{ lineHeight: 1.2, textTransform: 'uppercase', letterSpacing: '0.5px' }}>Clusters</Typography>
-                    <Typography variant="caption" color="text.secondary" fontWeight={700} sx={{ letterSpacing: '0.5px' }}>AVAILABLE ENVIRONMENTS</Typography>
+                    <Typography variant="h6" fontWeight={800} sx={{
+                        lineHeight: 1.2,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.06em',
+                        color: 'primary.main',
+                    }}>Clusters</Typography>
+                    <Typography variant="caption" sx={{ letterSpacing: '0.05em', color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.58rem', fontWeight: 600 }}>Available Environments</Typography>
                 </Box>
                 <IconButton
                     size="small"
                     color="primary"
                     onClick={handleOpenAdd}
-                    sx={{ bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1) }}
+                    sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, width: 28, height: 28, '&:hover': { borderColor: 'primary.main' } }}
                 >
-                    <AddIcon fontSize="small" />
+                    <AddIcon sx={{ fontSize: 16 }} />
                 </IconButton>
             </Box>
 
@@ -181,15 +186,17 @@ const ClusterSidebar: React.FC = () => {
                                 selected={isActive}
                                 onClick={() => isActive ? null : handleToggleConnect(new MouseEvent('click') as any, cluster)}
                                 sx={{
-                                    py: 1.5,
+                                    py: 1.25,
                                     px: 2,
                                     borderBottom: '1px solid',
                                     borderColor: 'divider',
-                                    transition: 'all 0.2s',
+                                    borderLeft: isActive ? '3px solid' : '3px solid transparent',
+                                    borderLeftColor: isActive ? 'primary.main' : 'transparent',
+                                    transition: 'all 0.15s ease',
                                     '&.Mui-selected': {
-                                        bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
+                                        bgcolor: (theme) => alpha(theme.palette.primary.main, 0.06),
                                         '&:hover': {
-                                            bgcolor: (theme) => alpha(theme.palette.primary.main, 0.12),
+                                            bgcolor: (theme) => alpha(theme.palette.primary.main, 0.1),
                                         }
                                     }
                                 }}
@@ -199,8 +206,8 @@ const ClusterSidebar: React.FC = () => {
                                 </ListItemIcon>
                                 <ListItemText
                                     primary={
-                                        <Stack direction="row" alignItems="center" spacing={1}>
-                                            <Typography variant="body2" fontWeight={700} sx={{ color: isActive ? 'primary.main' : 'text.primary', fontSize: '0.85rem' }}>
+                                        <Stack direction="row" alignItems="center" spacing={0.75}>
+                                            <Typography variant="body2" fontWeight={600} sx={{ color: isActive ? 'primary.main' : 'text.primary', fontSize: '0.82rem' }}>
                                                 {cluster.name}
                                             </Typography>
                                             <Chip
@@ -208,10 +215,11 @@ const ClusterSidebar: React.FC = () => {
                                                 size="small"
                                                 sx={{
                                                     height: 16,
-                                                    fontSize: '0.6rem',
-                                                    fontWeight: 800,
+                                                    fontSize: '0.55rem',
+                                                    fontWeight: 700,
                                                     bgcolor: isActive ? 'primary.main' : 'action.hover',
-                                                    color: isActive ? 'white' : 'text.secondary'
+                                                    color: isActive ? 'white' : 'text.secondary',
+                                                    letterSpacing: '0.03em',
                                                 }}
                                             />
                                         </Stack>
@@ -219,7 +227,7 @@ const ClusterSidebar: React.FC = () => {
                                     secondary={cluster.bootstrap_servers.split(',')[0]}
                                     secondaryTypographyProps={{
                                         variant: 'caption',
-                                        sx: { fontFamily: 'monospace', opacity: 0.7, fontSize: '0.7rem' }
+                                        sx: { fontFamily: 'monospace', opacity: 0.5, fontSize: '0.68rem' }
                                     }}
                                 />
                                 <Stack direction="row" spacing={0}>

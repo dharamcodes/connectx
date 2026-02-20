@@ -102,12 +102,24 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
 
     if (!activeCluster) {
         return (
-            <Box sx={{ p: 4, textAlign: 'center' }}>
-                <Typography variant="h5" color="text.secondary">
+            <Box sx={{ p: 4, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%' }}>
+                <Box sx={{
+                    width: 80, height: 80, borderRadius: '50%', mb: 2,
+                    background: 'rgba(99,102,241,0.08)',
+                    border: '2px solid rgba(99,102,241,0.25)',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    boxShadow: '0 0 30px rgba(99,102,241,0.15)',
+                }}>
+                    <Typography sx={{ fontSize: 36 }}>🔌</Typography>
+                </Box>
+                <Typography variant="h6" sx={{
+                    fontWeight: 800, mb: 0.5,
+                    color: 'primary.main'
+                }}>
                     No Cluster Connected
                 </Typography>
-                <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
-                    Please connect to a cluster in the Clusters tab to view metrics.
+                <Typography variant="body2" color="text.secondary">
+                    Connect to a cluster from the Dashboard tab to view live metrics.
                 </Typography>
             </Box>
         );
@@ -176,11 +188,11 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
     };
 
     return (
-        <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', p: 2, gap: 2 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', p: { xs: 1.5, md: 2 }, gap: 1.5, pb: 2 }}>
             {/* Hero Section - Split Cards */}
-            <Grid container spacing={2} sx={{ flex: '0 0 auto' }}>
+            <Grid container spacing={1.5} sx={{ flex: '0 0 auto' }}>
                 {/* Health Status Card */}
-                <Grid size={{ xs: 12, md: 3 }}>
+                <Grid size={{ xs: 6, sm: 4, md: 3 }}>
                     <Card sx={{
                         height: '100%',
                         bgcolor: alpha(getHealthColor(metadata.cluster_state), 0.04), // Flat subtle background
@@ -244,7 +256,7 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
                 </Grid>
 
                 {/* Consolidated Quick Stats Card */}
-                <Grid size={{ xs: 12, md: 9 }}>
+                <Grid size={{ xs: 6, sm: 8, md: 9 }}>
                     <Card sx={{ height: '100%', display: 'flex', alignItems: 'center' }}>
                         <CardContent sx={{ p: 0, width: '100%', '&:last-child': { pb: 0 } }}>
                             <Stack
@@ -254,44 +266,33 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
                                 sx={{ width: '100%', height: '100%' }}
                             >
                                 {[
-                                    { label: 'Topics', value: metadata.topic_count, status: 'active' },
-                                    { label: 'Partitions', value: metadata.partition_count.toLocaleString(), status: 'healthy' },
-                                    { label: 'Consumer Groups', value: metadata.consumer_group_count, status: 'active' },
-                                    { label: 'Offline', value: metadata.offline_partitions, alert: metadata.offline_partitions > 0 },
-                                    { label: 'Under-Replicated', value: metadata.under_replicated_partitions, alert: metadata.under_replicated_partitions > 20 }
+                                    { label: 'Topics', value: metadata.topic_count, color: 'primary.main' },
+                                    { label: 'Partitions', value: metadata.partition_count.toLocaleString(), color: '#38BDF8' },
+                                    { label: 'Consumers', value: metadata.consumer_group_count, color: '#34D399' },
+                                    { label: 'Offline', value: metadata.offline_partitions, alert: metadata.offline_partitions > 0, color: metadata.offline_partitions > 0 ? '#F87171' : '#64748B' },
+                                    { label: 'Under-Rep.', value: metadata.under_replicated_partitions, alert: metadata.under_replicated_partitions > 20, color: metadata.under_replicated_partitions > 20 ? '#FBBF24' : '#64748B' }
                                 ].map((stat, index) => (
                                     <Box key={index} sx={{
-                                        flex: 1,
-                                        p: 2,
+                                        flex: 1, p: 2,
                                         transition: 'all 0.2s',
                                         bgcolor: stat.alert ? alpha('#EF4444', 0.04) : 'transparent',
                                         '&:hover': {
-                                            bgcolor: stat.alert ? alpha('#EF4444', 0.08) : (theme) => alpha(theme.palette.action.hover, 0.04)
+                                            bgcolor: stat.alert ? alpha('#EF4444', 0.08) : 'rgba(99,102,241,0.03)'
                                         }
                                     }}>
                                         <Typography variant="caption" sx={{
-                                            fontSize: '0.65rem',
-                                            fontWeight: 700,
-                                            textTransform: 'uppercase',
-                                            color: 'text.secondary',
-                                            letterSpacing: 0.5,
-                                            display: 'block'
+                                            fontSize: '0.65rem', fontWeight: 700, textTransform: 'uppercase',
+                                            color: stat.color, letterSpacing: 0.5, display: 'block'
                                         }}>
                                             {stat.label}
                                         </Typography>
                                         <Typography variant="h5" sx={{
-                                            fontWeight: 800,
-                                            mt: 0.5,
+                                            fontWeight: 800, mt: 0.5,
                                             color: stat.alert ? '#EF4444' : 'text.primary',
                                             lineHeight: 1.1
                                         }}>
                                             {stat.value}
                                         </Typography>
-                                        {stat.status && (
-                                            <Typography variant="caption" sx={{ fontSize: '0.6rem', color: '#10B981', fontWeight: 600 }}>
-                                                {stat.status}
-                                            </Typography>
-                                        )}
                                     </Box>
                                 ))}
                             </Stack>
@@ -301,11 +302,13 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
             </Grid>
 
             {/* Real-Time Metrics Chart */}
-            <Card sx={{ flex: 1.5, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-                <CardContent sx={{ p: 2, flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700, display: 'flex', alignItems: 'center', gap: 1, color: 'text.primary', whiteSpace: 'nowrap' }}>
-                            <Box sx={{ width: 3, height: 16, bgcolor: '#F59E0B', borderRadius: 1 }} />
+            <Card sx={{ minHeight: { xs: 200, md: 240 }, display: 'flex', flexDirection: 'column', borderLeft: '3px solid #F59E0B' }}>
+                <CardContent sx={{ p: { xs: 1.5, md: 2 }, flex: 1, display: 'flex', flexDirection: 'column' }}>
+                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5, flexWrap: 'wrap', gap: 1 }}>
+                        <Typography variant="subtitle2" sx={{
+                            fontWeight: 800, display: 'flex', alignItems: 'center', gap: 1, whiteSpace: 'nowrap',
+                            color: '#FBBF24'
+                        }}>
                             Live Metrics
                         </Typography>
 
@@ -344,7 +347,7 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
                         </Box>
                     </Box>
 
-                    <Box sx={{ flex: 1, minHeight: 0, width: '100%' }}>
+                    <Box sx={{ height: { xs: 140, md: 170 }, width: '100%' }}>
                         {metricsData.length > 0 ? (
                             <ResponsiveContainer width="100%" height="100%">
                                 <LineChart data={metricsData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
@@ -419,14 +422,13 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
             </Card>
 
             {/* Metrics Grid */}
-            <Box sx={{ flex: 1, minHeight: 0 }}>
-                <Grid container spacing={2} sx={{ height: '100%' }}>
+            <Box>
+                <Grid container spacing={1.5} alignItems="stretch">
                     {/* Cluster Info Card */}
-                    <Grid size={{ xs: 12, lg: 4 }} sx={{ height: '100%' }}>
+                    <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
                         <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-                            <CardContent sx={{ p: 2, flex: 1, display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <Box sx={{ width: 3, height: 16, bgcolor: '#6366F1', borderRadius: 1 }} />
+                            <CardContent sx={{ p: { xs: 1.5, md: 2 }, flex: 1, display: 'flex', flexDirection: 'column' }}>
+                                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: 'primary.main' }}>
                                     Cluster Information
                                 </Typography>
                                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, flex: 1, justifyContent: 'center' }}>
@@ -453,11 +455,10 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
                     </Grid>
 
                     {/* Health Trend Card */}
-                    <Grid size={{ xs: 12, lg: 4 }} sx={{ height: '100%' }}>
+                    <Grid size={{ xs: 12, sm: 6, lg: 4 }}>
                         <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-                            <CardContent sx={{ p: 2, flex: 1, display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <Box sx={{ width: 3, height: 16, bgcolor: '#10B981', borderRadius: 1 }} />
+                            <CardContent sx={{ p: { xs: 1.5, md: 2 }, flex: 1, display: 'flex', flexDirection: 'column' }}>
+                                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: '#34D399' }}>
                                     Performance Metrics
                                 </Typography>
 
@@ -528,11 +529,10 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
                     </Grid>
 
                     {/* Configuration Card */}
-                    <Grid size={{ xs: 12, lg: 4 }} sx={{ height: '100%' }}>
+                    <Grid size={{ xs: 12, sm: 12, lg: 4 }}>
                         <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-                            <CardContent sx={{ p: 2, flex: 1, display: 'flex', flexDirection: 'column' }}>
-                                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                                    <Box sx={{ width: 3, height: 16, bgcolor: '#8B5CF6', borderRadius: 1 }} />
+                            <CardContent sx={{ p: { xs: 1.5, md: 2 }, flex: 1, display: 'flex', flexDirection: 'column' }}>
+                                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: '#38BDF8' }}>
                                     Configuration
                                 </Typography>
                                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, flex: 1, justifyContent: 'center' }}>

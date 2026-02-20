@@ -2,11 +2,11 @@ import React from 'react';
 import { Card, CardContent, Box, Typography, alpha } from '@mui/material';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
-interface LiveMetricsChartProps {
+interface MetricsChartProps {
     data: any[];
 }
 
-export const LiveMetricsChart: React.FC<LiveMetricsChartProps> = ({ data }) => {
+export const MetricsChart: React.FC<MetricsChartProps> = ({ data }) => {
     const CustomTooltip = ({ active, payload, label }: any) => {
         if (active && payload && payload.length) {
             return (

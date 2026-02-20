@@ -40,23 +40,36 @@ export const CreateGroupForm: React.FC<CreateGroupFormProps> = ({
                         Create Group
                     </Typography>
                 </Stack>
-                <Stack spacing={2}>
+                <Stack spacing={2.5}>
                     <TextField
-                        size="small"
                         label="Group ID *"
                         fullWidth
                         value={cgGroupId}
                         onChange={e => onGroupIdChange(e.target.value)}
                         placeholder="e.g. analytics-consumers"
+                        sx={{ '& .MuiInputBase-root': { minHeight: 52 } }}
                     />
-                    <FormControl size="small" fullWidth>
-                        <InputLabel>Topics</InputLabel>
+                    <FormControl fullWidth>
+                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>Topics</InputLabel>
                         <Select
                             multiple
                             value={cgTopics}
-                            onChange={(e: SelectChangeEvent<string[]>) => onTopicsChange(e.target.value as string[])}
+                            onChange={(e) => {
+                                const value = e.target.value;
+                                if (typeof value === 'string') {
+                                    onTopicsChange(value.split(','));
+                                } else {
+                                    onTopicsChange(value as string[]);
+                                }
+                            }}
                             input={<OutlinedInput label="Topics" />}
-                            renderValue={(selected) => selected.join(', ')}
+                            renderValue={(selected) => {
+                                if (Array.isArray(selected)) {
+                                    return selected.join(', ');
+                                }
+                                return '';
+                            }}
+                            sx={{ minHeight: 52 }}
                         >
                             {topics.map((t) => (
                                 <MenuItem key={t.name} value={t.name}>
@@ -66,9 +79,9 @@ export const CreateGroupForm: React.FC<CreateGroupFormProps> = ({
                             ))}
                         </Select>
                     </FormControl>
-                    <FormControl size="small" fullWidth>
-                        <InputLabel>Protocol</InputLabel>
-                        <Select value={cgProtocol} label="Protocol" onChange={(e: SelectChangeEvent) => onProtocolChange(e.target.value)}>
+                    <FormControl fullWidth>
+                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>Protocol</InputLabel>
+                        <Select value={cgProtocol} label="Protocol" onChange={(e: SelectChangeEvent) => onProtocolChange(e.target.value)} sx={{ minHeight: 52 }}>
                             <MenuItem value="roundrobin">Round Robin</MenuItem>
                             <MenuItem value="range">Range</MenuItem>
                             <MenuItem value="sticky">Sticky</MenuItem>
@@ -83,7 +96,7 @@ export const CreateGroupForm: React.FC<CreateGroupFormProps> = ({
                         startIcon={loading ? <CircularProgress size={16} /> : <GroupAddIcon />}
                         onClick={onCreate}
                         disabled={loading || !cgGroupId.trim()}
-                        sx={{ fontWeight: 800, mt: 'auto', height: 40 }}
+                        sx={{ fontWeight: 800, mt: 'auto', height: 52 }}
                     >
                         {loading ? 'Processing...' : 'Provision Group'}
                     </Button>

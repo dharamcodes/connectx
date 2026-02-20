@@ -110,8 +110,8 @@ const ProducerView: React.FC = () => {
                     onValueChange={setMsgValue}
                     headers={headers}
                     onAddHeader={() => setHeaders(h => [...h, { key: '', value: '' }])}
-                    onRemoveHeader={(i) => setHeaders(h => h.filter((_, idx) => idx !== i))}
-                    onUpdateHeader={(i, f, v) => setHeaders(h => h.map((hdr, idx) => idx === i ? { ...hdr, [f]: v } : hdr))}
+                    onRemoveHeader={(i: number) => setHeaders(h => h.filter((_, idx) => idx !== i))}
+                    onUpdateHeader={(i: number, f: 'key' | 'value', v: string) => setHeaders(h => h.map((hdr, idx) => idx === i ? { ...hdr, [f]: v } : hdr))}
                     onSend={handleSend}
                     sending={sending}
                     feedback={feedback}

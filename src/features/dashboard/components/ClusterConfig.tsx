@@ -1,14 +1,14 @@
 import React from 'react';
 import { Card, CardContent, Typography, Box, Chip, LinearProgress, alpha } from '@mui/material';
 
-interface ConfigurationCardProps {
+interface ClusterConfigProps {
     replicationFactor: number;
     retentionHours: number;
     autoTopicCreation: boolean;
     uncleanLeaderElection: boolean;
 }
 
-export const ConfigurationCard: React.FC<ConfigurationCardProps> = ({
+export const ClusterConfig: React.FC<ClusterConfigProps> = ({
     replicationFactor, retentionHours, autoTopicCreation, uncleanLeaderElection
 }) => {
     return (

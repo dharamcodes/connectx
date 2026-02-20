@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-    AppBar, Toolbar, Box, Typography, IconButton, Tabs, Tab
+    AppBar, Toolbar, Box, Typography, Tabs, Tab
 } from '@mui/material';
 import {
     Brightness4 as DarkModeIcon,
@@ -99,14 +99,42 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                 </Box>
 
                 {/* Right side */}
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexShrink: 0 }}>
-                    <IconButton onClick={onToggleMode} size="small" sx={{
-                        width: 28, height: 28, borderRadius: 1, color: 'text.secondary',
-                        border: `1px solid ${mode === 'dark' ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.25)'}`,
-                        '&:hover': { color: 'primary.main', borderColor: 'primary.main', bgcolor: 'transparent' }
-                    }}>
-                        {mode === 'dark' ? <LightModeIcon sx={{ fontSize: 14 }} /> : <DarkModeIcon sx={{ fontSize: 14 }} />}
-                    </IconButton>
+                <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
+                    <Box
+                        onClick={onToggleMode}
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 0.5,
+                            px: 1,
+                            py: 0.5,
+                            borderRadius: 1.5,
+                            cursor: 'pointer',
+                            bgcolor: mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
+                            border: `1px solid ${mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)'}`,
+                            transition: 'all 0.2s ease',
+                            '&:hover': {
+                                bgcolor: mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)',
+                                borderColor: mode === 'dark' ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.15)',
+                            }
+                        }}
+                    >
+                        {mode === 'dark' ? (
+                            <LightModeIcon sx={{ fontSize: 16, color: '#FBBF24' }} />
+                        ) : (
+                            <DarkModeIcon sx={{ fontSize: 16, color: '#6366F1' }} />
+                        )}
+                        <Typography sx={{
+                            fontSize: '0.6rem',
+                            fontWeight: 600,
+                            color: mode === 'dark' ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.6)',
+                            textTransform: 'uppercase',
+                            letterSpacing: '0.05em',
+                            display: { xs: 'none', sm: 'block' }
+                        }}>
+                            {mode === 'dark' ? 'Light' : 'Dark'}
+                        </Typography>
+                    </Box>
 
                     <Box sx={{
                         display: { xs: 'none', md: 'flex' },

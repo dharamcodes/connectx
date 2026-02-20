@@ -1,9 +1,9 @@
 import React from 'react';
-import { Card, CardContent, Typography, Box, Chip, alpha, Stack, ResponsiveContainer } from '@mui/material';
+import { Card, CardContent, Typography, Box, Chip, alpha } from '@mui/material';
 import { TrendingUp, TrendingDown } from '@mui/icons-material';
-import { AreaChart, Area, ResponsiveContainer as RechartsResponsiveContainer } from 'recharts';
+import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 
-interface PerformanceMetricsCardProps {
+interface PerformanceStatsProps {
     trendPercent: number;
     trendData: any[];
     shrinkEvents: number;
@@ -11,7 +11,7 @@ interface PerformanceMetricsCardProps {
     controllerChanges: number;
 }
 
-export const PerformanceMetricsCard: React.FC<PerformanceMetricsCardProps> = ({
+export const PerformanceStats: React.FC<PerformanceStatsProps> = ({
     trendPercent, trendData, shrinkEvents, expandEvents, controllerChanges
 }) => {
     return (
@@ -37,7 +37,7 @@ export const PerformanceMetricsCard: React.FC<PerformanceMetricsCardProps> = ({
                             />
                         </Box>
                         <Box sx={{ height: 60, width: '100%' }}>
-                            <RechartsResponsiveContainer width="100%" height="100%">
+                            <ResponsiveContainer width="100%" height="100%">
                                 <AreaChart data={trendData}>
                                     <defs>
                                         <linearGradient id="healthGradient" x1="0" y1="0" x2="0" y2="1">
@@ -47,7 +47,7 @@ export const PerformanceMetricsCard: React.FC<PerformanceMetricsCardProps> = ({
                                     </defs>
                                     <Area type="monotone" dataKey="value" stroke="#10B981" strokeWidth={2} fill="url(#healthGradient)" isAnimationActive={false} />
                                 </AreaChart>
-                            </RechartsResponsiveContainer>
+                            </ResponsiveContainer>
                         </Box>
                     </Box>
 

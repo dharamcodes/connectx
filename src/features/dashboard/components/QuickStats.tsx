@@ -8,11 +8,11 @@ interface QuickStat {
     alert?: boolean;
 }
 
-interface QuickStatsGridProps {
+interface QuickStatsProps {
     stats: QuickStat[];
 }
 
-export const QuickStatsGrid: React.FC<QuickStatsGridProps> = ({ stats }) => {
+export const QuickStats: React.FC<QuickStatsProps> = ({ stats }) => {
     return (
         <Card sx={{ height: '100%', display: 'flex', alignItems: 'center' }}>
             <CardContent sx={{ p: 0, width: '100%', '&:last-child': { pb: 0 } }}>

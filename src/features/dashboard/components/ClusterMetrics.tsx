@@ -2,12 +2,12 @@ import React from 'react';
 import { Box, Grid, CircularProgress } from '@mui/material';
 import { useKafka } from '../../../store/KafkaContext';
 import { useClusterMetrics } from '../hooks/useClusterMetrics';
-import { HealthStatusCard } from './HealthStatusCard';
-import { QuickStatsGrid } from './QuickStatsGrid';
-import { LiveMetricsChart } from './LiveMetricsChart';
-import { ClusterInfoCard } from './ClusterInfoCard';
-import { PerformanceMetricsCard } from './PerformanceMetricsCard';
-import { ConfigurationCard } from './ConfigurationCard';
+import { HealthStatus } from './HealthStatus';
+import { QuickStats } from './QuickStats';
+import { MetricsChart } from './MetricsChart';
+import { ClusterDetails } from './ClusterDetails';
+import { PerformanceStats } from './PerformanceStats';
+import { ClusterConfig } from './ClusterConfig';
 
 interface ClusterMetricsProps {
     timeRange?: string;
@@ -53,21 +53,21 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
         }}>
             <Grid container spacing={1} sx={{ flex: '0 0 auto' }}>
                 <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-                    <HealthStatusCard status={metadata.cluster_state} />
+                    <HealthStatus status={metadata.cluster_state} />
                 </Grid>
                 <Grid size={{ xs: 12, sm: 6, md: 9 }}>
-                    <QuickStatsGrid stats={quickStats} />
+                    <QuickStats stats={quickStats} />
                 </Grid>
             </Grid>
 
             <Box sx={{ flex: '1 1 auto', minHeight: { xs: 180, sm: 200, md: 220 }, overflow: 'hidden' }}>
-                <LiveMetricsChart data={metricsData} />
+                <MetricsChart data={metricsData} />
             </Box>
 
             <Box sx={{ flex: '0 0 auto', overflow: 'auto' }}>
                 <Grid container spacing={1} alignItems="stretch">
                     <Grid size={{ xs: 12, md: 4 }}>
-                        <ClusterInfoCard
+                        <ClusterDetails
                             clusterId={metadata.cluster_id}
                             version={metadata.kafka_version}
                             mode={metadata.mode}
@@ -77,7 +77,7 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
                         />
                     </Grid>
                     <Grid size={{ xs: 12, md: 4 }}>
-                        <PerformanceMetricsCard
+                        <PerformanceStats
                             trendPercent={trendPercent}
                             trendData={trendData}
                             shrinkEvents={metadata.isr_shrink_events}
@@ -86,7 +86,7 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
                         />
                     </Grid>
                     <Grid size={{ xs: 12, md: 4 }}>
-                        <ConfigurationCard
+                        <ClusterConfig
                             replicationFactor={metadata.default_replication_factor}
                             retentionHours={metadata.log_retention_hours}
                             autoTopicCreation={metadata.auto_topic_creation_enabled}

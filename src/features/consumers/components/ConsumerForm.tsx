@@ -56,13 +56,14 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                         {isConsuming ? 'Streaming Active' : 'Start Consumer'}
                     </Typography>
                 </Stack>
-                <Stack spacing={2}>
-                    <FormControl fullWidth size="small" disabled={isConsuming}>
-                        <InputLabel>Consumer Group (optional)</InputLabel>
+                <Stack spacing={2.5}>
+                    <FormControl fullWidth disabled={isConsuming}>
+                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>Consumer Group (optional)</InputLabel>
                         <Select
                             value={dlgGroup}
                             label="Consumer Group (optional)"
                             onChange={(e: SelectChangeEvent) => onGroupChange(e.target.value)}
+                            sx={{ minHeight: 52 }}
                         >
                             <MenuItem value=""><em style={{ opacity: 0.5 }}>— No group —</em></MenuItem>
                             <MenuItem value="custom" sx={{ color: 'primary.main', fontWeight: 700 }}>+ Enter Custom Name...</MenuItem>
@@ -71,37 +72,37 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                                     <Stack direction="row" alignItems="center" spacing={1}>
                                         <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: STATE_COLORS[g.state] || '#6B7280', flexShrink: 0 }} />
                                         <Typography variant="body2" sx={{ fontSize: '0.82rem', fontFamily: 'monospace' }}>{g.id}</Typography>
-                                        <Chip label={g.state} size="small" sx={{ height: 16, fontSize: '0.6rem', fontWeight: 700, ml: 'auto', color: STATE_COLORS[g.state] || '#6B7280', bgcolor: alpha(STATE_COLORS[g.state] || '#6B7280', 0.1) }} />
+                                        <Chip label={g.state} size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, ml: 'auto', color: STATE_COLORS[g.state] || '#6B7280', bgcolor: alpha(STATE_COLORS[g.state] || '#6B7280', 0.1) }} />
                                     </Stack>
                                 </MenuItem>
                             ))}
                         </Select>
                     </FormControl>
                     {dlgGroup === 'custom' && (
-                        <TextField label="Group Name" size="small" fullWidth value={dlgCustomGroup} onChange={e => onCustomGroupChange(e.target.value)} placeholder="e.g. debug-group-1" disabled={isConsuming} />
+                        <TextField label="Group Name" fullWidth value={dlgCustomGroup} onChange={e => onCustomGroupChange(e.target.value)} placeholder="e.g. debug-group-1" disabled={isConsuming} sx={{ '& .MuiInputBase-root': { minHeight: 48 } }} />
                     )}
-                    <FormControl fullWidth size="small" disabled={isConsuming}>
-                        <InputLabel>Topic *</InputLabel>
-                        <Select value={dlgTopic} label="Topic *" onChange={(e: SelectChangeEvent) => onTopicChange(e.target.value)}>
+                    <FormControl fullWidth disabled={isConsuming}>
+                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>Topic *</InputLabel>
+                        <Select value={dlgTopic} label="Topic *" onChange={(e: SelectChangeEvent) => onTopicChange(e.target.value)} sx={{ minHeight: 52 }}>
                             {topics.map(t => <MenuItem key={t.name} value={t.name}>{t.name}</MenuItem>)}
                         </Select>
                     </FormControl>
-                    <FormControl fullWidth size="small" disabled={isConsuming}>
-                        <InputLabel>Partition</InputLabel>
-                        <Select value={dlgPartition} label="Partition" onChange={(e: SelectChangeEvent) => onPartitionChange(e.target.value)}>
+                    <FormControl fullWidth disabled={isConsuming}>
+                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>Partition</InputLabel>
+                        <Select value={dlgPartition} label="Partition" onChange={(e: SelectChangeEvent) => onPartitionChange(e.target.value)} sx={{ minHeight: 52 }}>
                             {Array.from({ length: partitionCount }, (_, i) => <MenuItem key={i} value={String(i)}>{i}</MenuItem>)}
                         </Select>
                     </FormControl>
-                    <FormControl fullWidth size="small" disabled={isConsuming}>
-                        <InputLabel>Start Offset</InputLabel>
-                        <Select value={dlgOffset} label="Start Offset" onChange={(e: SelectChangeEvent) => onOffsetChange(e.target.value)}>
+                    <FormControl fullWidth disabled={isConsuming}>
+                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>Start Offset</InputLabel>
+                        <Select value={dlgOffset} label="Start Offset" onChange={(e: SelectChangeEvent) => onOffsetChange(e.target.value)} sx={{ minHeight: 52 }}>
                             <MenuItem value="latest">Latest Messages</MenuItem>
                             <MenuItem value="earliest">Earliest (Beginning)</MenuItem>
                             <MenuItem value="custom">Specific Offset...</MenuItem>
                         </Select>
                     </FormControl>
                     {dlgOffset === 'custom' && (
-                        <TextField label="Offset Number" size="small" fullWidth value={dlgCustomOffset} onChange={e => onCustomOffsetChange(e.target.value)} placeholder="e.g. 1500" disabled={isConsuming} />
+                        <TextField label="Offset Number" fullWidth value={dlgCustomOffset} onChange={e => onCustomOffsetChange(e.target.value)} placeholder="e.g. 1500" disabled={isConsuming} sx={{ '& .MuiInputBase-root': { minHeight: 48 } }} />
                     )}
 
                     {!isConsuming ? (
@@ -111,7 +112,7 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                             startIcon={<PlayIcon />}
                             onClick={onStart}
                             disabled={!dlgTopic}
-                            sx={{ fontWeight: 800, mt: 1, height: 44, bgcolor: '#10B981', '&:hover': { bgcolor: '#059669' } }}
+                            sx={{ fontWeight: 800, mt: 1, height: 52, bgcolor: '#10B981', '&:hover': { bgcolor: '#059669' } }}
                         >
                             Open Stream
                         </Button>
@@ -122,7 +123,7 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                             color="error"
                             startIcon={<StopIcon />}
                             onClick={onStop}
-                            sx={{ fontWeight: 800, mt: 1, height: 44 }}
+                            sx={{ fontWeight: 800, mt: 1, height: 52 }}
                         >
                             Stop Consumer
                         </Button>

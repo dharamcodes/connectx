@@ -103,17 +103,17 @@ export const TopicFormDialog: React.FC<TopicFormDialogProps> = ({
                         {formTab === 0 && (
                             <Grid container spacing={3}>
                                 <Grid size={12}>
-                                    <TextField label="Topic Name" fullWidth value={topicName} onChange={(e) => onTopicNameChange(e.target.value)} disabled={isEdit} autoFocus={!isEdit} variant="outlined" placeholder="e.g. user-events-v1" helperText={isEdit ? "Topic name cannot be changed" : ""} />
+                                    <TextField label="Topic Name" fullWidth value={topicName} onChange={(e) => onTopicNameChange(e.target.value)} disabled={isEdit} autoFocus={!isEdit} variant="outlined" placeholder="e.g. user-events-v1" helperText={isEdit ? "Topic name cannot be changed" : ""} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
                                 </Grid>
                                 <Grid size={6}>
-                                    <TextField label="Partitions" type="number" fullWidth value={partitions} onChange={(e) => onPartitionsChange(Number(e.target.value))} disabled={isEdit} inputProps={{ min: 1 }} helperText={isEdit ? "Use Partition Management for changes" : ""} />
+                                    <TextField label="Partitions" type="number" fullWidth value={partitions} onChange={(e) => onPartitionsChange(Number(e.target.value))} disabled={isEdit} inputProps={{ min: 1 }} helperText={isEdit ? "Use Partition Management for changes" : ""} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
                                 </Grid>
                                 <Grid size={6}>
-                                    <TextField label="Replication Factor" type="number" fullWidth value={replicationFactor} onChange={(e) => onReplicationFactorChange(Number(e.target.value))} disabled={isEdit} inputProps={{ min: 1 }} />
+                                    <TextField label="Replication Factor" type="number" fullWidth value={replicationFactor} onChange={(e) => onReplicationFactorChange(Number(e.target.value))} disabled={isEdit} inputProps={{ min: 1 }} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
                                 </Grid>
                                 {CONFIG_GROUPS.general.map(conf => (
                                     <Grid size={6} key={conf.key}>
-                                        <TextField label={conf.label} fullWidth select={conf.type === 'select'} placeholder={conf.placeholder} value={customConfigs[conf.key] || ''} onChange={(e) => onConfigChange(conf.key, e.target.value)} SelectProps={{ native: true }}>
+                                        <TextField label={conf.label} fullWidth select={conf.type === 'select'} placeholder={conf.placeholder} value={customConfigs[conf.key] || ''} onChange={(e) => onConfigChange(conf.key, e.target.value)} SelectProps={{ native: true }} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }}>
                                             <option value="">Default</option>
                                             {conf.options?.map(opt => <option key={opt} value={opt}>{opt}</option>)}
                                         </TextField>
@@ -126,7 +126,7 @@ export const TopicFormDialog: React.FC<TopicFormDialogProps> = ({
                             <Grid container spacing={2}>
                                 {CONFIG_GROUPS.retention.map(conf => (
                                     <Grid size={6} key={conf.key}>
-                                        <TextField label={conf.label} fullWidth type={conf.type === 'number' ? 'number' : 'text'} placeholder={conf.placeholder} value={customConfigs[conf.key] || ''} onChange={(e) => onConfigChange(conf.key, e.target.value)} />
+                                        <TextField label={conf.label} fullWidth type={conf.type === 'number' ? 'number' : 'text'} placeholder={conf.placeholder} value={customConfigs[conf.key] || ''} onChange={(e) => onConfigChange(conf.key, e.target.value)} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
                                     </Grid>
                                 ))}
                             </Grid>
@@ -136,7 +136,7 @@ export const TopicFormDialog: React.FC<TopicFormDialogProps> = ({
                             <Grid container spacing={2}>
                                 {CONFIG_GROUPS.performance.map(conf => (
                                     <Grid size={6} key={conf.key}>
-                                        <TextField label={conf.label} fullWidth type={conf.type === 'boolean' ? 'text' : 'number'} select={conf.type === 'boolean'} value={customConfigs[conf.key] || ''} onChange={(e) => onConfigChange(conf.key, e.target.value)} SelectProps={conf.type === 'boolean' ? { native: true } : undefined}>
+                                        <TextField label={conf.label} fullWidth type={conf.type === 'boolean' ? 'text' : 'number'} select={conf.type === 'boolean'} value={customConfigs[conf.key] || ''} onChange={(e) => onConfigChange(conf.key, e.target.value)} SelectProps={conf.type === 'boolean' ? { native: true } : undefined} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }}>
                                             {conf.type === 'boolean' ? (
                                                 <>
                                                     <option value="">Default</option>
@@ -153,9 +153,9 @@ export const TopicFormDialog: React.FC<TopicFormDialogProps> = ({
                         {formTab === 3 && (
                             <Stack spacing={2}>
                                 <Stack direction="row" spacing={1} alignItems="flex-start">
-                                    <TextField label="Config Key" size="small" fullWidth value={newConfigKey} onChange={(e) => onNewConfigKeyChange(e.target.value)} placeholder="e.g. segment.index.bytes" />
-                                    <TextField label="Value" size="small" fullWidth value={newConfigValue} onChange={(e) => onNewConfigValueChange(e.target.value)} placeholder="10485760" />
-                                    <Button variant="outlined" startIcon={<AddIcon />} onClick={onAddAdvancedConfig} sx={{ height: 40, whiteSpace: 'nowrap' }}>Add</Button>
+                                    <TextField label="Config Key" fullWidth value={newConfigKey} onChange={(e) => onNewConfigKeyChange(e.target.value)} placeholder="e.g. segment.index.bytes" sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
+                                    <TextField label="Value" fullWidth value={newConfigValue} onChange={(e) => onNewConfigValueChange(e.target.value)} placeholder="10485760" sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
+                                    <Button variant="outlined" startIcon={<AddIcon />} onClick={onAddAdvancedConfig} sx={{ height: 52, whiteSpace: 'nowrap' }}>Add</Button>
                                 </Stack>
                                 <Divider />
                                 <Box sx={{ maxHeight: 240, overflow: 'auto', pr: 1 }}>

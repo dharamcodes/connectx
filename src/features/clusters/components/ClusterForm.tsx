@@ -3,7 +3,7 @@ import {
     Stack, TextField, MenuItem, Tabs, Tab, InputAdornment, IconButton
 } from '@mui/material';
 import { Visibility as VisibilityIcon, VisibilityOff as VisibilityOffIcon } from '@mui/icons-material';
-import { ENVIRONMENTS, PROTOCOLS, SASL_MECHANISMS } from '../types';
+import { PROTOCOLS, SASL_MECHANISMS } from '../types';
 
 interface ClusterFormProps {
     name: string;
@@ -24,7 +24,6 @@ interface ClusterFormProps {
     onSaslPassChange: (val: string) => void;
     showPassword: boolean;
     onShowPasswordToggle: () => void;
-    size?: 'small' | 'medium';
 }
 
 export const ClusterForm: React.FC<ClusterFormProps> = ({
@@ -36,39 +35,35 @@ export const ClusterForm: React.FC<ClusterFormProps> = ({
     saslMech, onSaslMechChange,
     saslUser, onSaslUserChange,
     saslPass, onSaslPassChange,
-    showPassword, onShowPasswordToggle,
-    size = 'small'
+    showPassword, onShowPasswordToggle
 }) => {
     return (
-        <Stack spacing={2.5}>
+        <Stack spacing={2.5} sx={{ pt: 1 }}>
             <Stack spacing={2}>
-                <TextField label="Cluster Name" size={size} fullWidth value={name} onChange={e => onNameChange(e.target.value)} placeholder="My Production Cluster" />
-                <TextField select label="Environment" size={size} fullWidth value={env} onChange={e => onEnvChange(e.target.value)}>
-                    {ENVIRONMENTS.map(e => <MenuItem key={e} value={e}>{e}</MenuItem>)}
-                </TextField>
-                <TextField label="Bootstrap Servers" size={size} fullWidth value={bootstrap} onChange={e => onBootstrapChange(e.target.value)} placeholder="localhost:9092" helperText="Comma-separated brokers" />
+                <TextField label="Cluster Name" fullWidth value={name} onChange={e => onNameChange(e.target.value)} placeholder="My Production Cluster" sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
+                <TextField label="Environment" fullWidth value={env} onChange={e => onEnvChange(e.target.value)} placeholder="e.g. production, staging" sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
+                <TextField label="Bootstrap Servers" fullWidth value={bootstrap} onChange={e => onBootstrapChange(e.target.value)} placeholder="localhost:9092" helperText="Comma-separated brokers" sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
             </Stack>
 
             <Tabs value={tabIndex} onChange={(_, n) => onTabIndexChange(n)} variant="fullWidth" sx={{ borderBottom: 1, borderColor: 'divider' }}>
-                <Tab label="Standard" sx={{ fontSize: '0.75rem' }} />
-                <Tab label="SASL Auth" sx={{ fontSize: '0.75rem' }} />
+                <Tab label="Standard" sx={{ fontSize: '0.75rem', minHeight: 44 }} />
+                <Tab label="SASL Auth" sx={{ fontSize: '0.75rem', minHeight: 44 }} />
             </Tabs>
 
             {tabIndex === 0 && (
-                <TextField select label="Security Protocol" size={size} fullWidth value={protocol} onChange={e => onProtocolChange(e.target.value)}>
+                <TextField select label="Security Protocol" fullWidth value={protocol} onChange={e => onProtocolChange(e.target.value)} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }}>
                     {PROTOCOLS.map(p => <MenuItem key={p} value={p}>{p.toUpperCase()}</MenuItem>)}
                 </TextField>
             )}
 
             {tabIndex === 1 && (
                 <Stack spacing={2}>
-                    <TextField select label="SASL Mechanism" size={size} fullWidth value={saslMech} onChange={e => onSaslMechChange(e.target.value)}>
+                    <TextField select label="SASL Mechanism" fullWidth value={saslMech} onChange={e => onSaslMechChange(e.target.value)} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }}>
                         {SASL_MECHANISMS.map(m => <MenuItem key={m.value} value={m.value}>{m.label}</MenuItem>)}
                     </TextField>
-                    <TextField label="Username" size={size} fullWidth value={saslUser} onChange={e => onSaslUserChange(e.target.value)} />
+                    <TextField label="Username" fullWidth value={saslUser} onChange={e => onSaslUserChange(e.target.value)} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
                     <TextField
                         label="Password"
-                        size={size}
                         type={showPassword ? 'text' : 'password'}
                         fullWidth
                         value={saslPass}
@@ -82,6 +77,7 @@ export const ClusterForm: React.FC<ClusterFormProps> = ({
                                 </InputAdornment>
                             )
                         }}
+                        sx={{ '& .MuiInputBase-root': { minHeight: 52 } }}
                     />
                 </Stack>
             )}

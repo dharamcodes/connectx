@@ -1,7 +1,7 @@
 import React from 'react';
 import { Card, CardContent, Typography, Box } from '@mui/material';
 
-interface ClusterInfoCardProps {
+interface ClusterDetailsProps {
     clusterId: string;
     version: string;
     mode: string;
@@ -10,7 +10,7 @@ interface ClusterInfoCardProps {
     format: string;
 }
 
-export const ClusterInfoCard: React.FC<ClusterInfoCardProps> = ({
+export const ClusterDetails: React.FC<ClusterDetailsProps> = ({
     clusterId, version, mode, controller, uptime, format
 }) => {
     const items = [

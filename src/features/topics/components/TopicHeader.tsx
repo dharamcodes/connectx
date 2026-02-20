@@ -23,16 +23,15 @@ export const TopicHeader: React.FC<TopicHeaderProps> = ({
             </Box>
             <Stack direction="row" spacing={1.5}>
                 <TextField
-                    size="small"
                     placeholder="Search topics..."
                     value={searchTerm}
                     onChange={(e) => onSearchChange(e.target.value)}
-                    sx={{ width: { xs: '100%', sm: 280 } }}
+                    sx={{ width: { xs: '100%', sm: 280 }, '& .MuiInputBase-root': { minHeight: 44 } }}
                     autoComplete="off"
                     InputProps={{
                         startAdornment: (
                             <InputAdornment position="start">
-                                <SearchIcon sx={{ color: 'text.secondary', fontSize: 18 }} />
+                                <SearchIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
                             </InputAdornment>
                         ),
                     }}

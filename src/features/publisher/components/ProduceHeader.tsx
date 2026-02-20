@@ -1,9 +1,9 @@
 import React from 'react';
 import {
     Card, CardContent, Stack, Typography, FormControl, InputLabel,
-    Select, MenuItem, SelectChangeEvent
+    Select, MenuItem, SelectChangeEvent, Chip, Box, alpha
 } from '@mui/material';
-import { Place as PlaceIcon, Settings as SettingsIcon } from '@mui/icons-material';
+import { Place as PlaceIcon, Compress as CompressionIcon } from '@mui/icons-material';
 import { Topic, COMPRESSIONS } from '../types';
 
 interface ProduceHeaderProps {
@@ -38,8 +38,8 @@ export const ProduceHeader: React.FC<ProduceHeaderProps> = ({
                         </Typography>
                     </Stack>
                     <Stack direction="row" spacing={1.5}>
-                        <FormControl fullWidth size="small">
-                            <InputLabel>Topic *</InputLabel>
+                        <FormControl fullWidth>
+                            <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>Topic *</InputLabel>
                             <Select
                                 value={topic}
                                 label="Topic *"
@@ -47,16 +47,18 @@ export const ProduceHeader: React.FC<ProduceHeaderProps> = ({
                                     onTopicChange(e.target.value);
                                     onPartitionChange('auto');
                                 }}
+                                sx={{ minHeight: 52 }}
                             >
                                 {topics.map(t => <MenuItem key={t.name} value={t.name}>{t.name}</MenuItem>)}
                             </Select>
                         </FormControl>
-                        <FormControl sx={{ minWidth: 120 }} size="small">
-                            <InputLabel>Partition</InputLabel>
+                        <FormControl sx={{ minWidth: 120 }}>
+                            <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>Partition</InputLabel>
                             <Select
                                 value={partition}
                                 label="Partition"
                                 onChange={(e: SelectChangeEvent) => onPartitionChange(e.target.value)}
+                                sx={{ minHeight: 52 }}
                             >
                                 <MenuItem value="auto">Auto</MenuItem>
                                 {[...Array(partitionCount)].map((_, i) => (
@@ -71,21 +73,32 @@ export const ProduceHeader: React.FC<ProduceHeaderProps> = ({
             <Card>
                 <CardContent>
                     <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}>
-                        <SettingsIcon sx={{ fontSize: 16, color: 'info.main' }} />
+                        <CompressionIcon sx={{ fontSize: 16, color: 'info.main' }} />
                         <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', color: 'info.main', letterSpacing: '0.05em' }}>
-                            Settings
+                            Compression
                         </Typography>
                     </Stack>
-                    <FormControl fullWidth size="small">
-                        <InputLabel>Compression</InputLabel>
-                        <Select
-                            value={compression}
-                            label="Compression"
-                            onChange={(e: SelectChangeEvent) => onCompressionChange(e.target.value)}
-                        >
-                            {COMPRESSIONS.map(c => <MenuItem key={c} value={c}>{c}</MenuItem>)}
-                        </Select>
-                    </FormControl>
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                        {COMPRESSIONS.map((c) => (
+                            <Chip
+                                key={c}
+                                label={c}
+                                onClick={() => onCompressionChange(c)}
+                                variant={compression === c ? 'filled' : 'outlined'}
+                                sx={{
+                                    height: 36,
+                                    fontWeight: 600,
+                                    fontSize: '0.8rem',
+                                    bgcolor: compression === c ? alpha('#0EA5E9', 0.2) : 'transparent',
+                                    borderColor: compression === c ? '#0EA5E9' : 'divider',
+                                    color: compression === c ? '#0EA5E9' : 'text.secondary',
+                                    '&:hover': {
+                                        bgcolor: compression === c ? alpha('#0EA5E9', 0.3) : alpha('#0EA5E9', 0.05),
+                                    }
+                                }}
+                            />
+                        ))}
+                    </Box>
                 </CardContent>
             </Card>
         </>

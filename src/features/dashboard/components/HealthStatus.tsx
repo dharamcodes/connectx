@@ -1,11 +1,11 @@
 import React from 'react';
 import { Card, CardContent, Box, Typography, CircularProgress, alpha } from '@mui/material';
 
-interface HealthStatusCardProps {
+interface HealthStatusProps {
     status: string;
 }
 
-export const HealthStatusCard: React.FC<HealthStatusCardProps> = ({ status }) => {
+export const HealthStatus: React.FC<HealthStatusProps> = ({ status }) => {
     const getHealthColor = (state: string) => {
         switch (state) {
             case 'Healthy': return '#10B981';

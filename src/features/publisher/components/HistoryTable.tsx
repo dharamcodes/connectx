@@ -46,9 +46,10 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({
                 <Box sx={{ flex: 1, overflow: 'auto' }}>
                     <Table size="small" stickyHeader sx={{ tableLayout: 'fixed' }}>
                         <colgroup>
-                            <col style={{ width: '20%' }} />
-                            <col style={{ width: '25%' }} />
-                            <col style={{ width: '35%' }} />
+                            <col style={{ width: '18%' }} />
+                            <col style={{ width: '22%' }} />
+                            <col style={{ width: '8%' }} />
+                            <col style={{ width: '32%' }} />
                             <col style={{ width: '8%' }} />
                             <col style={{ width: '12%' }} />
                         </colgroup>
@@ -56,6 +57,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({
                             <TableRow sx={{ bgcolor: 'action.hover' }}>
                                 <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>TIME</TableCell>
                                 <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>TOPIC</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>PART</TableCell>
                                 <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>PAYLOAD</TableCell>
                                 <TableCell align="center" sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>STATE</TableCell>
                                 <TableCell align="right" sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>ACTIONS</TableCell>
@@ -69,6 +71,9 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({
                                     </TableCell>
                                     <TableCell sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'primary.main', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                         {e.topic}
+                                    </TableCell>
+                                    <TableCell sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>
+                                        {e.partition}
                                     </TableCell>
                                     <TableCell sx={{ fontSize: '0.7rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', opacity: 0.7, fontFamily: 'monospace' }}>
                                         {e.key && (
@@ -111,7 +116,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({
                             ))}
                             {history.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={5} align="center" sx={{ py: 4, color: 'text.secondary', fontSize: '0.75rem' }}>
+                                    <TableCell colSpan={6} align="center" sx={{ py: 4, color: 'text.secondary', fontSize: '0.75rem' }}>
                                         No messages produced yet.
                                     </TableCell>
                                 </TableRow>

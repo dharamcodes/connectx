@@ -12,10 +12,8 @@ interface ConsumerFormProps {
     onStop: () => void;
     topics: { name: string; partitions: number }[];
     groups: ConsumerGroup[];
-    dlgTopic: string;
-    onTopicChange: (val: string) => void;
-    dlgPartition: string;
-    onPartitionChange: (val: string) => void;
+    dlgTopic: string[];
+    onTopicChange: (val: string[]) => void;
     dlgOffset: string;
     onOffsetChange: (val: string) => void;
     dlgCustomOffset: string;
@@ -34,8 +32,6 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
     groups,
     dlgTopic,
     onTopicChange,
-    dlgPartition,
-    onPartitionChange,
     dlgOffset,
     onOffsetChange,
     dlgCustomOffset,
@@ -46,7 +42,6 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
     onCustomGroupChange
 }) => {
     const theme = useTheme();
-    const partitionCount = topics.find(t => t.name === dlgTopic)?.partitions ?? 1;
     const stateColors: Record<string, string> = {
         Stable: theme.palette.success.main,
         CompletingRebalance: theme.palette.warning.main,
@@ -90,15 +85,20 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                         <TextField label="Group Name" fullWidth value={dlgCustomGroup} onChange={e => onCustomGroupChange(e.target.value)} placeholder="e.g. debug-group-1" disabled={isConsuming} sx={{ '& .MuiInputBase-root': { minHeight: 48 } }} />
                     )}
                     <FormControl fullWidth disabled={isConsuming}>
-                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>Topic *</InputLabel>
-                        <Select value={dlgTopic} label="Topic *" onChange={(e: SelectChangeEvent) => onTopicChange(e.target.value)} sx={{ minHeight: 52 }}>
+                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>Topics *</InputLabel>
+                        <Select multiple value={dlgTopic as any} label="Topics *" onChange={(e: any) => {
+                            const { target: { value } } = e;
+                            onTopicChange(typeof value === 'string' ? value.split(',') : value);
+                        }} sx={{ minHeight: 52 }}
+                            renderValue={(selected: any) => (
+                                <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                                    {selected.map((value: string) => (
+                                        <Chip key={value} label={value.toUpperCase()} size="small" />
+                                    ))}
+                                </Box>
+                            )}
+                        >
                             {topics.map(t => <MenuItem key={t.name} value={t.name}>{t.name}</MenuItem>)}
-                        </Select>
-                    </FormControl>
-                    <FormControl fullWidth disabled={isConsuming}>
-                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>Partition</InputLabel>
-                        <Select value={dlgPartition} label="Partition" onChange={(e: SelectChangeEvent) => onPartitionChange(e.target.value)} sx={{ minHeight: 52 }}>
-                            {Array.from({ length: partitionCount }, (_, i) => <MenuItem key={i} value={String(i)}>{i}</MenuItem>)}
                         </Select>
                     </FormControl>
                     <FormControl fullWidth disabled={isConsuming}>
@@ -120,7 +120,7 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                             color="success"
                             startIcon={<PlayIcon />}
                             onClick={onStart}
-                            disabled={!dlgTopic}
+                            disabled={dlgTopic.length === 0}
                             sx={{ fontWeight: 800, mt: 1, height: 52 }}
                         >
                             Open Stream

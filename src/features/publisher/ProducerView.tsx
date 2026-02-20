@@ -56,23 +56,53 @@ const ProducerView: React.FC = () => {
     const handleSend = async () => {
         if (!topic || !msgValue.trim()) return;
 
-        const res = await produceMessage({
-            topic,
-            partition: partition === 'auto' ? null : parseInt(partition, 10),
-            key: msgKey || null,
-            value: msgValue,
-            headers,
-            compression,
-            formatIndex: format
-        });
+        const isAuto = partition === 'auto';
 
-        if (res) {
-            setHistPage(0);
-            if (res.success) {
-                setFeedback({ type: 'success', text: `✅ Delivered → partition ${res.result.partition}, offset ${res.result.offset}` });
+        if (isAuto) {
+            const partitionCount = topics.find(t => t.name === topic)?.partitions ?? 1;
+            let successCount = 0;
+            let lastError = '';
+
+            for (let p = 0; p < partitionCount; p++) {
+                const stepRes = await produceMessage({
+                    topic,
+                    partition: p,
+                    key: msgKey || null,
+                    value: msgValue,
+                    headers,
+                    compression,
+                    formatIndex: format
+                });
+                if (stepRes && stepRes.success) successCount++;
+                else if (stepRes && !stepRes.success) lastError = stepRes.error || 'Unknown Error';
+            }
+
+            if (successCount > 0) {
+                setHistPage(0);
+                setFeedback({ type: 'success', text: `✅ Delivered to ${successCount} partition(s)` });
                 refreshTopicStats();
-            } else {
-                setFeedback({ type: 'error', text: `❌ ${res.error}` });
+            } else if (lastError) {
+                setFeedback({ type: 'error', text: `❌ ${lastError}` });
+            }
+        } else {
+            const res = await produceMessage({
+                topic,
+                partition: parseInt(partition, 10),
+                key: msgKey || null,
+                value: msgValue,
+                headers,
+                compression,
+                formatIndex: format
+            });
+
+            if (res) {
+                setHistPage(0);
+                if (res.success) {
+                    setFeedback({ type: 'success', text: `✅ Delivered → partition ${res.result.partition}, offset ${res.result.offset}` });
+                    refreshTopicStats();
+                } else {
+                    setFeedback({ type: 'error', text: `❌ ${res.error}` });
+                }
             }
         }
     };

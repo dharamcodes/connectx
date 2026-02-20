@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Box, Stack, Typography, Dialog, DialogTitle, DialogContent, DialogActions, Button } from '@mui/material';
 import { invoke } from '@tauri-apps/api/core';
 import { useKafka } from '../../store/KafkaContext';
-import { ConsumerGroup, ConsumerTopic } from './types';
+import { ConsumerTopic } from './types';
 import { useConsumerGroups } from './hooks/useConsumerGroups';
 import { ConsumerForm } from './components/ConsumerForm';
 import { CreateGroupForm } from './components/CreateGroupForm';
@@ -10,6 +10,8 @@ import { ConsumerStats } from './components/ConsumerStats';
 import { ConsumerGroupsTable } from './components/ConsumerGroupsTable';
 import { LiveMessageStream } from './components/LiveMessageStream';
 import { MessageDetailDialog } from './components/MessageDetailDialog';
+import { useTopicOffsets } from './hooks/useTopicOffsets';
+import { useLiveGroups } from './hooks/useLiveGroups';
 
 const ConsumerView: React.FC = () => {
     const {
@@ -36,8 +38,7 @@ const ConsumerView: React.FC = () => {
     }, [activeCluster]);
 
     // New consumer state
-    const [dlgTopic, setDlgTopic] = useState('');
-    const [dlgPartition, setDlgPartition] = useState<string>('0');
+    const [dlgTopic, setDlgTopic] = useState<string[]>([]);
     const [dlgOffset, setDlgOffset] = useState<string>('latest');
     const [dlgCustomOffset, setDlgCustomOffset] = useState('');
     const [dlgGroup, setDlgGroup] = useState<string>('');
@@ -50,24 +51,7 @@ const ConsumerView: React.FC = () => {
     const [cgLoading, setCgLoading] = useState(false);
     const [cgError, setCgError] = useState<string | null>(null);
 
-    // Live Watermark/Lag logic
-    const [activeTopicHW, setActiveTopicHW] = useState<number>(0);
-    useEffect(() => {
-        if (!activeCluster || !activeConsumer || !isConsuming) return;
-        const fetchHW = async () => {
-            try {
-                const offsets: any[] = await invoke('get_topic_offsets', {
-                    clusterId: activeCluster.id,
-                    topic: activeConsumer.topic,
-                    partitions: [activeConsumer.partition]
-                });
-                if (offsets.length > 0) setActiveTopicHW(offsets[0].high_watermark);
-            } catch (e) { }
-        };
-        fetchHW();
-        const interval = setInterval(fetchHW, 2000);
-        return () => clearInterval(interval);
-    }, [activeCluster, activeConsumer, isConsuming]);
+    const { activeTopicHW } = useTopicOffsets(activeCluster, activeConsumer, isConsuming);
 
     // View state
     const [selectedMessage, setSelectedMessage] = useState<any>(null);
@@ -113,7 +97,7 @@ const ConsumerView: React.FC = () => {
     const handleConfirmDelete = async () => {
         if (!groupToDelete) return;
         console.log('[handleConfirmDelete] Proceeding with delete for:', groupToDelete);
-        
+
         try {
             if (activeConsumer?.groupId === groupToDelete) {
                 stopConsumer();
@@ -132,42 +116,24 @@ const ConsumerView: React.FC = () => {
     };
 
     const handleStart = () => {
-        if (!dlgTopic) return;
-        const part = parseInt(dlgPartition, 10);
+        if (dlgTopic.length === 0) return;
         const startOff = dlgOffset === 'earliest' ? -1 : dlgOffset === 'latest' ? -2 : parseInt(dlgCustomOffset || '0', 10);
         const finalGroupId = dlgGroup === 'custom' ? dlgCustomGroup.trim() : dlgGroup;
-        startConsumer(dlgTopic, part, startOff, finalGroupId || undefined);
+
+        const selectedTopicConfigs = dlgTopic.map(name => {
+            const found = topics.find(t => t.name === name);
+            return { topic: name, partitions: found ? found.partitions : 1 };
+        });
+
+        startConsumer(selectedTopicConfigs, startOff, finalGroupId || undefined);
         setDlgGroup('');
         setDlgCustomGroup('');
     };
 
-    const finalGroups = useMemo(() => {
-        if (!activeConsumer || !activeConsumer.groupId) return groups;
-        const gId = activeConsumer.groupId;
-        const existingIndex = groups.findIndex(g => g.id === gId);
-        const liveLag = Math.max(0, activeTopicHW - activeConsumer.currentOffset);
+    const finalGroups = useLiveGroups(groups, activeConsumer, activeTopicHW);
 
-        if (existingIndex >= 0) {
-            const clone = [...groups];
-            const existing = clone[existingIndex];
-            clone[existingIndex] = {
-                ...existing,
-                state: 'Stable',
-                members: existing.members + 1,
-                total_lag: liveLag,
-                topics: Array.from(new Set([...existing.topics, activeConsumer.topic])),
-            };
-            return clone;
-        } else {
-            return [{
-                id: gId, state: 'Stable', members: 1, topics: [activeConsumer.topic],
-                total_lag: liveLag, coordinator_id: 0, protocol: 'simple'
-            } as ConsumerGroup, ...groups];
-        }
-    }, [groups, activeConsumer, activeTopicHW]);
-
-    const totalLag = finalGroups.reduce((s, g) => s + g.total_lag, 0);
-    const totalMembers = finalGroups.reduce((s, g) => s + g.members, 0);
+    const totalLag = finalGroups.reduce((s: number, g: any) => s + g.total_lag, 0);
+    const totalMembers = finalGroups.reduce((s: number, g: any) => s + g.members, 0);
 
     if (!activeCluster) {
         return (
@@ -191,9 +157,7 @@ const ConsumerView: React.FC = () => {
                         topics={topics}
                         groups={groups}
                         dlgTopic={dlgTopic}
-                        onTopicChange={setDlgTopic}
-                        dlgPartition={dlgPartition}
-                        onPartitionChange={setDlgPartition}
+                        onTopicChange={setDlgTopic as any}
                         dlgOffset={dlgOffset}
                         onOffsetChange={setDlgOffset}
                         dlgCustomOffset={dlgCustomOffset}

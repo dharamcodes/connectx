@@ -21,6 +21,7 @@ interface MetricPoint {
 }
 
 export interface ConsumedMessage {
+    topic: string;
     offset: number;
     partition: number;
     key: string | null;
@@ -30,11 +31,10 @@ export interface ConsumedMessage {
 }
 
 interface ActiveConsumer {
-    topic: string;
-    partition: number;
+    topics: string[];
     clusterId: string;
     groupId?: string;
-    currentOffset: number;
+    requests: { topic: string; partition: number; offset: number }[];
 }
 
 interface KafkaContextType {
@@ -45,7 +45,7 @@ interface KafkaContextType {
     isConsuming: boolean;
     activeConsumer: ActiveConsumer | null;
     consumerMessages: ConsumedMessage[];
-    startConsumer: (topic: string, partition: number, startOffset: number, groupId?: string) => void;
+    startConsumer: (topicPartitions: { topic: string; partitions: number }[], startOffset: number, groupId?: string) => void;
     stopConsumer: () => void;
     clearMessages: () => void;
 }
@@ -103,34 +103,61 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     }, [activeCluster]);
 
     // ── Consumer stream ───────────────────────────────────────────────────────
-    const startConsumer = (topic: string, partition: number, startOffset: number, groupId?: string) => {
+    const startConsumer = (topicPartitions: { topic: string; partitions: number }[], startOffset: number, groupId?: string) => {
         if (!activeCluster) return;
 
         // Cancel any previously running stream
         if (consumerPollRef.current) clearInterval(consumerPollRef.current);
 
         setIsConsuming(true);
-        setActiveConsumer({ topic, partition, clusterId: activeCluster.id, groupId, currentOffset: startOffset });
+        const initialRequests: { topic: string, partition: number, offset: number }[] = [];
+        topicPartitions.forEach(tp => {
+            let numPartitions = tp.partitions || 1;
+            Array.from({ length: numPartitions }).forEach((_, p) => {
+                initialRequests.push({ topic: tp.topic, partition: p, offset: startOffset });
+            });
+        });
+
+        setActiveConsumer({
+            topics: topicPartitions.map(t => t.topic),
+            clusterId: activeCluster.id,
+            groupId,
+            requests: initialRequests
+        });
         setConsumerMessages([]);
 
         const clusterId = activeCluster.id;
-        let currentOffset = startOffset;
+        let runningRequests = [...initialRequests];
         let consecutiveErrors = 0;
 
         const poll = async () => {
             try {
                 const batch = await invoke<ConsumedMessage[]>('fetch_messages', {
                     clusterId,
-                    topic,
-                    partition,
-                    offset: currentOffset,
+                    requests: runningRequests,
                     maxBytes: 65536,
                 });
                 consecutiveErrors = 0;
                 if (batch.length > 0) {
                     setConsumerMessages(prev => [...prev, ...batch].slice(-500));
-                    currentOffset = batch[batch.length - 1].offset + 1;
-                    setActiveConsumer(prev => prev ? { ...prev, currentOffset } : null);
+
+                    const latestOffsets: Record<string, number> = {};
+                    batch.forEach(m => {
+                        const key = `${m.topic}-${m.partition}`;
+                        if (!latestOffsets[key] || m.offset > latestOffsets[key]) {
+                            latestOffsets[key] = m.offset;
+                        }
+                    });
+
+                    runningRequests = runningRequests.map(req => {
+                        const nextOffset = latestOffsets[`${req.topic}-${req.partition}`];
+                        if (nextOffset !== undefined) {
+                            return { ...req, offset: nextOffset + 1 };
+                        }
+                        return req;
+                    });
+
+                    setActiveConsumer(prev => prev ? { ...prev, requests: runningRequests } : null);
                 }
             } catch (e) {
                 consecutiveErrors++;
@@ -138,7 +165,7 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
                 // After 3 failures auto-recover to latest so we never get stuck
                 if (consecutiveErrors >= 3) {
                     console.info('[Consumer] Auto-recovering to latest offset');
-                    currentOffset = -2;
+                    runningRequests = runningRequests.map(r => ({ ...r, offset: -2 }));
                     consecutiveErrors = 0;
                 }
                 // Never stop — interval keeps running regardless

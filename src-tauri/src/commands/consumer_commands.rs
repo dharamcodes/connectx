@@ -17,6 +17,7 @@ pub struct ConsumerGroup {
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct ConsumedMessage {
+    pub topic: String,
     pub offset: i64,
     pub partition: i32,
     pub key: Option<String>,
@@ -71,14 +72,18 @@ pub async fn get_consumer_groups(
     Ok(groups)
 }
 
-/// Fetch messages from a specific topic partition.
+#[derive(Deserialize)]
+pub struct FetchRequest {
+    topic: String,
+    partition: i32,
+    offset: i64,
+}
+
 #[command]
 pub async fn fetch_messages(
     state: State<'_, SharedState>,
     cluster_id: String,
-    topic: String,
-    partition: i32,
-    offset: i64, // -1 = earliest, -2 = latest, else specific
+    requests: Vec<FetchRequest>,
     max_bytes: i32,
 ) -> Result<Vec<ConsumedMessage>, String> {
     let config = {
@@ -91,58 +96,78 @@ pub async fn fetch_messages(
             .ok_or_else(|| "Cluster not found".to_string())?
     };
 
+    println!("fetch_messages called with {} requests", requests.len());
+    for r in &requests {
+        println!(
+            " - topic: {}, partition: {}, offset: {}",
+            r.topic, r.partition, r.offset
+        );
+    }
+
     let client = kafka::create_client(&config).await?;
-    let pc = client
-        .partition_client(&topic, partition, UnknownTopicHandling::Error)
-        .await
-        .map_err(|e| format!("Partition client error: {}", e))?;
+    let mut all_messages = Vec::new();
 
-    let start_offset = match offset {
-        -1 => pc.get_offset(OffsetAt::Earliest).await.unwrap_or(0),
-        -2 => {
-            let latest = pc.get_offset(OffsetAt::Latest).await.unwrap_or(0);
-            (latest - 10).max(0)
-        }
-        o => o,
-    };
+    for req in requests {
+        let pc = match client
+            .partition_client(&req.topic, req.partition, UnknownTopicHandling::Error)
+            .await
+        {
+            Ok(p) => p,
+            Err(e) => {
+                println!(
+                    "Partition client error for {} [{}]: {}",
+                    req.topic, req.partition, e
+                );
+                continue;
+            }
+        };
 
-    let (records, _hw) = pc
-        .fetch_records(start_offset, 1..max_bytes, 5000)
-        .await
-        .map_err(|e| format!("Fetch error: {}", e))?;
+        let start_offset = match req.offset {
+            -1 => pc.get_offset(OffsetAt::Earliest).await.unwrap_or(0),
+            -2 => {
+                let latest = pc.get_offset(OffsetAt::Latest).await.unwrap_or(0);
+                (latest - 10).max(0)
+            }
+            o => o,
+        };
 
-    let messages = records
-        .into_iter()
-        .map(|r| {
+        let (records, _hw) = match pc.fetch_records(start_offset, 1..max_bytes, 200).await {
+            Ok(res) => res,
+            Err(e) => {
+                println!("Fetch error for {} [{}]: {}", req.topic, req.partition, e);
+                continue;
+            }
+        };
+
+        for r in records {
             let key = r
                 .record
                 .key
-                .map(|k| String::from_utf8_lossy(&k).to_string());
-
-            let value = r.record.value.map_or_else(
+                .as_ref()
+                .map(|k| String::from_utf8_lossy(k).to_string());
+            let value = r.record.value.as_ref().map_or_else(
                 || "<null>".to_string(),
-                |v| String::from_utf8_lossy(&v).to_string(),
+                |v| String::from_utf8_lossy(v).to_string(),
             );
-
-            let headers: Vec<(String, String)> = r
+            let headers = r
                 .record
                 .headers
                 .into_iter()
                 .map(|(k, v)| (k, String::from_utf8_lossy(&v).to_string()))
                 .collect();
-
-            ConsumedMessage {
+            all_messages.push(ConsumedMessage {
+                topic: req.topic.clone(),
                 offset: r.offset,
-                partition,
+                partition: req.partition,
                 key,
                 value,
                 timestamp_ms: r.record.timestamp.timestamp_millis(),
                 headers,
-            }
-        })
-        .collect();
+            });
+        }
+    }
 
-    Ok(messages)
+    Ok(all_messages)
 }
 
 /// Get partition watermark offsets for a topic.

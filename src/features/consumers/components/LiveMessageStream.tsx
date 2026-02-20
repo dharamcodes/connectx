@@ -59,7 +59,9 @@ export const LiveMessageStream: React.FC<LiveMessageStreamProps> = ({
                         <TableHead>
                             <TableRow sx={{ bgcolor: 'action.hover' }}>
                                 <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800 }}>TIME</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800 }}>P/O</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800 }}>TOPIC</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800 }}>PART</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800 }}>OFF</TableCell>
                                 <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800 }}>KEY</TableCell>
                                 <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800 }}>VALUE</TableCell>
                                 <TableCell align="right" sx={{ fontSize: '0.65rem', fontWeight: 800 }}>VIEW</TableCell>
@@ -72,11 +74,17 @@ export const LiveMessageStream: React.FC<LiveMessageStreamProps> = ({
                                     hover
                                     sx={{ '& td': { py: 0.5 } }}
                                 >
-                                    <TableCell sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>
-                                        {new Date(m.timestamp_ms).toLocaleTimeString()}
+                                    <TableCell sx={{ fontSize: '0.7rem', color: 'text.secondary', whiteSpace: 'nowrap' }}>
+                                        {new Date(m.timestamp_ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                                    </TableCell>
+                                    <TableCell sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'primary.main', maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                        {m.topic}
                                     </TableCell>
                                     <TableCell sx={{ fontSize: '0.7rem', fontWeight: 700 }}>
-                                        {m.partition}/{m.offset}
+                                        {m.partition}
+                                    </TableCell>
+                                    <TableCell sx={{ fontSize: '0.7rem', fontFamily: 'monospace' }}>
+                                        {m.offset}
                                     </TableCell>
                                     <TableCell sx={{ fontSize: '0.7rem', fontFamily: 'monospace', maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                         {m.key || '-'}
@@ -95,7 +103,7 @@ export const LiveMessageStream: React.FC<LiveMessageStreamProps> = ({
                             ))}
                             {messages.length === 0 && (
                                 <TableRow>
-                                    <TableCell colSpan={5} align="center" sx={{ py: 6 }}>
+                                    <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
                                         <Typography variant="body2" color="text.secondary">
                                             {isConsuming ? 'Waiting for messages...' : 'No messages in buffer.'}
                                         </Typography>

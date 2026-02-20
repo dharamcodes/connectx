@@ -52,7 +52,7 @@ export const TopicStatsTable: React.FC<TopicStatsTableProps> = ({
                         </TableHead>
                         <TableBody>
                             {stats.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((t) => (
-                                <TableRow key={t.name} hover sx={{ '& td': { py: 0.75 } }}>
+                                <TableRow key={t.name} hover sx={{ '& td': { py: 1 } }}>
                                     <TableCell sx={{ fontSize: '0.75rem', fontWeight: 700, color: 'primary.main' }}>
                                         {t.name}
                                     </TableCell>

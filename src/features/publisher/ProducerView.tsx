@@ -76,6 +76,13 @@ const ProducerView: React.FC = () => {
         }
     };
 
+    React.useEffect(() => {
+        if (feedback) {
+            const timer = setTimeout(() => setFeedback(null), 5000);
+            return () => clearTimeout(timer);
+        }
+    }, [feedback]);
+
     const reproduce = (e: HistoryEntry) => {
         const fi = FORMATS.indexOf(e.format);
         setTopic(e.topic);
@@ -115,6 +122,7 @@ const ProducerView: React.FC = () => {
                     onSend={handleSend}
                     sending={sending}
                     feedback={feedback}
+                    onClearFeedback={() => setFeedback(null)}
                 />
             </Stack>
 

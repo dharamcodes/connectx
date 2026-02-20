@@ -55,8 +55,31 @@ export const ClusterSidebarItem: React.FC<ClusterSidebarItemProps> = ({
                         />
                     </Stack>
                 }
-                secondary={cluster.bootstrap_servers.split(',')[0]}
-                secondaryTypographyProps={{ variant: 'caption', sx: { fontFamily: 'monospace', opacity: 0.5, fontSize: '0.68rem' } }}
+                secondary={
+                    <Stack spacing={0.5} sx={{ mt: 0.5 }}>
+                        <Typography variant="caption" sx={{ fontFamily: 'monospace', opacity: 0.6, fontSize: '0.68rem', color: 'text.secondary', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '200px' }}>
+                            {cluster.bootstrap_servers.split(',')[0]}
+                        </Typography>
+                        <Stack direction="row" spacing={0.5} alignItems="center" flexWrap="wrap">
+                            <Chip
+                                label={cluster.security_protocol.replace('Sasl', 'SASL_').toUpperCase()}
+                                size="small"
+                                sx={{ height: 14, fontSize: '0.5rem', fontWeight: 700, bgcolor: (theme) => alpha(theme.palette.info.main, 0.1), color: 'info.main', letterSpacing: '0.04em' }}
+                            />
+                            {cluster.auth !== 'None' && (
+                                <Chip
+                                    label={
+                                        cluster.auth.SaslScram512 ? `SCRAM: ${cluster.auth.SaslScram512.username}` :
+                                            cluster.auth.SaslPlain ? `PLAIN: ${cluster.auth.SaslPlain.username}` : 'SASL'
+                                    }
+                                    size="small"
+                                    sx={{ height: 14, fontSize: '0.5rem', fontWeight: 700, bgcolor: (theme) => alpha(theme.palette.warning.main, 0.1), color: 'warning.main', letterSpacing: '0.04em', maxWidth: '100px', '& .MuiChip-label': { overflow: 'hidden', textOverflow: 'ellipsis', px: 0.5 } }}
+                                />
+                            )}
+                        </Stack>
+                    </Stack>
+                }
+                disableTypography
             />
             <Stack direction="row" spacing={0}>
                 <IconButton size="small" onClick={onEdit} sx={{ opacity: 0.3, '&:hover': { opacity: 1, color: 'primary.main' } }}><EditIcon sx={{ fontSize: 16 }} /></IconButton>

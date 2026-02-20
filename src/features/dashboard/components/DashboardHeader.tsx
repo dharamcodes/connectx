@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Typography, Chip, Button, IconButton } from '@mui/material';
+import { Box, Typography, Chip, Button, IconButton, useTheme, alpha } from '@mui/material';
 import { Refresh as RefreshIcon, CloudQueue as CloudIcon } from '@mui/icons-material';
 
 interface DashboardHeaderProps {
@@ -17,6 +17,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
     onRefresh,
     onConnect
 }) => {
+    const theme = useTheme();
     return (
         <Box sx={{ 
             display: 'flex', 
@@ -34,11 +35,11 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                     sx={{
                         fontWeight: 700, height: 22, fontSize: '0.7rem',
                         background: isActive
-                            ? 'rgba(52,211,153,0.1)'
-                            : 'rgba(129,140,248,0.08)',
+                            ? alpha(theme.palette.success.main, 0.1)
+                            : alpha(theme.palette.primary.main, 0.08),
                         borderColor: 'transparent',
-                        color: isActive ? '#34D399' : 'text.secondary',
-                        border: isActive ? '1px solid rgba(52,211,153,0.2)' : '1px solid rgba(129,140,248,0.12)',
+                        color: isActive ? theme.palette.success.light : 'text.secondary',
+                        border: isActive ? `1px solid ${alpha(theme.palette.success.main, 0.2)}` : `1px solid ${alpha(theme.palette.primary.main, 0.12)}`,
                     }}
                 />
                 <Typography variant="caption" color="text.secondary" sx={{ display: { xs: 'none', sm: 'block' } }}>
@@ -55,9 +56,9 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                     sx={{
                         height: 28, px: 1.5, fontWeight: 700,
                         letterSpacing: '0.05em', fontSize: '0.65rem',
-                        bgcolor: isActive ? '#34D399' : '#818CF8',
+                        bgcolor: isActive ? theme.palette.success.light : theme.palette.primary.light,
                         '&:hover': {
-                            bgcolor: isActive ? '#10B981' : '#6366F1',
+                            bgcolor: isActive ? theme.palette.success.main : theme.palette.primary.main,
                         }
                     }}
                 >

@@ -1,17 +1,18 @@
 import React from 'react';
-import { Card, CardContent, Box, Typography, CircularProgress, alpha } from '@mui/material';
+import { Card, CardContent, Box, Typography, CircularProgress, alpha, useTheme } from '@mui/material';
 
 interface HealthStatusProps {
     status: string;
 }
 
 export const HealthStatus: React.FC<HealthStatusProps> = ({ status }) => {
+    const theme = useTheme();
     const getHealthColor = (state: string) => {
         switch (state) {
-            case 'Healthy': return '#10B981';
-            case 'Degraded': return '#F59E0B';
-            case 'Critical': return '#EF4444';
-            default: return '#6B7280';
+            case 'Healthy': return theme.palette.success.main;
+            case 'Degraded': return theme.palette.warning.main;
+            case 'Critical': return theme.palette.error.main;
+            default: return theme.palette.text.secondary;
         }
     };
 

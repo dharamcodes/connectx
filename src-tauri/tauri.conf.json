@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "connectx",
+  "productName": "ConnectX",
   "version": "0.1.0",
-  "identifier": "io.connectx",
+  "identifier": "io.connectx.app",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -12,10 +12,11 @@
   "app": {
     "windows": [
       {
-        "title": "connectx",
-        "width": 800,
-        "height": 600,
-        "theme": "Light"
+        "title": "ConnectX - Kafka Manager",
+        "width": 1400,
+        "height": 900,
+        "minWidth": 800,
+        "minHeight": 600
       }
     ],
     "security": {

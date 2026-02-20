@@ -36,10 +36,10 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
 
     const quickStats = [
         { label: 'Topics', value: metadata.topic_count, color: 'primary.main' },
-        { label: 'Partitions', value: metadata.partition_count.toLocaleString(), color: '#38BDF8' },
-        { label: 'Consumers', value: metadata.consumer_group_count, color: '#34D399' },
-        { label: 'Offline', value: metadata.offline_partitions, alert: metadata.offline_partitions > 0, color: metadata.offline_partitions > 0 ? '#F87171' : '#64748B' },
-        { label: 'Under-Rep.', value: metadata.under_replicated_partitions, alert: metadata.under_replicated_partitions > 20, color: metadata.under_replicated_partitions > 20 ? '#FBBF24' : '#64748B' }
+        { label: 'Partitions', value: metadata.partition_count.toLocaleString(), color: 'info.main' },
+        { label: 'Consumers', value: metadata.consumer_group_count, color: 'success.main' },
+        { label: 'Offline', value: metadata.offline_partitions, alert: metadata.offline_partitions > 0, color: metadata.offline_partitions > 0 ? 'error.main' : 'text.secondary' },
+        { label: 'Under-Rep.', value: metadata.under_replicated_partitions, alert: metadata.under_replicated_partitions > 20, color: metadata.under_replicated_partitions > 20 ? 'warning.main' : 'text.secondary' }
     ];
 
     return (

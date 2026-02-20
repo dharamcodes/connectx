@@ -3,16 +3,17 @@ import { createTheme } from '@mui/material';
 export const getTheme = (mode: 'light' | 'dark') => createTheme({
     palette: {
         mode,
-        primary: { 
-            main: mode === 'dark' ? '#818CF8' : '#4F46E5', 
+        primary: {
+            main: mode === 'dark' ? '#818CF8' : '#4F46E5',
             light: mode === 'dark' ? '#A5B4FC' : '#818CF8',
             dark: mode === 'dark' ? '#6366F1' : '#3730A3',
             contrastText: '#ffffff'
         },
-        secondary: { 
-            main: '#14B8A6', 
-            light: '#2DD4BF', 
-            dark: '#0D9488' 
+        secondary: {
+            main: '#14B8A6',
+            light: '#2DD4BF',
+            dark: '#0D9488',
+            contrastText: '#ffffff'
         },
         background: {
             default: mode === 'dark' ? '#0F172A' : '#F8FAFC',
@@ -23,27 +24,27 @@ export const getTheme = (mode: 'light' | 'dark') => createTheme({
             secondary: mode === 'dark' ? '#94A3B8' : '#64748B',
         },
         divider: mode === 'dark' ? 'rgba(148, 163, 184, 0.1)' : 'rgba(148, 163, 184, 0.15)',
-        success: { 
-            main: '#10B981', 
-            light: '#34D399', 
+        success: {
+            main: '#10B981',
+            light: '#34D399',
             dark: '#059669',
             contrastText: '#ffffff'
         },
-        warning: { 
-            main: '#F59E0B', 
-            light: '#FBBF24', 
+        warning: {
+            main: '#F59E0B',
+            light: '#FBBF24',
             dark: '#D97706',
             contrastText: '#ffffff'
         },
-        error: { 
-            main: '#EF4444', 
-            light: '#F87171', 
+        error: {
+            main: '#EF4444',
+            light: '#F87171',
             dark: '#DC2626',
             contrastText: '#ffffff'
         },
-        info: { 
-            main: '#0EA5E9', 
-            light: '#38BDF8', 
+        info: {
+            main: '#0EA5E9',
+            light: '#38BDF8',
             dark: '#0284C7',
             contrastText: '#ffffff'
         },
@@ -52,11 +53,10 @@ export const getTheme = (mode: 'light' | 'dark') => createTheme({
     components: {
         MuiCssBaseline: {
             styleOverrides: {
-                '@import': "url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap')",
                 html: { height: '100%', overflow: 'hidden' },
-                body: { 
-                    height: '100%', 
-                    overflow: 'hidden', 
+                body: {
+                    height: '100%',
+                    overflow: 'hidden',
                     margin: 0,
                     fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
                     fontWeight: 400,
@@ -154,20 +154,20 @@ export const getTheme = (mode: 'light' | 'dark') => createTheme({
                     boxShadow: 'none',
                     fontSize: '0.7rem',
                     padding: '6px 16px',
-                    '&:hover': { 
-                        boxShadow: 'none' 
+                    '&:hover': {
+                        boxShadow: 'none'
                     },
                 },
                 containedPrimary: {
                     backgroundColor: mode === 'dark' ? '#6366F1' : '#4F46E5',
-                    '&:hover': { 
-                        backgroundColor: mode === 'dark' ? '#4F46E5' : '#3730A3' 
+                    '&:hover': {
+                        backgroundColor: mode === 'dark' ? '#4F46E5' : '#3730A3'
                     },
                 },
                 containedSecondary: {
                     backgroundColor: mode === 'dark' ? '#14B8A6' : '#0D9488',
-                    '&:hover': { 
-                        backgroundColor: mode === 'dark' ? '#0D9488' : '#0F766E' 
+                    '&:hover': {
+                        backgroundColor: mode === 'dark' ? '#0D9488' : '#0F766E'
                     },
                 }
             }
@@ -279,3 +279,18 @@ export const getTheme = (mode: 'light' | 'dark') => createTheme({
         overline: { fontWeight: 700, fontSize: '0.625rem', letterSpacing: '0.08em' },
     }
 });
+
+export const CHART_COLORS = {
+    throughput: '#3B82F6',
+    latency: '#10B981',
+    errors: '#EF4444',
+    warning: '#F59E0B',
+    info: '#0EA5E9',
+};
+
+export const STATUS_COLORS = {
+    healthy: '#10B981',
+    degraded: '#F59E0B',
+    critical: '#EF4444',
+    unknown: '#6B7280',
+};

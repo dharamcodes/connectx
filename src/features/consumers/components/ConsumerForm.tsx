@@ -1,10 +1,10 @@
 import React from 'react';
 import {
     Card, CardContent, Stack, Typography, FormControl, InputLabel,
-    Select, MenuItem, TextField, Button, Chip, Box, alpha, SelectChangeEvent
+    Select, MenuItem, TextField, Button, Chip, Box, alpha, SelectChangeEvent, useTheme
 } from '@mui/material';
 import { PlayArrow as PlayIcon, Stop as StopIcon } from '@mui/icons-material';
-import { ConsumerGroup, STATE_COLORS } from '../types';
+import { ConsumerGroup } from '../types';
 
 interface ConsumerFormProps {
     isConsuming: boolean;
@@ -45,14 +45,22 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
     dlgCustomGroup,
     onCustomGroupChange
 }) => {
+    const theme = useTheme();
     const partitionCount = topics.find(t => t.name === dlgTopic)?.partitions ?? 1;
+    const stateColors: Record<string, string> = {
+        Stable: theme.palette.success.main,
+        CompletingRebalance: theme.palette.warning.main,
+        PreparingRebalance: theme.palette.warning.main,
+        Dead: theme.palette.error.main,
+        Empty: theme.palette.text.secondary,
+    };
 
     return (
         <Card>
             <CardContent>
                 <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
-                    <PlayIcon sx={{ fontSize: 20, color: '#10B981' }} />
-                    <Typography variant="subtitle2" fontWeight={800} sx={{ color: '#10B981', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    <PlayIcon sx={{ fontSize: 20, color: 'success.main' }} />
+                    <Typography variant="subtitle2" fontWeight={800} sx={{ color: 'success.main', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                         {isConsuming ? 'Streaming Active' : 'Start Consumer'}
                     </Typography>
                 </Stack>
@@ -70,9 +78,9 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                             {groups.map(g => (
                                 <MenuItem key={g.id} value={g.id}>
                                     <Stack direction="row" alignItems="center" spacing={1}>
-                                        <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: STATE_COLORS[g.state] || '#6B7280', flexShrink: 0 }} />
+                                        <Box sx={{ width: 7, height: 7, borderRadius: '50%', bgcolor: stateColors[g.state] || 'text.secondary', flexShrink: 0 }} />
                                         <Typography variant="body2" sx={{ fontSize: '0.82rem', fontFamily: 'monospace' }}>{g.id}</Typography>
-                                        <Chip label={g.state} size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, ml: 'auto', color: STATE_COLORS[g.state] || '#6B7280', bgcolor: alpha(STATE_COLORS[g.state] || '#6B7280', 0.1) }} />
+                                        <Chip label={g.state} size="small" sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, ml: 'auto', color: stateColors[g.state] || theme.palette.text.secondary, bgcolor: alpha(stateColors[g.state] || theme.palette.text.secondary, 0.1) }} />
                                     </Stack>
                                 </MenuItem>
                             ))}
@@ -109,18 +117,19 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                         <Button
                             variant="contained"
                             fullWidth
+                            color="success"
                             startIcon={<PlayIcon />}
                             onClick={onStart}
                             disabled={!dlgTopic}
-                            sx={{ fontWeight: 800, mt: 1, height: 52, bgcolor: '#10B981', '&:hover': { bgcolor: '#059669' } }}
+                            sx={{ fontWeight: 800, mt: 1, height: 52 }}
                         >
                             Open Stream
                         </Button>
                     ) : (
                         <Button
                             variant="contained"
-                            fullWidth
                             color="error"
+                            fullWidth
                             startIcon={<StopIcon />}
                             onClick={onStop}
                             sx={{ fontWeight: 800, mt: 1, height: 52 }}

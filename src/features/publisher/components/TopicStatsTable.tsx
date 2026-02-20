@@ -2,7 +2,7 @@ import React from 'react';
 import {
     Card, CardContent, Stack, Typography, Box, IconButton, Tooltip,
     Table, TableBody, TableCell, TableHead, TableRow, TablePagination,
-    Chip, alpha, CircularProgress
+    Chip, alpha, CircularProgress, useTheme
 } from '@mui/material';
 import { BarChart as BarChartIcon, Refresh as RefreshIcon } from '@mui/icons-material';
 import { TopicStat } from '../types';
@@ -24,13 +24,14 @@ export const TopicStatsTable: React.FC<TopicStatsTableProps> = ({
     onPageChange,
     onRefresh
 }) => {
+    const theme = useTheme();
     return (
         <Card sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
             <CardContent sx={{ p: { xs: 1.5, sm: 2 }, flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', '&:last-child': { pb: { xs: 1.5, sm: 2 } } }}>
                 <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" sx={{ mb: { xs: 1, sm: 1.5 } }}>
                     <Stack direction="row" spacing={1} alignItems="center">
-                        <BarChartIcon sx={{ fontSize: 16, color: '#10B981' }} />
-                        <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: '#10B981', letterSpacing: '0.05em' }}>
+                        <BarChartIcon sx={{ fontSize: 16, color: theme.palette.success.main }} />
+                        <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: theme.palette.success.main, letterSpacing: '0.05em' }}>
                             Topic Overview
                         </Typography>
                     </Stack>
@@ -65,7 +66,7 @@ export const TopicStatsTable: React.FC<TopicStatsTableProps> = ({
                                         <Chip
                                             label={`${t.consumer_groups} groups`}
                                             size="small"
-                                            sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: alpha('#10B981', 0.1), color: '#10B981' }}
+                                            sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: alpha(theme.palette.success.main, 0.1), color: theme.palette.success.main }}
                                         />
                                     </TableCell>
                                 </TableRow>

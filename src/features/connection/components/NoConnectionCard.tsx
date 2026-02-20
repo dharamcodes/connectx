@@ -30,7 +30,7 @@ export const NoConnectionCard: React.FC = () => {
             <Typography variant="h6" fontWeight={700} sx={{
                 textTransform: 'uppercase',
                 letterSpacing: '0.05em',
-                color: '#6366F1',
+                color: theme.palette.primary.main,
             }} gutterBottom>No Active Connection</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ maxWidth: 360 }}>
                 Select a cluster from the sidebar to view detailed metadata and topic management.

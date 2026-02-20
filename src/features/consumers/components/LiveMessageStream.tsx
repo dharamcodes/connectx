@@ -1,7 +1,7 @@
 import React from 'react';
 import {
     Card, CardContent, Stack, Typography, Box, Table, TableBody, TableCell,
-    TableHead, TableRow, TablePagination, CircularProgress, IconButton, Tooltip, alpha
+    TableHead, TableRow, TablePagination, CircularProgress, IconButton, Tooltip, alpha, useTheme
 } from '@mui/material';
 import {
     Circle as DotIcon,
@@ -32,13 +32,14 @@ export const LiveMessageStream: React.FC<LiveMessageStreamProps> = ({
     rowsPerPage,
     onPageChange
 }) => {
+    const theme = useTheme();
     return (
         <Card sx={{ flex: 1.5, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
             <CardContent sx={{ p: { xs: 1.5, sm: 2 }, flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', '&:last-child': { pb: { xs: 1, sm: 1.5 } } }}>
                 <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" sx={{ mb: { xs: 0.5, sm: 1 } }}>
                     <Stack direction="row" spacing={1} alignItems="center">
-                        <DotIcon sx={{ fontSize: 10, color: isConsuming ? '#10B981' : '#6B7280' }} className={isConsuming ? "pulse" : ""} />
-                        <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: isConsuming ? '#10B981' : 'text.secondary', letterSpacing: '0.05em' }}>
+                        <DotIcon sx={{ fontSize: 10, color: isConsuming ? theme.palette.success.main : theme.palette.text.secondary }} className={isConsuming ? "pulse" : ""} />
+                        <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: isConsuming ? theme.palette.success.main : 'text.secondary', letterSpacing: '0.05em' }}>
                             {isConsuming ? 'Live Message Stream' : 'Stream Paused'}
                         </Typography>
                     </Stack>
@@ -90,7 +91,7 @@ export const LiveMessageStream: React.FC<LiveMessageStreamProps> = ({
                                     </TableCell>
                                     <TableCell align="right">
                                         <Tooltip title="View Message Detail">
-                                            <IconButton size="small" onClick={() => onViewDetail(m)} sx={{ color: 'primary.main', bgcolor: alpha('#6366F1', 0.05) }}>
+                                            <IconButton size="small" onClick={() => onViewDetail(m)} sx={{ color: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.05) }}>
                                                 <ViewIcon sx={{ fontSize: 16 }} />
                                             </IconButton>
                                         </Tooltip>

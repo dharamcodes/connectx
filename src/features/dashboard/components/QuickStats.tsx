@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardContent, Box, Typography, alpha } from '@mui/material';
+import { Card, CardContent, Box, Typography, alpha, useTheme } from '@mui/material';
 
 interface QuickStat {
     label: string;
@@ -13,6 +13,7 @@ interface QuickStatsProps {
 }
 
 export const QuickStats: React.FC<QuickStatsProps> = ({ stats }) => {
+    const theme = useTheme();
     return (
         <Card sx={{ height: '100%', display: 'flex', alignItems: 'center' }}>
             <CardContent sx={{ p: 0, width: '100%', '&:last-child': { pb: 0 } }}>
@@ -26,9 +27,9 @@ export const QuickStats: React.FC<QuickStatsProps> = ({ stats }) => {
                         <Box key={index} sx={{
                             flex: 1, p: 1,
                             transition: 'all 0.2s',
-                            bgcolor: stat.alert ? alpha('#EF4444', 0.04) : 'transparent',
+                            bgcolor: stat.alert ? alpha(theme.palette.error.main, 0.04) : 'transparent',
                             '&:hover': {
-                                bgcolor: stat.alert ? alpha('#EF4444', 0.08) : 'rgba(99,102,241,0.03)'
+                                bgcolor: stat.alert ? alpha(theme.palette.error.main, 0.08) : alpha(theme.palette.primary.main, 0.03)
                             },
                             textAlign: 'center',
                             borderRight: { sm: index < stats.length - 1 ? '1px solid' : 'none' },
@@ -43,7 +44,7 @@ export const QuickStats: React.FC<QuickStatsProps> = ({ stats }) => {
                             </Typography>
                             <Typography variant="h5" sx={{
                                 fontWeight: 800, mt: 0.25,
-                                color: stat.alert ? '#EF4444' : 'text.primary',
+                                color: stat.alert ? theme.palette.error.main : 'text.primary',
                                 lineHeight: 1.1
                             }}>
                                 {stat.value}

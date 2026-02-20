@@ -2,7 +2,7 @@ import React from 'react';
 import {
     Card, CardContent, Stack, Typography, Box, IconButton, Tooltip,
     Table, TableBody, TableCell, TableHead, TableRow, TablePagination,
-    Chip, alpha, CircularProgress
+    Chip, alpha, CircularProgress, useTheme
 } from '@mui/material';
 import { Refresh as RefreshIcon, Delete as DeleteIcon, Circle as DotIcon } from '@mui/icons-material';
 import { ConsumerGroup, STATE_COLORS } from '../types';
@@ -26,13 +26,14 @@ export const ConsumerGroupsTable: React.FC<ConsumerGroupsTableProps> = ({
     onRefresh,
     onDelete
 }) => {
+    const theme = useTheme();
     return (
         <Card sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
             <CardContent sx={{ p: { xs: 1.5, sm: 2 }, flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', '&:last-child': { pb: { xs: 1.5, sm: 2 } } }}>
                 <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" sx={{ mb: { xs: 0.5, sm: 1 } }}>
                     <Stack direction="row" spacing={1} alignItems="center">
-                        <DotIcon sx={{ fontSize: 14, color: '#6366F1' }} />
-                        <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: '#6366F1', letterSpacing: '0.05em' }}>
+                        <DotIcon sx={{ fontSize: 14, color: theme.palette.primary.main }} />
+                        <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: theme.palette.primary.main, letterSpacing: '0.05em' }}>
                             Consumer Groups
                         </Typography>
                     </Stack>
@@ -63,14 +64,14 @@ export const ConsumerGroupsTable: React.FC<ConsumerGroupsTableProps> = ({
                                             size="small"
                                             sx={{
                                                 height: 18, fontSize: '0.65rem', fontWeight: 700,
-                                                color: STATE_COLORS[g.state] || '#6B7280',
-                                                bgcolor: alpha(STATE_COLORS[g.state] || '#6B7280', 0.1)
+                                                color: STATE_COLORS[g.state] || theme.palette.text.secondary,
+                                                bgcolor: alpha(STATE_COLORS[g.state] || theme.palette.text.secondary, 0.1)
                                             }}
                                         />
                                     </TableCell>
                                     <TableCell sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{g.members}</TableCell>
                                     <TableCell sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{g.topics.slice(0, 2).join(', ')}{g.topics.length > 2 ? '...' : ''}</TableCell>
-                                    <TableCell sx={{ fontSize: '0.75rem', color: g.total_lag > 0 ? '#EF4444' : 'success.main', fontWeight: 800 }}>{g.total_lag.toLocaleString()}</TableCell>
+                                    <TableCell sx={{ fontSize: '0.75rem', color: g.total_lag > 0 ? theme.palette.error.main : 'success.main', fontWeight: 800 }}>{g.total_lag.toLocaleString()}</TableCell>
                                     <TableCell align="right">
                                         <IconButton
                                             size="small"

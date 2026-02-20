@@ -1,5 +1,5 @@
 import React from 'react';
-import { Grid, Box, Stack, Typography, alpha } from '@mui/material';
+import { Grid, Box, Stack, Typography, alpha, useTheme } from '@mui/material';
 import {
     Topic as TopicIcon,
     Assessment as SummaryIcon,
@@ -14,30 +14,31 @@ interface StatCardsGridProps {
 }
 
 export const StatCardsGrid: React.FC<StatCardsGridProps> = ({ metadata, loading }) => {
+    const theme = useTheme();
     const stats = [
         {
             label: 'Topics',
             value: loading ? '…' : (metadata?.topic_count ?? '—'),
             icon: <TopicIcon sx={{ fontSize: 16 }} />,
-            color: '#818CF8',
+            color: theme.palette.primary.light,
         },
         {
             label: 'Health',
             value: loading ? '…' : (metadata?.cluster_state ?? '—'),
             icon: <SummaryIcon sx={{ fontSize: 16 }} />,
-            color: metadata?.cluster_state === 'Healthy' ? '#10B981' : '#FBBF24',
+            color: metadata?.cluster_state === 'Healthy' ? theme.palette.success.main : theme.palette.warning.main,
         },
         {
             label: 'Brokers',
             value: loading ? '…' : (metadata?.broker_count ?? '—'),
             icon: <MetricsIcon sx={{ fontSize: 16 }} />,
-            color: '#FBBF24',
+            color: theme.palette.warning.main,
         },
         {
             label: 'Partitions',
             value: loading ? '…' : (metadata?.partition_count ?? '—'),
             icon: <SecurityIcon sx={{ fontSize: 16 }} />,
-            color: '#38BDF8',
+            color: theme.palette.info.main,
         },
     ];
 

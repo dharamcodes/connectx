@@ -1,7 +1,7 @@
 import React from 'react';
 import {
     Card, CardContent, Stack, Typography, Box, Tabs, Tab,
-    TextField, IconButton, Button, Alert, CircularProgress
+    TextField, IconButton, Button, Alert, CircularProgress, alpha
 } from '@mui/material';
 import {
     DataObject as DataObjectIcon, Add as AddIcon,
@@ -24,6 +24,7 @@ interface ProduceMessageInputProps {
     onSend: () => void;
     sending: boolean;
     feedback: { type: 'success' | 'error'; text: string } | null;
+    onClearFeedback: () => void;
 }
 
 export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
@@ -39,7 +40,8 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
     onUpdateHeader,
     onSend,
     sending,
-    feedback
+    feedback,
+    onClearFeedback
 }) => {
     return (
         <Card sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
@@ -82,8 +84,8 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                             onChange={(e) => onValueChange(e.target.value)}
                             placeholder={
                                 formatIndex === 0 ? 'Hello World' :
-                                formatIndex === 1 ? '{"id": 1, "action": "login", "user": "john"}' :
-                                '48656c6c6f20576f726c64'
+                                    formatIndex === 1 ? '{"id": 1, "action": "login", "user": "john"}' :
+                                        '48656c6c6f20576f726c64'
                             }
                             error={formatIndex === 1 && msgValue.length > 0 && (() => { try { JSON.parse(msgValue); return false; } catch { return true; } })()}
                             helperText={formatIndex === 1 && msgValue.length > 0 && (() => { try { JSON.parse(msgValue); return ""; } catch { return "Invalid JSON format"; } })()}
@@ -123,7 +125,7 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                 {feedback && (
                     <Alert
                         severity={feedback.type}
-                        onClose={() => { }}
+                        onClose={onClearFeedback}
                         sx={{ mt: 2, fontSize: '0.75rem', py: 0, '& .MuiAlert-message': { wordBreak: 'break-all' } }}
                     >
                         {feedback.text}
@@ -141,8 +143,8 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                         mt: 2,
                         fontWeight: 800,
                         height: 52,
-                        background: 'linear-gradient(45deg, #6366F1 0%, #818CF8 100%)',
-                        boxShadow: '0 4px 14px 0 rgba(99, 102, 241, 0.39)',
+                        background: (theme) => `linear-gradient(45deg, ${theme.palette.primary.dark} 0%, ${theme.palette.primary.light} 100%)`,
+                        boxShadow: (theme) => `0 4px 14px 0 ${alpha(theme.palette.primary.main, 0.39)}`,
                     }}
                 >
                     {sending ? 'Sending Payload...' : 'Produce Message'}

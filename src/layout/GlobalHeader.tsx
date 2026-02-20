@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-    AppBar, Toolbar, Box, Typography, Tabs, Tab
+    AppBar, Toolbar, Box, Typography, Tabs, Tab, useTheme, alpha
 } from '@mui/material';
 import {
     Brightness4 as DarkModeIcon,
@@ -24,11 +24,12 @@ const APPBAR_H = 50;
 export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
     mode, onToggleMode, activeCluster, currentHash
 }) => {
+    const theme = useTheme();
     const tabs = [
-        { value: 'clusters', label: 'Clusters', icon: <ConnectIcon sx={{ fontSize: 13 }} />, color: '#38BDF8' },
-        { value: 'producers', label: 'Producers', icon: <PublisherIcon sx={{ fontSize: 13 }} />, color: '#FBBF24' },
-        { value: 'consumers', label: 'Consumers', icon: <ConsumersIcon sx={{ fontSize: 13 }} />, color: '#34D399' },
-        { value: 'monitor', label: 'Monitor', icon: <DashboardIcon sx={{ fontSize: 13 }} />, color: mode === 'dark' ? '#818CF8' : '#4F46E5' },
+        { value: 'clusters', label: 'Clusters', icon: <ConnectIcon sx={{ fontSize: 13 }} />, color: theme.palette.info.main },
+        { value: 'producers', label: 'Producers', icon: <PublisherIcon sx={{ fontSize: 13 }} />, color: theme.palette.warning.light },
+        { value: 'consumers', label: 'Consumers', icon: <ConsumersIcon sx={{ fontSize: 13 }} />, color: theme.palette.success.light },
+        { value: 'monitor', label: 'Monitor', icon: <DashboardIcon sx={{ fontSize: 13 }} />, color: theme.palette.primary.main },
     ];
 
     return (
@@ -38,7 +39,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexShrink: 0 }}>
                     <Box sx={{
                         width: 28, height: 28, borderRadius: 1.5,
-                        bgcolor: mode === 'dark' ? '#6366F1' : '#4F46E5',
+                        bgcolor: theme.palette.primary.main,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         flexShrink: 0,
                     }}>
@@ -120,9 +121,9 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                         }}
                     >
                         {mode === 'dark' ? (
-                            <LightModeIcon sx={{ fontSize: 16, color: '#FBBF24' }} />
+                            <LightModeIcon sx={{ fontSize: 16, color: theme.palette.warning.light }} />
                         ) : (
-                            <DarkModeIcon sx={{ fontSize: 16, color: '#6366F1' }} />
+                            <DarkModeIcon sx={{ fontSize: 16, color: theme.palette.primary.main }} />
                         )}
                         <Typography sx={{
                             fontSize: '0.6rem',
@@ -139,12 +140,12 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                     <Box sx={{
                         display: { xs: 'none', md: 'flex' },
                         alignItems: 'center', gap: 0.6, px: 1.1, py: 0.4, borderRadius: 1,
-                        bgcolor: activeCluster ? 'rgba(52,211,153,0.07)' : 'rgba(248,113,113,0.07)',
-                        border: `1px solid ${activeCluster ? 'rgba(52,211,153,0.22)' : 'rgba(248,113,113,0.18)'}`,
+                        bgcolor: activeCluster ? alpha(theme.palette.success.main, 0.07) : alpha(theme.palette.error.main, 0.07),
+                        border: `1px solid ${activeCluster ? alpha(theme.palette.success.main, 0.22) : alpha(theme.palette.error.main, 0.18)}`,
                     }}>
                         <Box sx={{
                             width: 6, height: 6, borderRadius: '50%',
-                            bgcolor: activeCluster ? '#34D399' : '#F87171',
+                            bgcolor: activeCluster ? theme.palette.success.light : theme.palette.error.light,
                             animation: activeCluster ? 'pulse 2s infinite' : 'none',
                             '@keyframes pulse': { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.45 } }
                         }} />

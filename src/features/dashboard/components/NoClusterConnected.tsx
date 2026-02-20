@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Typography, Button } from '@mui/material';
+import { Box, Typography, Button, useTheme, alpha } from '@mui/material';
 import { Storage as ClusterIcon, CloudQueue as CloudIcon } from '@mui/icons-material';
 
 interface NoClusterConnectedProps {
@@ -7,6 +7,7 @@ interface NoClusterConnectedProps {
 }
 
 export const NoClusterConnected: React.FC<NoClusterConnectedProps> = ({ onConnect }) => {
+    const theme = useTheme();
     return (
         <Box sx={{
             height: '100%',
@@ -19,8 +20,8 @@ export const NoClusterConnected: React.FC<NoClusterConnectedProps> = ({ onConnec
         }}>
             <Box sx={{
                 width: 72, height: 72, borderRadius: 3,
-                bgcolor: 'rgba(129,140,248,0.07)',
-                border: '1.5px solid rgba(129,140,248,0.2)',
+                bgcolor: alpha(theme.palette.primary.main, 0.07),
+                border: `1.5px solid ${alpha(theme.palette.primary.main, 0.2)}`,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
                 <ClusterIcon sx={{ fontSize: 36, color: 'primary.main', opacity: 0.7 }} />
@@ -43,8 +44,8 @@ export const NoClusterConnected: React.FC<NoClusterConnectedProps> = ({ onConnec
                 size="small"
                 sx={{
                     mt: 1, height: 34, px: 2,
-                    bgcolor: '#6366F1',
-                    '&:hover': { bgcolor: '#4F46E5' },
+                    bgcolor: theme.palette.primary.main,
+                    '&:hover': { bgcolor: theme.palette.primary.dark },
                 }}
             >
                 Connect Cluster

@@ -59,7 +59,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({
                         </TableHead>
                         <TableBody>
                             {history.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((e) => (
-                                <TableRow key={e.id} hover sx={{ '& td': { py: 0.5 } }}>
+                                <TableRow key={e.id} hover sx={{ '& td': { py: 1 } }}>
                                     <TableCell sx={{ fontSize: '0.7rem', color: 'text.secondary', whiteSpace: 'nowrap' }}>
                                         {new Date(e.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                                     </TableCell>

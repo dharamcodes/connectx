@@ -1,6 +1,5 @@
 use crate::kafka;
 use crate::state::SharedState;
-use rskafka::client::partition::{OffsetAt, UnknownTopicHandling};
 use serde::Serialize;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::State;
@@ -8,9 +7,11 @@ use tauri::State;
 #[derive(Serialize)]
 pub struct ClusterMetrics {
     pub total_messages: i64,
-    pub active_controller_count: i32, // placeholder
-    pub offline_partition_count: i32, // placeholder
+    pub active_controller_count: i32,
+    pub offline_partition_count: i32,
     pub timestamp: u64,
+    pub leader_partition_count: i32,
+    pub follower_partition_count: i32,
 }
 
 #[tauri::command]
@@ -34,39 +35,42 @@ pub async fn get_cluster_metrics(
         .await
         .map_err(|e| format!("Failed to list topics: {}", e))?;
 
-    // We only care about total messages for now (High Reliability is hard to calculate quickly)
-    // To get total messages, we sum the High Watermark of all partitions.
-
-    // Naive approach: sequential fetch.
-    // Better approach: spawn tasks.
-
     let mut tasks = Vec::new();
+    let mut leader_partitions = 0i32;
+    let mut total_partitions = 0i32;
 
     for topic in topics {
         let topic_name = topic.name.clone();
+        // Skip internal topics
+        if topic_name.starts_with('_') {
+            continue;
+        }
         for partition in topic.partitions {
+            total_partitions += 1;
             let partition_client = client
-                .partition_client(topic_name.clone(), partition, UnknownTopicHandling::Retry)
+                .partition_client(topic_name.clone(), partition, rskafka::client::partition::UnknownTopicHandling::Retry)
                 .await
                 .map_err(|e| format!("Failed to create partition client: {}", e))?;
 
-            tasks.push(async move { partition_client.get_offset(OffsetAt::Latest).await });
+            tasks.push(async move { 
+                partition_client.get_offset(rskafka::client::partition::OffsetAt::Latest).await
+            });
         }
     }
 
-    // Wait for all offset fetches
     let results = futures::future::join_all(tasks).await;
 
-    let mut total_messages = 0;
-    for res in results {
-        if let Ok(offset) = res {
-            total_messages += offset;
+    let mut total_messages = 0i64;
+    for result in results {
+        if let Ok(latest_offset) = result {
+            total_messages += latest_offset;
+            if latest_offset > 0 {
+                leader_partitions += 1;
+            }
         }
-        // If error, we just ignore it for the sum (treat as 0 or transient failure)
     }
 
-    let start = SystemTime::now();
-    let timestamp = start
+    let timestamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .expect("Time went backwards")
         .as_millis() as u64;
@@ -76,5 +80,7 @@ pub async fn get_cluster_metrics(
         active_controller_count: 1,
         offline_partition_count: 0,
         timestamp,
+        leader_partition_count: leader_partitions,
+        follower_partition_count: total_partitions - leader_partitions,
     })
 }

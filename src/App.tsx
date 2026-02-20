@@ -15,9 +15,16 @@ function App() {
       const hash = window.location.hash.replace('#', '') || 'clusters';
       setActiveView(hash);
     };
+    const handleClick = (e: MouseEvent) => {
+      console.log('GLOBAL CLICK:', e.target);
+    };
+    window.addEventListener('click', handleClick);
     window.addEventListener('hashchange', handleHashChange);
     handleHashChange();
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    return () => {
+      window.removeEventListener('click', handleClick);
+      window.removeEventListener('hashchange', handleHashChange);
+    };
   }, []);
 
   return (

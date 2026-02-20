@@ -8,6 +8,7 @@ interface Cluster {
     name: string;
     bootstrap_servers: string;
     environment: string;
+    security_protocol: string;
 }
 
 interface MetricPoint {
@@ -15,6 +16,8 @@ interface MetricPoint {
     throughput: number;
     latency: number;
     errors: number;
+    leader_partition_count: number;
+    follower_partition_count: number;
 }
 
 export interface ConsumedMessage {
@@ -44,6 +47,7 @@ interface KafkaContextType {
     consumerMessages: ConsumedMessage[];
     startConsumer: (topic: string, partition: number, startOffset: number, groupId?: string) => void;
     stopConsumer: () => void;
+    clearMessages: () => void;
 }
 
 // ── Context ───────────────────────────────────────────────────────────────────
@@ -87,9 +91,9 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
                 }
                 lastTotalMessagesRef.current = currentTotal;
                 lastFetchTimeRef.current = now;
-                setMetricsHistory(prev => [...prev, { timestamp: now, throughput, latency, errors: 0 }].slice(-100));
+                setMetricsHistory(prev => [...prev, { timestamp: now, throughput, latency, errors: 0, leader_partition_count: Number(data.leader_partition_count), follower_partition_count: Number(data.follower_partition_count) }].slice(-100));
             } catch {
-                setMetricsHistory(prev => [...prev, { timestamp: Date.now(), throughput: 0, latency: 0, errors: 1 }].slice(-100));
+                setMetricsHistory(prev => [...prev, { timestamp: Date.now(), throughput: 0, latency: 0, errors: 1, leader_partition_count: 0, follower_partition_count: 0 }].slice(-100));
             }
         };
 
@@ -151,14 +155,15 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         consumerPollRef.current = null;
         setIsConsuming(false);
         setActiveConsumer(null);
-        setConsumerMessages([]);
     };
+
+    const clearMessages = () => setConsumerMessages([]);
 
     return (
         <KafkaContext.Provider value={{
             activeCluster, setActiveCluster, metricsHistory,
             isConsuming, activeConsumer, consumerMessages,
-            startConsumer, stopConsumer,
+            startConsumer, stopConsumer, clearMessages
         }}>
             {children}
         </KafkaContext.Provider>

@@ -231,18 +231,83 @@ pub async fn create_consumer_group(
     })
 }
 
-/// Delete a consumer group from state.
+/// Delete a consumer group from both Kafka and internal state.
 #[command]
 pub async fn delete_consumer_group(
     state: State<'_, SharedState>,
     cluster_id: String,
     group_id: String,
 ) -> Result<(), String> {
+    println!(
+        "Backend: Attempting to delete group '{}' from cluster '{}' and Kafka",
+        group_id, cluster_id
+    );
+
+    // 1. Get cluster config
+    let config = {
+        let app_state = state.0.lock().unwrap();
+        app_state
+            .clusters
+            .iter()
+            .find(|c| c.id == cluster_id)
+            .cloned()
+            .ok_or_else(|| "Cluster not found".to_string())?
+    };
+
+    // 2. Attempt to delete from Kafka using rdkafka AdminClient
+    let rd_config = crate::kafka::create_rdkafka_config(&config);
+    let admin: rdkafka::admin::AdminClient<rdkafka::client::DefaultClientContext> = rd_config
+        .create()
+        .map_err(|e| format!("Failed to create admin client: {}", e))?;
+
+    match admin
+        .delete_groups(&[&group_id], &rdkafka::admin::AdminOptions::new())
+        .await
+    {
+        Ok(results) => {
+            for result in results {
+                match result {
+                    Ok(_) => println!(
+                        "Backend: Successfully deleted group '{}' from Kafka",
+                        group_id
+                    ),
+                    Err((name, err)) => {
+                        // If it doesn't exist in Kafka, we still want to remove it from our internal store
+                        let err_str = format!("{:?}", err);
+                        if err_str.contains("UnknownMember")
+                            || err_str.contains("GroupIdNotFound")
+                            || err_str.contains("UnknownGroupName")
+                        {
+                            println!("Backend: Group '{}' not found in Kafka, proceeding to remove from store", name);
+                        } else {
+                            return Err(format!("Kafka error deleting group {}: {:?}", name, err));
+                        }
+                    }
+                }
+            }
+        }
+        Err(e) => {
+            println!(
+                "Backend: Admin request failed: {}. Proceeding with local removal anyway.",
+                e
+            );
+        }
+    }
+
+    // 3. Remove from internal store
     let mut app_state = state.0.lock().unwrap();
     if let Some(groups) = app_state.consumer_groups.get_mut(&cluster_id) {
+        let initial_len = groups.len();
         groups.retain(|g| g.id != group_id);
-        save_state(&app_state).map_err(|e| format!("Failed to save: {}", e))?;
+        if groups.len() < initial_len {
+            println!(
+                "Backend: Group '{}' removed from persistent store.",
+                group_id
+            );
+            save_state(&app_state).map_err(|e| format!("Failed to save: {}", e))?;
+        }
     }
+
     Ok(())
 }
 

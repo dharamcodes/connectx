@@ -1,0 +1,108 @@
+import React from 'react';
+import {
+    Card, CardContent, Stack, Typography, Box, IconButton, Tooltip,
+    Table, TableBody, TableCell, TableHead, TableRow, TablePagination,
+    Chip, alpha, CircularProgress
+} from '@mui/material';
+import { Refresh as RefreshIcon, Delete as DeleteIcon, Circle as DotIcon } from '@mui/icons-material';
+import { ConsumerGroup, STATE_COLORS } from '../types';
+
+interface ConsumerGroupsTableProps {
+    groups: ConsumerGroup[];
+    loading: boolean;
+    page: number;
+    rowsPerPage: number;
+    onPageChange: (val: number) => void;
+    onRefresh: () => void;
+    onDelete: (id: string) => void;
+}
+
+export const ConsumerGroupsTable: React.FC<ConsumerGroupsTableProps> = ({
+    groups,
+    loading,
+    page,
+    rowsPerPage,
+    onPageChange,
+    onRefresh,
+    onDelete
+}) => {
+    return (
+        <Card sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
+            <CardContent sx={{ p: { xs: 1.5, sm: 2 }, flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', '&:last-child': { pb: { xs: 1.5, sm: 2 } } }}>
+                <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" sx={{ mb: { xs: 0.5, sm: 1 } }}>
+                    <Stack direction="row" spacing={1} alignItems="center">
+                        <DotIcon sx={{ fontSize: 14, color: '#6366F1' }} />
+                        <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: '#6366F1', letterSpacing: '0.05em' }}>
+                            Consumer Groups
+                        </Typography>
+                    </Stack>
+                    <IconButton size="small" onClick={onRefresh} disabled={loading}>
+                        {loading ? <CircularProgress size={14} /> : <RefreshIcon sx={{ fontSize: 14 }} />}
+                    </IconButton>
+                </Stack>
+
+                <Box sx={{ flex: 1, overflow: 'auto' }}>
+                    <Table size="small" stickyHeader>
+                        <TableHead>
+                            <TableRow sx={{ bgcolor: 'action.hover' }}>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>ID</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>STATE</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>MEMBERS</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>TOPICS</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>LAG</TableCell>
+                                <TableCell align="right" sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>ACTIONS</TableCell>
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            {groups.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((g) => (
+                                <TableRow key={g.id} hover sx={{ '& td': { py: 0.75 } }}>
+                                    <TableCell sx={{ fontSize: '0.8rem', fontWeight: 700, fontFamily: 'monospace', color: 'primary.main' }}>{g.id}</TableCell>
+                                    <TableCell>
+                                        <Chip
+                                            label={g.state}
+                                            size="small"
+                                            sx={{
+                                                height: 18, fontSize: '0.65rem', fontWeight: 700,
+                                                color: STATE_COLORS[g.state] || '#6B7280',
+                                                bgcolor: alpha(STATE_COLORS[g.state] || '#6B7280', 0.1)
+                                            }}
+                                        />
+                                    </TableCell>
+                                    <TableCell sx={{ fontSize: '0.75rem', fontWeight: 600 }}>{g.members}</TableCell>
+                                    <TableCell sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>{g.topics.slice(0, 2).join(', ')}{g.topics.length > 2 ? '...' : ''}</TableCell>
+                                    <TableCell sx={{ fontSize: '0.75rem', color: g.total_lag > 0 ? '#EF4444' : 'success.main', fontWeight: 800 }}>{g.total_lag.toLocaleString()}</TableCell>
+                                    <TableCell align="right">
+                                        <IconButton
+                                            size="small"
+                                            color="error"
+                                            id={`delete-btn-${g.id}`}
+                                            onClick={(e) => {
+                                                console.log('[ConsumerGroupsTable] Delete clicked for:', g.id);
+                                                onDelete(g.id);
+                                            }}
+                                        >
+                                            <DeleteIcon sx={{ fontSize: 14 }} />
+                                        </IconButton>
+                                    </TableCell>
+                                </TableRow>
+                            ))}
+                            {groups.length === 0 && !loading && (
+                                <TableRow><TableCell colSpan={6} align="center" sx={{ py: 3, opacity: 0.5 }}>No consumer groups found.</TableCell></TableRow>
+                            )}
+                        </TableBody>
+                    </Table>
+                </Box>
+                <TablePagination
+                    component="div"
+                    count={groups.length}
+                    rowsPerPage={rowsPerPage}
+                    page={page}
+                    onPageChange={(_, p) => onPageChange(p)}
+                    rowsPerPageOptions={[]}
+                    labelDisplayedRows={({ from, to, count }) => `${from}-${to} of ${count}`}
+                    sx={{ '& .MuiTablePagination-toolbar': { minHeight: 36, px: 1 }, borderTop: '1px solid', borderColor: 'divider' }}
+                />
+            </CardContent>
+        </Card>
+    );
+};

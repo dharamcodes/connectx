@@ -5,6 +5,7 @@ import Dashboard from "./features/dashboard/Dashboard";
 import ConnectionView from "./features/connection/ConnectionView";
 import ProducerView from "./features/publisher/ProducerView";
 import ConsumerView from "./features/consumers/ConsumerView";
+import DataBrowserView from "./features/browser/DataBrowserView";
 import { KafkaProvider } from "./store/KafkaContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 
@@ -16,7 +17,7 @@ function App() {
       const hash = window.location.hash.replace('#', '') || 'clusters';
       setActiveView(hash);
     };
-    
+
     window.addEventListener('hashchange', handleHashChange);
     handleHashChange();
     return () => {
@@ -46,6 +47,11 @@ function App() {
           {activeView === 'consumers' && (
             <Box sx={{ height: '100%', overflow: 'auto' }}>
               <ConsumerView />
+            </Box>
+          )}
+          {activeView === 'browser' && (
+            <Box sx={{ height: '100%', overflow: 'hidden' }}>
+              <DataBrowserView />
             </Box>
           )}
         </MainLayout>

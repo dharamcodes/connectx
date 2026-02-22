@@ -12,6 +12,8 @@ pub struct ClusterMetadata {
     pub topic_count: u32,
     pub partition_count: u32,
     pub consumer_group_count: u32,
+    pub active_consumer_count: u32, // Total number of members across all groups
+    pub producer_count: u32,
 
     // Health indicators
     pub cluster_state: ClusterState,

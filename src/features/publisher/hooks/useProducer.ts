@@ -1,12 +1,18 @@
 import { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
-import { Topic, TopicStat, HistoryEntry, loadHistory, saveHistory, FORMATS } from '../types';
+import { Topic, TopicStat, HistoryEntry, FORMATS } from '../types';
+import { useKafka } from '../../../store/KafkaContext';
 
 export const useProducer = (activeClusterId: string | undefined) => {
+    const {
+        producerHistory: history,
+        addHistoryEntry,
+        removeHistoryEntry: deleteHistoryEntry,
+        clearProducerHistory: clearHistory
+    } = useKafka();
     const [topics, setTopics] = useState<Topic[]>([]);
     const [topicStats, setTopicStats] = useState<TopicStat[]>([]);
     const [statsLoading, setStatsLoading] = useState(false);
-    const [history, setHistory] = useState<HistoryEntry[]>(loadHistory());
     const [sending, setSending] = useState(false);
 
     const loadTopics = useCallback(async () => {
@@ -19,19 +25,19 @@ export const useProducer = (activeClusterId: string | undefined) => {
         }
     }, [activeClusterId]);
 
-    const refreshTopicStats = useCallback(async () => {
+    const refreshTopicStats = useCallback(async (silent: boolean = false) => {
         if (!activeClusterId) {
             setTopicStats([]);
             return;
         }
-        setStatsLoading(true);
+        if (!silent) setStatsLoading(true);
         try {
             const stats = await invoke<TopicStat[]>('get_topic_stats', { clusterId: activeClusterId });
             setTopicStats(stats.filter(t => !t.name.startsWith('_')));
         } catch (error) {
             console.error('Failed to load topic stats:', error);
         } finally {
-            setStatsLoading(false);
+            if (!silent) setStatsLoading(false);
         }
     }, [activeClusterId]);
 
@@ -39,6 +45,10 @@ export const useProducer = (activeClusterId: string | undefined) => {
         if (activeClusterId) {
             loadTopics();
             refreshTopicStats();
+
+            // Set up interval for live updates
+            const interval = setInterval(() => refreshTopicStats(true), 10000);
+            return () => clearInterval(interval);
         }
     }, [activeClusterId, loadTopics, refreshTopicStats]);
 
@@ -77,9 +87,7 @@ export const useProducer = (activeClusterId: string | undefined) => {
                 offset: result.offset,
             };
 
-            const newHistory = [entry, ...history];
-            setHistory(newHistory);
-            saveHistory(newHistory);
+            addHistoryEntry(entry);
             return { success: true, entry, result };
         } catch (error) {
             const entry: HistoryEntry = {
@@ -94,24 +102,11 @@ export const useProducer = (activeClusterId: string | undefined) => {
                 status: 'error',
                 error: String(error),
             };
-            const newHistory = [entry, ...history];
-            setHistory(newHistory);
-            saveHistory(newHistory);
+            addHistoryEntry(entry);
             return { success: false, entry, error: String(error) };
         } finally {
             setSending(false);
         }
-    };
-
-    const clearHistory = () => {
-        setHistory([]);
-        localStorage.removeItem('connectx_producer_history');
-    };
-
-    const deleteHistoryEntry = (id: string) => {
-        const updated = history.filter(e => e.id !== id);
-        setHistory(updated);
-        saveHistory(updated);
     };
 
     return {

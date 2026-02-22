@@ -8,6 +8,8 @@ export interface ClusterMetadata {
     topic_count: number;
     partition_count: number;
     consumer_group_count: number;
+    active_consumer_count: number;
+    producer_count: number;
 
     cluster_state: 'Healthy' | 'Degraded' | 'Critical';
     offline_partitions: number;

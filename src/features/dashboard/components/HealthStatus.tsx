@@ -3,9 +3,11 @@ import { Card, CardContent, Box, Typography, CircularProgress, alpha, useTheme }
 
 interface HealthStatusProps {
     status: string;
+    offlinePartitions: number;
+    totalPartitions: number;
 }
 
-export const HealthStatus: React.FC<HealthStatusProps> = ({ status }) => {
+export const HealthStatus: React.FC<HealthStatusProps> = ({ status, offlinePartitions, totalPartitions }) => {
     const theme = useTheme();
     const getHealthColor = (state: string) => {
         switch (state) {
@@ -16,7 +18,9 @@ export const HealthStatus: React.FC<HealthStatusProps> = ({ status }) => {
         }
     };
 
-    const healthPercentage = status === 'Healthy' ? 100 : status === 'Degraded' ? 75 : 45;
+    const healthPercentage = totalPartitions > 0
+        ? ((totalPartitions - offlinePartitions) / totalPartitions) * 100
+        : (status === 'Healthy' ? 100 : 0);
     const color = getHealthColor(status);
 
     return (

@@ -31,8 +31,8 @@ const Dashboard: React.FC = () => {
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
-            p: { xs: 1, sm: 1.5 },
-            gap: { xs: 1, sm: 1.5 }
+            p: 3,
+            gap: 3
         }}>
             <DashboardHeader
                 clusterName={clusterName}

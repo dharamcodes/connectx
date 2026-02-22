@@ -19,10 +19,10 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 }) => {
     const theme = useTheme();
     return (
-        <Box sx={{ 
-            display: 'flex', 
-            justifyContent: 'space-between', 
-            alignItems: 'center', 
+        <Box sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
             flexShrink: 0,
             flexWrap: 'wrap',
             gap: 1,
@@ -54,11 +54,10 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                     onClick={onConnect}
                     size="small"
                     sx={{
-                        height: 28, px: 1.5, fontWeight: 700,
-                        letterSpacing: '0.05em', fontSize: '0.65rem',
-                        bgcolor: isActive ? theme.palette.success.light : theme.palette.primary.light,
+                        height: 32, px: 2,
+                        bgcolor: isActive ? theme.palette.success.main : theme.palette.primary.main,
                         '&:hover': {
-                            bgcolor: isActive ? theme.palette.success.main : theme.palette.primary.main,
+                            bgcolor: isActive ? theme.palette.success.dark : theme.palette.primary.dark,
                         }
                     }}
                 >

@@ -27,15 +27,6 @@ pub async fn get_cluster_metadata(
         .await
         .map_err(|e| format!("Failed to list topics: {}", e))?;
 
-    let consumer_groups = {
-        let state = state.0.lock().unwrap();
-        state
-            .consumer_groups
-            .get(&cluster_id)
-            .map(|g| g.len() as u32)
-            .unwrap_or(0)
-    };
-
     let topic_count = topics.len() as u32;
     let partition_count: u32 = topics.iter().map(|t| t.partitions.len() as u32).sum();
     let internal_topics = topics.iter().filter(|t| t.name.starts_with('_')).count();
@@ -48,49 +39,87 @@ pub async fn get_cluster_metadata(
         .max()
         .unwrap_or(1);
 
-    // Broker count - use partition count as a reasonable proxy since we can't easily get broker list
-    let broker_count = partition_count.max(1);
+    // Fetch cluster-wide stats via rdkafka
+    let mut rd_config = crate::kafka::create_rdkafka_config(&config);
+    rd_config.set("group.id", "connectx-metadata-fetcher");
+    rd_config.set("client.id", "connectx-admin");
+    rd_config.set("metadata.max.age.ms", "5000");
 
-    // Fetch offline and under-replicated partitions via rdkafka (blocking call in spawn_blocking)
-    let rd_config = crate::kafka::create_rdkafka_config(&config);
-    let (offline_partitions, under_replicated_partitions) =
-        tokio::task::spawn_blocking(move || {
-            let consumer_result: Result<BaseConsumer, _> = rd_config.create();
-            if let Ok(consumer) = consumer_result {
-                if let Ok(metadata) = consumer.fetch_metadata(None, Duration::from_secs(5)) {
-                    let mut off = 0;
-                    let mut ur = 0;
-                    for t in metadata.topics() {
-                        for p in t.partitions() {
-                            if p.leader() < 0 {
-                                off += 1;
-                            }
-                            if p.isr().len() < p.replicas().len() {
-                                ur += 1;
-                            }
+    let (
+        real_broker_count,
+        offline_partitions,
+        under_replicated_partitions,
+        total_groups,
+        total_members,
+    ) = tokio::task::spawn_blocking(move || {
+        let consumer_result: Result<BaseConsumer, _> = rd_config.create();
+        if let Ok(consumer) = consumer_result {
+            let mut off = 0;
+            let mut ur = 0;
+            let mut broker_count = 0;
+            let mut groups_cnt = 0;
+            let mut members_cnt = 0;
+
+            if let Ok(metadata) = consumer.fetch_metadata(None, Duration::from_secs(5)) {
+                broker_count = metadata.brokers().len() as u32;
+                for t in metadata.topics() {
+                    for p in t.partitions() {
+                        if p.leader() < 0 {
+                            off += 1;
+                        }
+                        if p.isr().len() < p.replicas().len() {
+                            ur += 1;
                         }
                     }
-                    return (off, ur);
                 }
             }
-            (0, 0)
-        })
-        .await
-        .unwrap_or((0, 0));
+
+            if let Ok(groups) = consumer.fetch_group_list(None, Duration::from_secs(5)) {
+                groups_cnt = groups.groups().len() as u32;
+                members_cnt = groups
+                    .groups()
+                    .iter()
+                    .map(|g| g.members().len() as u32)
+                    .sum();
+            }
+
+            (broker_count, off, ur, groups_cnt, members_cnt)
+        } else {
+            (0, 0, 0, 0, 0)
+        }
+    })
+    .await
+    .unwrap_or((0, 0, 0, 0, 0));
+
+    let (stored_group_count, producer_count) = {
+        let app_state = state.0.lock().unwrap();
+        let groups = app_state
+            .consumer_groups
+            .get(&cluster_id)
+            .map(|g| g.len())
+            .unwrap_or(0) as u32;
+
+        // Count user topics (non-internal) as a dynamic proxy for Producers
+        // In Kafka protocol, there is no global "active producers" count without JMX.
+        let pc = topic_count.saturating_sub(internal_topics as u32);
+        (groups, pc)
+    };
 
     Ok(ClusterMetadata {
         cluster_id: cluster_id.clone(),
-        kafka_version: "3.6.x".to_string(), // Default version
+        kafka_version: "3.x".to_string(),
         mode: ClusterMode::KRaft,
         controller_id: None,
         uptime_seconds: SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_secs())
             .unwrap_or(0),
-        broker_count: broker_count.max(1),
+        broker_count: real_broker_count.max(1),
         topic_count: topic_count.saturating_sub(internal_topics as u32),
         partition_count,
-        consumer_group_count: consumer_groups,
+        consumer_group_count: total_groups.max(stored_group_count),
+        active_consumer_count: total_members,
+        producer_count,
 
         cluster_state: if offline_partitions > 0 {
             ClusterState::Degraded
@@ -107,6 +136,6 @@ pub async fn get_cluster_metadata(
         auto_topic_creation_enabled: true,
         unclean_leader_election_enabled: false,
         log_retention_hours: 168,
-        message_format_version: "3.0-IV1".to_string(),
+        message_format_version: "3.x".to_string(),
     })
 }

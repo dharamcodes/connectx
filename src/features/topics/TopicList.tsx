@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box } from '@mui/material';
+import { Box, TablePagination, alpha, useTheme } from '@mui/material';
 import { useKafka } from '../../store/KafkaContext';
 import { Topic, TopicListProps, ConfigEntry } from './types';
 import { useTopics } from './hooks/useTopics';
@@ -15,6 +15,7 @@ const TopicList: React.FC<TopicListProps> = ({
     refreshTrigger = 0,
     onTopicChange
 }) => {
+    const theme = useTheme();
     const { activeCluster } = useKafka();
     const {
         topics,
@@ -77,7 +78,7 @@ const TopicList: React.FC<TopicListProps> = ({
                 resetForm();
             }
         } catch (error) {
-            alert(`Failed to create topic: ${error}`);
+            alert(`Failed to create topic: ${error} `);
         }
     };
 
@@ -104,7 +105,7 @@ const TopicList: React.FC<TopicListProps> = ({
             const success = await updateTopicConfigs(selectedTopic.name, customConfigs);
             if (success) setEditOpen(false);
         } catch (error) {
-            alert(`Failed to update configs: ${error}`);
+            alert(`Failed to update configs: ${error} `);
         }
     };
 
@@ -127,31 +128,55 @@ const TopicList: React.FC<TopicListProps> = ({
             setDeleteConfirmOpen(false);
             setTopicToDelete(null);
         } catch (error) {
-            alert(`Failed to delete topic: ${error}`);
+            alert(`Failed to delete topic: ${error} `);
         }
     };
 
     return (
         <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
-            <TopicHeader
-                searchTerm={searchTerm}
-                onSearchChange={setSearchTerm}
-                onOpenCreate={handleOpenCreate}
-                topicCount={filteredTopics.length}
-            />
+            <Box sx={{ p: 2, pb: 0 }}>
+                <TopicHeader
+                    searchTerm={searchTerm}
+                    onSearchChange={setSearchTerm}
+                    onOpenCreate={handleOpenCreate}
+                />
+            </Box>
 
-            <TopicTable
-                topics={filteredTopics}
-                loading={loading}
-                onViewDetails={handleViewDetails}
-                onEdit={handleOpenEdit}
-                onDelete={handleDeleteRequest}
-                paginated={paginated}
-                page={page}
-                rowsPerPage={rowsPerPage}
-                onPageChange={(_, p) => setPage(p)}
-                onRowsPerPageChange={(e) => { setRowsPerPage(parseInt(e.target.value, 10)); setPage(0); }}
-            />
+            <Box sx={{ flex: 1, overflow: 'hidden', minHeight: 0 }}>
+                <TopicTable
+                    topics={filteredTopics}
+                    loading={loading}
+                    onViewDetails={handleViewDetails}
+                    onEdit={handleOpenEdit}
+                    onDelete={handleDeleteRequest}
+                    paginated={paginated}
+                    page={page}
+                    rowsPerPage={rowsPerPage}
+                />
+            </Box>
+
+            {paginated && (
+                <Box sx={{ mt: 'auto', borderTop: '1px solid', borderColor: alpha(theme.palette.divider, 0.08), bgcolor: 'background.paper' }}>
+                    <TablePagination
+                        rowsPerPageOptions={[5, 10, 25, 50]}
+                        component="div"
+                        count={filteredTopics.length}
+                        rowsPerPage={rowsPerPage}
+                        page={page}
+                        onPageChange={(_: unknown, p: number) => setPage(p)}
+                        onRowsPerPageChange={(e: React.ChangeEvent<HTMLInputElement>) => { setRowsPerPage(parseInt(e.target.value, 10)); setPage(0); }}
+                        sx={{
+                            '& .MuiTablePagination-toolbar': { minHeight: 48 },
+                            '& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows': {
+                                fontSize: '0.75rem',
+                                fontWeight: 700,
+                                color: 'text.secondary',
+                                textTransform: 'uppercase'
+                            }
+                        }}
+                    />
+                </Box>
+            )}
 
             <TopicViewDialog
                 open={viewOpen}

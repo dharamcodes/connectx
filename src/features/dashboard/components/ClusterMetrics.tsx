@@ -15,6 +15,7 @@ interface ClusterMetricsProps {
 
 const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => {
     const { activeCluster } = useKafka();
+    // useClusterMetrics handles the 5s refresh loop
     const { metadata, loading, metricsData, trendData, trendPercent } = useClusterMetrics(timeRange);
 
     if (!activeCluster) return null;
@@ -31,31 +32,36 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
 
     const formatUptime = (seconds: number): string => {
         const days = Math.floor(seconds / 86400);
-        return `${days} days`;
+        return days === 0 ? '< 1 day' : `${days} days`;
     };
 
     const quickStats = [
         { label: 'Topics', value: metadata.topic_count, color: 'primary.main' },
         { label: 'Partitions', value: metadata.partition_count.toLocaleString(), color: 'info.main' },
-        { label: 'Consumers', value: metadata.consumer_group_count, color: 'success.main' },
+        { label: 'Consumer Groups', value: metadata.consumer_group_count, color: 'success.main' },
+        { label: 'Producers', value: metadata.producer_count, color: 'warning.main' },
         { label: 'Offline', value: metadata.offline_partitions, alert: metadata.offline_partitions > 0, color: metadata.offline_partitions > 0 ? 'error.main' : 'text.secondary' },
         { label: 'Under-Rep.', value: metadata.under_replicated_partitions, alert: metadata.under_replicated_partitions > 20, color: metadata.under_replicated_partitions > 20 ? 'warning.main' : 'text.secondary' }
     ];
 
     return (
-        <Box sx={{ 
-            display: 'flex', 
-            flexDirection: 'column', 
-            p: { xs: 1, sm: 1.5 }, 
-            gap: { xs: 1, sm: 1.5 }, 
-            height: '100%', 
+        <Box sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            p: 0,
+            gap: 3,
+            height: '100%',
             overflow: 'hidden'
         }}>
-            <Grid container spacing={1} sx={{ flex: '0 0 auto' }}>
-                <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-                    <HealthStatus status={metadata.cluster_state} />
+            <Grid container spacing={3} sx={{ flex: '0 0 auto' }}>
+                <Grid size={{ xs: 12, sm: 12, md: 3 }}>
+                    <HealthStatus
+                        status={metadata.cluster_state}
+                        offlinePartitions={metadata.offline_partitions}
+                        totalPartitions={metadata.partition_count}
+                    />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 6, md: 9 }}>
+                <Grid size={{ xs: 12, sm: 12, md: 9 }}>
                     <QuickStats stats={quickStats} />
                 </Grid>
             </Grid>
@@ -65,7 +71,7 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
             </Box>
 
             <Box sx={{ flex: '0 0 auto', overflow: 'auto' }}>
-                <Grid container spacing={1} alignItems="stretch">
+                <Grid container spacing={3} alignItems="stretch">
                     <Grid size={{ xs: 12, md: 4 }}>
                         <ClusterDetails
                             clusterId={metadata.cluster_id}

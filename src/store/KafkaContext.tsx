@@ -37,6 +37,33 @@ interface ActiveConsumer {
     requests: { topic: string; partition: number; offset: number }[];
 }
 
+interface ProducerHistoryEntry {
+    id: string;
+    ts: number;
+    topic: string;
+    partition: number;
+    key: string;
+    value: string;
+    format: string;
+    headers: { key: string; value: string }[];
+    status: 'ok' | 'error';
+    offset?: number;
+    error?: string;
+}
+
+export type PublishMode = 'once' | 'keep' | 'interval';
+export type TimeUnit = 'ms' | 's' | 'm' | 'h' | 'd';
+
+export interface ProducerParams {
+    topic: string;
+    partition: number | 'auto';
+    key: string | null;
+    value: string;
+    headers: { key: string; value: string }[];
+    compression: string;
+    formatIndex: number;
+}
+
 interface KafkaContextType {
     activeCluster: Cluster | null;
     setActiveCluster: (cluster: Cluster | null) => void;
@@ -48,6 +75,41 @@ interface KafkaContextType {
     startConsumer: (topicPartitions: { topic: string; partitions: number }[], startOffset: number, groupId?: string) => void;
     stopConsumer: () => void;
     clearMessages: () => void;
+    selectedTopic: string | null;
+    setSelectedTopic: (topic: string | null) => void;
+    onClusterDeleted: (clusterId: string) => void;
+    onTopicDeleted: (topicName: string) => void;
+    // Producer/Recent History
+    producerHistory: ProducerHistoryEntry[];
+    addHistoryEntry: (entry: ProducerHistoryEntry) => void;
+    removeHistoryEntry: (id: string) => void;
+    clearProducerHistory: () => void;
+    // Persisting Publisher Loop
+    isPublishingLoop: boolean;
+    publishMode: PublishMode;
+    setPublishMode: (mode: PublishMode) => void;
+    intervalValue: number;
+    setIntervalValue: (val: number) => void;
+    intervalUnit: TimeUnit;
+    setIntervalUnit: (unit: TimeUnit) => void;
+    activeProducerParams: ProducerParams | null;
+    setActiveProducerParams: (params: ProducerParams | null) => void;
+    togglePublishLoop: (params?: ProducerParams) => void;
+    // Producer Form State (Persisting across tab changes)
+    producerTopic: string;
+    setProducerTopic: (topic: string) => void;
+    producerPartition: string;
+    setProducerPartition: (partition: string) => void;
+    producerFormat: number;
+    setProducerFormat: (format: number) => void;
+    producerCompression: string;
+    setProducerCompression: (compression: string) => void;
+    producerKey: string;
+    setProducerKey: (key: string) => void;
+    producerValue: string;
+    setProducerValue: (value: string) => void;
+    producerHeaders: { key: string; value: string }[];
+    setProducerHeaders: (headers: { key: string; value: string }[]) => void;
 }
 
 // ── Context ───────────────────────────────────────────────────────────────────
@@ -62,6 +124,14 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const [isConsuming, setIsConsuming] = useState(false);
     const [activeConsumer, setActiveConsumer] = useState<ActiveConsumer | null>(null);
     const [consumerMessages, setConsumerMessages] = useState<ConsumedMessage[]>([]);
+    const [selectedTopic, setSelectedTopic] = useState<string | null>(null);
+    const [producerHistory, setProducerHistory] = useState<ProducerHistoryEntry[]>(() => {
+        try {
+            return JSON.parse(localStorage.getItem('connectx_producer_history') || '[]');
+        } catch {
+            return [];
+        }
+    });
     const consumerPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
     // Metrics helpers
@@ -186,12 +256,188 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
 
     const clearMessages = () => setConsumerMessages([]);
 
+    const onClusterDeleted = (clusterId: string) => {
+        if (activeCluster?.id === clusterId) {
+            setActiveCluster(null);
+            stopConsumer();
+            clearProducerHistory();
+        }
+    };
+
+    // ── Producer Form State ──────────────────────────────────────────────
+    const [producerTopic, setProducerTopic] = useState('');
+    const [producerPartition, setProducerPartition] = useState('auto');
+    const [producerFormat, setProducerFormat] = useState(0);
+    const [producerCompression, setProducerCompression] = useState('none');
+    const [producerKey, setProducerKey] = useState('');
+    const [producerValue, setProducerValue] = useState('');
+    const [producerHeaders, setProducerHeaders] = useState<{ key: string; value: string }[]>([]);
+
+    const onTopicDeleted = (topicName: string) => {
+        if (selectedTopic === topicName) {
+            setSelectedTopic(null);
+        }
+        setConsumerMessages(prev => prev.filter(m => m.topic !== topicName));
+
+        // Also clear producer history for this topic
+        setProducerHistory(prev => {
+            const filtered = prev.filter(h => h.topic !== topicName);
+            localStorage.setItem('connectx_producer_history', JSON.stringify(filtered.slice(0, 100)));
+            return filtered;
+        });
+
+        if (activeConsumer?.topics.includes(topicName)) {
+            stopConsumer();
+        }
+    };
+
+    const historyBatchRef = useRef<ProducerHistoryEntry[]>([]);
+    const historyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const addHistoryEntry = (entry: ProducerHistoryEntry) => {
+        // If we're publishing rapidly, we should batch these updates to the UI
+        historyBatchRef.current.unshift(entry);
+
+        if (historyTimerRef.current) return;
+
+        historyTimerRef.current = setTimeout(() => {
+            setProducerHistory(prev => {
+                const next = [...historyBatchRef.current, ...prev].slice(0, 100);
+                // Only save to localStorage occasionally or when batch size is small
+                if (historyBatchRef.current.length < 5) {
+                    localStorage.setItem('connectx_producer_history', JSON.stringify(next));
+                }
+                historyBatchRef.current = [];
+                return next;
+            });
+            historyTimerRef.current = null;
+        }, 500); // UI updates at most 2 times per second
+    };
+
+    const removeHistoryEntry = (id: string) => {
+        setProducerHistory(prev => {
+            const next = prev.filter(h => h.id !== id);
+            localStorage.setItem('connectx_producer_history', JSON.stringify(next));
+            return next;
+        });
+    };
+
+    const clearProducerHistory = () => {
+        setProducerHistory([]);
+        localStorage.removeItem('connectx_producer_history');
+    };
+
+    // ── Persistent Publisher Loop ──────────────────────────────────────────
+    const [isPublishingLoop, setIsPublishingLoop] = useState(false);
+    const [publishMode, setPublishMode] = useState<PublishMode>('once');
+    const [intervalValue, setIntervalValue] = useState<number>(1);
+    const [intervalUnit, setIntervalUnit] = useState<TimeUnit>('s');
+    const [activeProducerParams, setActiveProducerParams] = useState<ProducerParams | null>(null);
+
+    const togglePublishLoop = (params?: ProducerParams) => {
+        if (!isPublishingLoop && params) {
+            setActiveProducerParams(params);
+            setIsPublishingLoop(true);
+        } else {
+            setIsPublishingLoop(false);
+        }
+    };
+
+    const runProduceStep = async (params: ProducerParams) => {
+        if (!activeCluster) return;
+        const FORMATS = ['String', 'JSON', 'Binary (Base64)'];
+        try {
+            const actualPartition = params.partition === 'auto' ? null : params.partition;
+            const result: any = await invoke('produce_message', {
+                clusterId: activeCluster.id,
+                topic: params.topic,
+                partition: actualPartition,
+                key: params.key,
+                value: params.value,
+                headers: params.headers,
+                compression: params.compression,
+            });
+
+            addHistoryEntry({
+                id: crypto.randomUUID(),
+                ts: Date.now(),
+                topic: params.topic,
+                partition: result.partition,
+                key: params.key || '',
+                value: params.value,
+                format: FORMATS[params.formatIndex],
+                headers: [...params.headers],
+                status: 'ok',
+                offset: result.offset,
+            });
+        } catch (error) {
+            addHistoryEntry({
+                id: crypto.randomUUID(),
+                ts: Date.now(),
+                topic: params.topic,
+                partition: typeof params.partition === 'number' ? params.partition : 0,
+                key: params.key || '',
+                value: params.value,
+                format: FORMATS[params.formatIndex],
+                headers: [...params.headers],
+                status: 'error',
+                error: String(error),
+            });
+        }
+    };
+
+    React.useEffect(() => {
+        if (!isPublishingLoop || !activeProducerParams || publishMode === 'once') return;
+
+        const getDelayMs = () => {
+            if (publishMode === 'keep') return 100; // Small delay for "keep" to avoid blocking JS
+            const units: Record<TimeUnit, number> = { ms: 1, s: 1000, m: 60000, h: 3600000, d: 86400000 };
+            return intervalValue * units[intervalUnit];
+        };
+
+        const timer = setInterval(() => {
+            runProduceStep(activeProducerParams);
+        }, getDelayMs());
+
+        return () => clearInterval(timer);
+    }, [isPublishingLoop, publishMode, intervalValue, intervalUnit, activeProducerParams, activeCluster]);
+
+    const contextValue = React.useMemo(() => ({
+        activeCluster, setActiveCluster, metricsHistory,
+        isConsuming, activeConsumer, consumerMessages,
+        startConsumer, stopConsumer, clearMessages,
+        selectedTopic, setSelectedTopic,
+        onClusterDeleted, onTopicDeleted,
+        producerHistory, addHistoryEntry, removeHistoryEntry, clearProducerHistory,
+        isPublishingLoop, publishMode, setPublishMode,
+        intervalValue, setIntervalValue, intervalUnit, setIntervalUnit,
+        activeProducerParams, setActiveProducerParams, togglePublishLoop,
+        producerTopic, setProducerTopic,
+        producerPartition, setProducerPartition,
+        producerFormat, setProducerFormat,
+        producerCompression, setProducerCompression,
+        producerKey, setProducerKey,
+        producerValue, setProducerValue,
+        producerHeaders, setProducerHeaders
+    }), [
+        activeCluster, metricsHistory,
+        isConsuming, activeConsumer, consumerMessages,
+        selectedTopic,
+        producerHistory,
+        isPublishingLoop, publishMode,
+        intervalValue, intervalUnit,
+        activeProducerParams,
+        producerTopic,
+        producerPartition,
+        producerFormat,
+        producerCompression,
+        producerKey,
+        producerValue,
+        producerHeaders
+    ]);
+
     return (
-        <KafkaContext.Provider value={{
-            activeCluster, setActiveCluster, metricsHistory,
-            isConsuming, activeConsumer, consumerMessages,
-            startConsumer, stopConsumer, clearMessages
-        }}>
+        <KafkaContext.Provider value={contextValue}>
             {children}
         </KafkaContext.Provider>
     );

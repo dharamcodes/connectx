@@ -1,7 +1,9 @@
 use crate::kafka;
 use crate::state::{save_state, SharedState};
+use rdkafka::consumer::{BaseConsumer, Consumer};
 use rskafka::client::partition::{OffsetAt, UnknownTopicHandling};
 use serde::{Deserialize, Serialize};
+use std::time::Duration;
 use tauri::{command, State};
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -47,6 +49,43 @@ pub async fn get_consumer_groups(
     state: State<'_, SharedState>,
     cluster_id: String,
 ) -> Result<Vec<ConsumerGroup>, String> {
+    let config = {
+        let app_state = state.0.lock().unwrap();
+        app_state
+            .clusters
+            .iter()
+            .find(|c| c.id == cluster_id)
+            .cloned()
+            .ok_or_else(|| "Cluster not found".to_string())?
+    };
+
+    let mut rd_config = kafka::create_rdkafka_config(&config);
+    rd_config.set("group.id", "connectx-group-explorer");
+
+    let real_groups = tokio::task::spawn_blocking(move || {
+        let consumer: BaseConsumer = rd_config.create().ok()?;
+        let list = consumer
+            .fetch_group_list(None, Duration::from_secs(5))
+            .ok()?;
+
+        Some(
+            list.groups()
+                .iter()
+                .map(|g| ConsumerGroup {
+                    id: g.name().to_string(),
+                    state: g.state().to_string(),
+                    members: g.members().len() as u32,
+                    topics: vec![], // Detailed topic info requires per-group describe
+                    total_lag: 0,
+                    coordinator_id: 0,
+                    protocol: g.protocol_type().to_string(),
+                })
+                .collect::<Vec<ConsumerGroup>>(),
+        )
+    })
+    .await
+    .unwrap_or(None);
+
     let stored_groups = {
         let app_state = state.0.lock().unwrap();
         app_state
@@ -56,20 +95,24 @@ pub async fn get_consumer_groups(
             .unwrap_or_default()
     };
 
-    let groups: Vec<ConsumerGroup> = stored_groups
-        .into_iter()
-        .map(|sg| ConsumerGroup {
-            id: sg.id,
-            state: "Created".to_string(),
-            members: 0,
-            topics: sg.topics,
-            total_lag: 0,
-            coordinator_id: 0,
-            protocol: sg.protocol,
-        })
-        .collect();
+    let mut all_groups = real_groups.unwrap_or_default();
 
-    Ok(groups)
+    // Merge stored groups that might not be active in the cluster yet
+    for sg in stored_groups {
+        if !all_groups.iter().any(|g| g.id == sg.id) {
+            all_groups.push(ConsumerGroup {
+                id: sg.id,
+                state: "Created".to_string(),
+                members: 0,
+                topics: sg.topics,
+                total_lag: 0,
+                coordinator_id: 0,
+                protocol: sg.protocol,
+            });
+        }
+    }
+
+    Ok(all_groups)
 }
 
 #[derive(Deserialize)]

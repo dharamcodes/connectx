@@ -7,30 +7,48 @@ import { ProduceMessageInput } from './components/ProduceMessageInput';
 import { HistoryTable } from './components/HistoryTable';
 import { TopicStatsTable } from './components/TopicStatsTable';
 import { MessageDetailDialog } from './components/MessageDetailDialog';
-import { HistoryEntry, Header, FORMATS } from './types';
+import { HistoryEntry, FORMATS } from './types';
 
 const ProducerView: React.FC = () => {
-    const { activeCluster } = useKafka();
+    const {
+        activeCluster,
+        producerHistory: history,
+        removeHistoryEntry: deleteHistoryEntry,
+        clearProducerHistory: clearHistory,
+        isPublishingLoop,
+        publishMode,
+        setPublishMode,
+        intervalValue,
+        setIntervalValue,
+        intervalUnit,
+        setIntervalUnit,
+        togglePublishLoop,
+        producerTopic: topic,
+        setProducerTopic: setTopic,
+        producerPartition: partition,
+        setProducerPartition: setPartition,
+        producerFormat: format,
+        setProducerFormat: setFormat,
+        producerCompression: compression,
+        setProducerCompression: setCompression,
+        producerKey: msgKey,
+        setProducerKey: setMsgKey,
+        producerValue: msgValue,
+        setProducerValue: setMsgValue,
+        producerHeaders: headers,
+        setProducerHeaders: setHeaders
+    } = useKafka();
+
     const {
         topics,
         topicStats,
         statsLoading,
-        history,
         sending,
         refreshTopicStats,
         produceMessage,
-        clearHistory,
-        deleteHistoryEntry
     } = useProducer(activeCluster?.id);
 
-    // Form Local State
-    const [topic, setTopic] = useState('');
-    const [partition, setPartition] = useState<string>('auto');
-    const [format, setFormat] = useState(0); // tab index
-    const [compression, setCompression] = useState('none');
-    const [msgKey, setMsgKey] = useState('');
-    const [msgValue, setMsgValue] = useState('');
-    const [headers, setHeaders] = useState<Header[]>([]);
+    // Form Local Layout/UI state only
     const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
     // Pagination/View State
@@ -114,6 +132,22 @@ const ProducerView: React.FC = () => {
         }
     }, [feedback]);
 
+    const handleToggleLoop = () => {
+        if (isPublishingLoop) {
+            togglePublishLoop();
+        } else {
+            togglePublishLoop({
+                topic,
+                partition: partition === 'auto' ? 'auto' : parseInt(partition, 10),
+                key: msgKey || null,
+                value: msgValue,
+                headers,
+                compression,
+                formatIndex: format
+            });
+        }
+    };
+
     const reproduce = (e: HistoryEntry) => {
         const fi = FORMATS.indexOf(e.format);
         setTopic(e.topic);
@@ -138,6 +172,7 @@ const ProducerView: React.FC = () => {
                     compression={compression}
                     onCompressionChange={setCompression}
                     topics={topics}
+                    disabled={isPublishingLoop}
                 />
                 <ProduceMessageInput
                     formatIndex={format}
@@ -147,9 +182,19 @@ const ProducerView: React.FC = () => {
                     msgValue={msgValue}
                     onValueChange={setMsgValue}
                     headers={headers}
-                    onAddHeader={() => setHeaders(h => [...h, { key: '', value: '' }])}
-                    onRemoveHeader={(i: number) => setHeaders(h => h.filter((_, idx) => idx !== i))}
-                    onUpdateHeader={(i: number, f: 'key' | 'value', v: string) => setHeaders(h => h.map((hdr, idx) => idx === i ? { ...hdr, [f]: v } : hdr))}
+                    onAddHeader={() => setHeaders([...headers, { key: '', value: '' }])}
+                    onRemoveHeader={(idx: number) => setHeaders(headers.filter((_, i) => i !== idx))}
+                    onUpdateHeader={(idx: number, f: 'key' | 'value', v: string) => setHeaders(headers.map((h, i) => i === idx ? { ...h, [f]: v } : h))}
+
+                    publishMode={publishMode}
+                    onPublishModeChange={setPublishMode}
+                    intervalValue={intervalValue}
+                    onIntervalValueChange={setIntervalValue}
+                    intervalUnit={intervalUnit}
+                    onIntervalUnitChange={setIntervalUnit}
+                    isPublishingLoop={isPublishingLoop}
+                    onTogglePublishLoop={handleToggleLoop}
+
                     onSend={handleSend}
                     sending={sending}
                     feedback={feedback}

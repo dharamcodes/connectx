@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Topic, ConfigEntry } from '../types';
-
+import { useKafka } from '../../../store/KafkaContext';
 export const useTopics = (activeClusterId: string | undefined, refreshTrigger: number = 0, onTopicChange?: () => void) => {
+    const { onTopicDeleted } = useKafka();
     const [topics, setTopics] = useState<Topic[]>([]);
     const [loading, setLoading] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -75,6 +76,7 @@ export const useTopics = (activeClusterId: string | undefined, refreshTrigger: n
         setDeleting(true);
         try {
             await invoke('delete_topic', { id: activeClusterId, name: topicName });
+            onTopicDeleted(topicName);
             loadTopics();
             if (onTopicChange) onTopicChange();
             return true;

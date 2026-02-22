@@ -49,7 +49,7 @@ export const getTheme = (mode: 'light' | 'dark') => createTheme({
             contrastText: '#ffffff'
         },
     },
-    shape: { borderRadius: 10 },
+    shape: { borderRadius: 6 },
     components: {
         MuiCssBaseline: {
             styleOverrides: {
@@ -100,7 +100,7 @@ export const getTheme = (mode: 'light' | 'dark') => createTheme({
                     backgroundImage: 'none',
                     border: `1px solid ${mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)'}`,
                     boxShadow: mode === 'dark' ? '0 25px 50px -12px rgba(0, 0, 0, 0.8)' : '0 25px 50px -12px rgba(0, 0, 0, 0.1)',
-                    borderRadius: 16,
+                    borderRadius: 8,
                 }
             }
         },
@@ -134,7 +134,7 @@ export const getTheme = (mode: 'light' | 'dark') => createTheme({
                         ? '0 4px 10px rgba(0, 0, 0, 0.3)'
                         : '0 2px 8px rgba(0, 0, 0, 0.03)',
                     transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
-                    borderRadius: 12,
+                    borderRadius: 16,
                     '&:hover': {
                         borderColor: mode === 'dark' ? 'rgba(167, 139, 250, 0.15)' : 'rgba(99, 102, 241, 0.1)',
                         boxShadow: mode === 'dark'
@@ -156,40 +156,68 @@ export const getTheme = (mode: 'light' | 'dark') => createTheme({
             styleOverrides: {
                 root: {
                     textTransform: 'none',
-                    fontWeight: 600,
+                    fontWeight: 700,
                     letterSpacing: '-0.01em',
-                    borderRadius: 8,
+                    borderRadius: 6,
                     boxShadow: 'none',
-                    fontSize: '0.8rem',
-                    padding: '8px 20px',
-                    transition: 'all 0.2s',
+                    fontSize: '0.82rem',
+                    padding: '8px 24px',
+                    transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
                     '&:hover': {
                         boxShadow: 'none',
                         transform: 'translateY(-1px)',
                     },
                     '&:active': {
                         transform: 'translateY(0)',
-                    }
+                        transition: 'all 0.1s'
+                    },
                 },
                 containedPrimary: {
-                    backgroundImage: mode === 'dark'
-                        ? 'linear-gradient(135deg, #a78bfa 0%, #8b5cf6 100%)'
-                        : 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+                    backgroundColor: mode === 'dark' ? '#8b5cf6' : '#4f46e5',
+                    border: '1px solid',
+                    borderColor: mode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
                     color: '#ffffff',
-                    border: 'none',
                     '&:hover': {
-                        backgroundImage: mode === 'dark'
-                            ? 'linear-gradient(135deg, #b49dfe 0%, #9063f8 100%)'
-                            : 'linear-gradient(135deg, #7174fc 0%, #574ef3 100%)',
-                        boxShadow: mode === 'dark' ? '0 4px 12px rgba(139, 92, 246, 0.3)' : '0 4px 12px rgba(79, 70, 229, 0.2)',
+                        backgroundColor: mode === 'dark' ? '#7c3aed' : '#4338ca',
+                        boxShadow: mode === 'dark'
+                            ? '0 8px 20px -6px rgba(139, 92, 246, 0.5)'
+                            : '0 8px 20px -6px rgba(79, 70, 229, 0.4)',
                     },
                 },
                 containedError: {
-                    backgroundImage: mode === 'dark'
-                        ? 'linear-gradient(135deg, #fb7185 0%, #f43f5e 100%)'
-                        : 'linear-gradient(135deg, #f43f5e 0%, #e11d48 100%)',
+                    backgroundColor: mode === 'dark' ? '#f43f5e' : '#e11d48',
+                    border: '1px solid',
+                    borderColor: mode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
                     '&:hover': {
-                        boxShadow: mode === 'dark' ? '0 4px 12px rgba(244, 63, 94, 0.3)' : '0 4px 12px rgba(225, 29, 72, 0.2)',
+                        backgroundColor: mode === 'dark' ? '#e11d48' : '#be123c',
+                        boxShadow: mode === 'dark'
+                            ? '0 8px 20px -6px rgba(244, 63, 94, 0.5)'
+                            : '0 8px 20px -6px rgba(225, 29, 72, 0.4)',
+                    }
+                },
+                containedSuccess: {
+                    backgroundColor: mode === 'dark' ? '#10b981' : '#059669',
+                    border: '1px solid',
+                    borderColor: mode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)',
+                    color: '#ffffff',
+                    '&:hover': {
+                        backgroundColor: mode === 'dark' ? '#059669' : '#047857',
+                        boxShadow: mode === 'dark'
+                            ? '0 8px 20px -6px rgba(16, 185, 129, 0.4)'
+                            : '0 8px 20px -6px rgba(5, 150, 105, 0.3)',
+                    }
+                },
+                outlined: {
+                    borderWidth: '2px !important',
+                    borderColor: mode === 'dark' ? 'rgba(255, 255, 255, 0.12)' : 'rgba(0, 0, 0, 0.1)',
+                    '&:hover': {
+                        background: mode === 'dark' ? 'rgba(255, 255, 255, 0.04)' : 'rgba(0, 0, 0, 0.03)',
+                        borderColor: mode === 'dark' ? 'rgba(255, 255, 255, 0.25)' : 'rgba(0, 0, 0, 0.2)',
+                    }
+                },
+                text: {
+                    '&:hover': {
+                        background: mode === 'dark' ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.02)',
                     }
                 }
             }
@@ -204,7 +232,7 @@ export const getTheme = (mode: 'light' | 'dark') => createTheme({
                     fontSize: '0.8rem',
                     color: mode === 'dark' ? '#64748b' : '#94a3b8',
                     transition: 'all 0.2s ease',
-                    borderRadius: '8px 8px 0 0',
+                    borderRadius: '4px 4px 0 0',
                     '&.Mui-selected': {
                         color: mode === 'dark' ? '#a78bfa' : '#4f46e5',
                         backgroundColor: mode === 'dark' ? 'rgba(167, 139, 250, 0.05)' : 'rgba(99, 102, 241, 0.04)',
@@ -251,7 +279,7 @@ export const getTheme = (mode: 'light' | 'dark') => createTheme({
                 root: {
                     fontSize: '0.7rem',
                     fontWeight: 600,
-                    borderRadius: 6,
+                    borderRadius: 4,
                     height: 24,
                 },
                 filled: {
@@ -270,7 +298,7 @@ export const getTheme = (mode: 'light' | 'dark') => createTheme({
                     '& .MuiOutlinedInput-root': {
                         fontSize: '0.85rem',
                         transition: 'all 0.2s',
-                        borderRadius: 8,
+                        borderRadius: 4,
                         backgroundColor: mode === 'dark' ? 'rgba(255, 255, 255, 0.02)' : '#ffffff',
                         '& fieldset': {
                             borderColor: mode === 'dark' ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.12)',
@@ -294,14 +322,14 @@ export const getTheme = (mode: 'light' | 'dark') => createTheme({
             styleOverrides: {
                 root: {
                     fontSize: '0.85rem',
-                    borderRadius: 8,
+                    borderRadius: 4,
                 }
             }
         },
         MuiMenu: {
             styleOverrides: {
                 paper: {
-                    borderRadius: 10,
+                    borderRadius: 6,
                     border: `1px solid ${mode === 'dark' ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)'}`,
                     boxShadow: mode === 'dark' ? '0 10px 25px rgba(0, 0, 0, 0.5)' : '0 10px 25px rgba(0, 0, 0, 0.08)',
                 }
@@ -315,7 +343,7 @@ export const getTheme = (mode: 'light' | 'dark') => createTheme({
                     fontSize: '0.7rem',
                     fontWeight: 500,
                     padding: '6px 12px',
-                    borderRadius: 6,
+                    borderRadius: 4,
                     border: `1px solid ${mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'transparent'}`,
                     boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
                 }

@@ -17,9 +17,9 @@ export const QuickStats: React.FC<QuickStatsProps> = ({ stats }) => {
     return (
         <Card sx={{ height: '100%', display: 'flex', alignItems: 'center' }}>
             <CardContent sx={{ p: 0, width: '100%', '&:last-child': { pb: 0 } }}>
-                <Box sx={{ 
-                    display: 'flex', 
-                    width: '100%', 
+                <Box sx={{
+                    display: 'flex',
+                    width: '100%',
                     height: '100%',
                     flexDirection: { xs: 'column', sm: 'row' }
                 }}>
@@ -45,7 +45,9 @@ export const QuickStats: React.FC<QuickStatsProps> = ({ stats }) => {
                             <Typography variant="h5" sx={{
                                 fontWeight: 800, mt: 0.25,
                                 color: stat.alert ? theme.palette.error.main : 'text.primary',
-                                lineHeight: 1.1
+                                lineHeight: 1.1,
+                                fontVariantNumeric: 'tabular-nums',
+                                minWidth: 60
                             }}>
                                 {stat.value}
                             </Typography>

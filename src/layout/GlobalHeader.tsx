@@ -2,7 +2,7 @@ import React from 'react';
 import {
     AppBar, Toolbar, Box, Typography, Tabs, Tab, useTheme, alpha
 } from '@mui/material';
-import { Brightness4Rounded as DarkModeIcon, Brightness7Rounded as LightModeIcon, DashboardRounded as DashboardIcon, SettingsEthernetRounded as ConnectIcon, GroupRounded as ConsumersIcon, SendRounded as PublisherIcon } from '@mui/icons-material';
+import { Brightness4Rounded as DarkModeIcon, Brightness7Rounded as LightModeIcon, DashboardRounded as DashboardIcon, SettingsEthernetRounded as ConnectIcon, GroupRounded as ConsumersIcon, SendRounded as PublisherIcon, PageviewRounded as BrowserIcon } from '@mui/icons-material';
 
 interface GlobalHeaderProps {
     mode: 'light' | 'dark';
@@ -18,12 +18,12 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
 }) => {
     const theme = useTheme();
     const tabs = [
-        { value: 'clusters', label: 'Clusters', icon: <ConnectIcon sx={{ fontSize: 13 }} />, color: theme.palette.info.main },
-        { value: 'producers', label: 'Producers', icon: <PublisherIcon sx={{ fontSize: 13 }} />, color: theme.palette.warning.light },
-        { value: 'consumers', label: 'Consumers', icon: <ConsumersIcon sx={{ fontSize: 13 }} />, color: theme.palette.success.light },
-        { value: 'monitor', label: 'Monitor', icon: <DashboardIcon sx={{ fontSize: 13 }} />, color: theme.palette.primary.main },
+        { value: 'clusters', label: 'Cluster Manager', icon: <ConnectIcon sx={{ fontSize: 13 }} />, color: theme.palette.info.main },
+        { value: 'producers', label: 'Message Producer', icon: <PublisherIcon sx={{ fontSize: 13 }} />, color: theme.palette.warning.light },
+        { value: 'consumers', label: 'Consumer Groups', icon: <ConsumersIcon sx={{ fontSize: 13 }} />, color: theme.palette.success.light },
+        { value: 'browser', label: 'Topic Explorer', icon: <BrowserIcon sx={{ fontSize: 13 }} />, color: theme.palette.secondary.main },
+        { value: 'monitor', label: 'Cluster Metrics', icon: <DashboardIcon sx={{ fontSize: 13 }} />, color: theme.palette.primary.main },
     ];
-
     return (
         <AppBar position="fixed" sx={{
             zIndex: (t) => t.zIndex.drawer + 1,
@@ -51,50 +51,52 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
 
                 {/* Tabs */}
                 <Box sx={{ flexGrow: 1, display: 'flex', justifyContent: 'center' }}>
-                    <Tabs
-                        value={currentHash}
-                        sx={{
-                            height: APPBAR_H,
-                            '& .MuiTabs-indicator': { display: 'none' },
-                            '& .MuiTab-root': {
-                                px: 1,
-                                minHeight: APPBAR_H,
-                                minWidth: 60,
-                                borderRadius: 1,
-                                '&:hover': { bgcolor: mode === 'dark' ? 'rgba(148,163,184,0.05)' : 'rgba(15,23,42,0.04)' },
-                            }
-                        }}
-                    >
-                        {tabs.map((tab) => (
-                            <Tab
-                                key={tab.value}
-                                component="a"
-                                href={`#${tab.value}`}
-                                value={tab.value}
-                                icon={<Box sx={{ color: currentHash === tab.value ? tab.color : 'inherit', display: 'flex' }}>{tab.icon}</Box>}
-                                iconPosition="start"
-                                label={
-                                    <Box sx={{ position: 'relative' }}>
-                                        <Typography sx={{
-                                            fontSize: { xs: '0', sm: '0.64rem' },
-                                            fontWeight: 600, letterSpacing: '0.07em',
-                                            textTransform: 'uppercase',
-                                            color: currentHash === tab.value ? tab.color : 'inherit',
-                                            transition: 'color 0.15s',
-                                            display: { xs: 'none', sm: 'block' },
-                                        }}>{tab.label}</Typography>
-                                        <Box sx={{
-                                            position: 'absolute', bottom: -17, left: 0, right: 0,
-                                            height: 2, borderRadius: '2px 2px 0 0',
-                                            bgcolor: tab.color,
-                                            opacity: currentHash === tab.value ? 1 : 0,
-                                            transition: 'opacity 0.15s',
-                                        }} />
-                                    </Box>
+                    {activeCluster && (
+                        <Tabs
+                            value={currentHash}
+                            sx={{
+                                height: APPBAR_H,
+                                '& .MuiTabs-indicator': { display: 'none' },
+                                '& .MuiTab-root': {
+                                    px: 1,
+                                    minHeight: APPBAR_H,
+                                    minWidth: 60,
+                                    borderRadius: 1,
+                                    '&:hover': { bgcolor: mode === 'dark' ? 'rgba(148,163,184,0.05)' : 'rgba(15,23,42,0.04)' },
                                 }
-                            />
-                        ))}
-                    </Tabs>
+                            }}
+                        >
+                            {tabs.map((tab) => (
+                                <Tab
+                                    key={tab.value}
+                                    component="a"
+                                    href={`#${tab.value}`}
+                                    value={tab.value}
+                                    icon={<Box sx={{ color: currentHash === tab.value ? tab.color : 'inherit', display: 'flex' }}>{tab.icon}</Box>}
+                                    iconPosition="start"
+                                    label={
+                                        <Box sx={{ position: 'relative' }}>
+                                            <Typography sx={{
+                                                fontSize: { xs: '0', sm: '0.64rem' },
+                                                fontWeight: 600, letterSpacing: '0.07em',
+                                                textTransform: 'uppercase',
+                                                color: currentHash === tab.value ? tab.color : 'inherit',
+                                                transition: 'color 0.15s',
+                                                display: { xs: 'none', sm: 'block' },
+                                            }}>{tab.label}</Typography>
+                                            <Box sx={{
+                                                position: 'absolute', bottom: -17, left: 0, right: 0,
+                                                height: 2, borderRadius: '2px 2px 0 0',
+                                                bgcolor: tab.color,
+                                                opacity: currentHash === tab.value ? 1 : 0,
+                                                transition: 'opacity 0.15s',
+                                            }} />
+                                        </Box>
+                                    }
+                                />
+                            ))}
+                        </Tabs>
+                    )}
                 </Box>
 
                 {/* Right side */}

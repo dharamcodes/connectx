@@ -11,7 +11,6 @@ import {
     Tooltip,
     Chip,
     Typography,
-    TablePagination,
     Stack
 } from '@mui/material';
 import { RemoveRedEyeRounded as ViewIcon, EditRounded as EditIcon, DeleteRounded as DeleteIcon } from '@mui/icons-material';
@@ -26,8 +25,6 @@ interface TopicTableProps {
     paginated: boolean;
     page: number;
     rowsPerPage: number;
-    onPageChange: (event: unknown, newPage: number) => void;
-    onRowsPerPageChange: (event: React.ChangeEvent<HTMLInputElement>) => void;
 }
 
 export const TopicTable: React.FC<TopicTableProps> = ({
@@ -37,9 +34,7 @@ export const TopicTable: React.FC<TopicTableProps> = ({
     onDelete,
     paginated,
     page,
-    rowsPerPage,
-    onPageChange,
-    onRowsPerPageChange
+    rowsPerPage
 }) => {
     const displayTopics = paginated
         ? topics.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage)
@@ -110,18 +105,6 @@ export const TopicTable: React.FC<TopicTableProps> = ({
                     </TableBody>
                 </Table>
             </TableContainer>
-            {paginated && (
-                <TablePagination
-                    rowsPerPageOptions={[5, 10, 25]}
-                    component="div"
-                    count={topics.length}
-                    rowsPerPage={rowsPerPage}
-                    page={page}
-                    onPageChange={onPageChange}
-                    onRowsPerPageChange={onRowsPerPageChange}
-                    sx={{ borderTop: 1, borderColor: 'divider' }}
-                />
-            )}
         </Box>
     );
 };

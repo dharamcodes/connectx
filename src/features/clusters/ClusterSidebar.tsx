@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import {
-    Box, Typography, List, IconButton, CircularProgress, Button
+    Box, Typography, List, CircularProgress, Button
 } from '@mui/material';
 import { AddRounded as AddIcon } from '@mui/icons-material';
 import { useKafka } from '../../store/KafkaContext';
@@ -20,7 +20,7 @@ const ClusterSidebar: React.FC = () => {
     const [clusterToDelete, setClusterToDelete] = useState<Cluster | null>(null);
     const [deleting, setDeleting] = useState(false);
 
-    const handleToggleConnect = async (e: React.MouseEvent, cluster: Cluster) => {
+    const handleToggleConnect = useCallback(async (e: React.MouseEvent, cluster: Cluster) => {
         e.stopPropagation();
         if (activeCluster?.id === cluster.id) {
             setActiveCluster(null);
@@ -32,9 +32,21 @@ const ClusterSidebar: React.FC = () => {
                 alert('Connection failed: ' + error);
             }
         }
-    };
+    }, [activeCluster, setActiveCluster, connectCluster]);
 
-    const handleDelete = async () => {
+    const handleEditItem = useCallback((e: React.MouseEvent, cluster: Cluster) => {
+        e.stopPropagation();
+        setEditingCluster(cluster);
+        setModalOpen(true);
+    }, []);
+
+    const handleDeleteItem = useCallback((e: React.MouseEvent, cluster: Cluster) => {
+        e.stopPropagation();
+        setClusterToDelete(cluster);
+        setDeleteOpen(true);
+    }, []);
+
+    const handleDelete = useCallback(async () => {
         if (!clusterToDelete) return;
         setDeleting(true);
         try {
@@ -47,17 +59,10 @@ const ClusterSidebar: React.FC = () => {
             setDeleting(false);
             setClusterToDelete(null);
         }
-    };
+    }, [clusterToDelete, deleteCluster, activeCluster, setActiveCluster]);
 
     return (
-        <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'background.paper' }}>
-            <Box sx={{ p: { xs: 1.5, sm: 2 }, pb: { xs: 1, sm: 1.5 }, borderBottom: 1, borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <Box>
-                    <Typography variant="h6" fontWeight={800} sx={{ lineHeight: 1.2, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'primary.main' }}>Clusters</Typography>
-                    <Typography variant="caption" sx={{ letterSpacing: '0.05em', color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.58rem', fontWeight: 600 }}>Available Environments</Typography>
-                </Box>
-                <IconButton size="small" color="primary" onClick={() => { setEditingCluster(null); setModalOpen(true); }} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 1, width: 28, height: 28, '&:hover': { borderColor: 'primary.main' } }}><AddIcon sx={{ fontSize: 16 }} /></IconButton>
-            </Box>
+        <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', bgcolor: 'transparent' }}>
 
             <List sx={{ flex: 1, overflow: 'auto', py: 0 }}>
                 {loading ? (
@@ -74,9 +79,9 @@ const ClusterSidebar: React.FC = () => {
                             cluster={c}
                             isActive={activeCluster?.id === c.id}
                             isConnecting={connectingId === c.id}
-                            onConnectToggle={(e) => handleToggleConnect(e, c)}
-                            onEdit={(e) => { e.stopPropagation(); setEditingCluster(c); setModalOpen(true); }}
-                            onDelete={(e) => { e.stopPropagation(); setClusterToDelete(c); setDeleteOpen(true); }}
+                            onConnectToggle={handleToggleConnect}
+                            onEdit={handleEditItem}
+                            onDelete={handleDeleteItem}
                         />
                     ))
                 )}

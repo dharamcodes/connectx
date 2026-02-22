@@ -1,14 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { Cluster } from '../types';
+import { useKafka } from '../../../store/KafkaContext';
 
 export const useClusters = () => {
+    const { onClusterDeleted } = useKafka();
     const [clusters, setClusters] = useState<Cluster[]>([]);
     const [loading, setLoading] = useState(false);
     const [connectingId, setConnectingId] = useState<string | null>(null);
 
     const loadClusters = useCallback(async () => {
-        setLoading(true);
+        if (clusters.length === 0) setLoading(true);
         try {
             const result: Cluster[] = await invoke('get_clusters');
             setClusters(result);
@@ -17,13 +19,13 @@ export const useClusters = () => {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [clusters.length]);
 
     useEffect(() => {
         loadClusters();
     }, [loadClusters]);
 
-    const connectCluster = async (id: string) => {
+    const connectCluster = useCallback(async (id: string) => {
         setConnectingId(id);
         try {
             await invoke('connect_cluster', { id });
@@ -34,20 +36,21 @@ export const useClusters = () => {
         } finally {
             setConnectingId(null);
         }
-    };
+    }, []);
 
-    const deleteCluster = async (id: string) => {
+    const deleteCluster = useCallback(async (id: string) => {
         try {
             await invoke('delete_cluster', { id });
+            onClusterDeleted(id);
             await loadClusters();
             return true;
         } catch (error) {
             console.error('Failed to delete cluster:', error);
             throw error;
         }
-    };
+    }, [onClusterDeleted, loadClusters]);
 
-    const saveCluster = async (config: Cluster, isEdit: boolean) => {
+    const saveCluster = useCallback(async (config: Cluster, isEdit: boolean) => {
         try {
             if (isEdit) {
                 await invoke('edit_cluster', { config });
@@ -60,7 +63,7 @@ export const useClusters = () => {
             console.error('Failed to save cluster:', error);
             throw error;
         }
-    };
+    }, [loadClusters]);
 
     return {
         clusters,

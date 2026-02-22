@@ -36,7 +36,6 @@ pub async fn get_cluster_metrics(
         .map_err(|e| format!("Failed to list topics: {}", e))?;
 
     let mut tasks = Vec::new();
-    let mut leader_partitions = 0i32;
     let mut total_partitions = 0i32;
 
     for topic in topics {
@@ -48,25 +47,28 @@ pub async fn get_cluster_metrics(
         for partition in topic.partitions {
             total_partitions += 1;
             let partition_client = client
-                .partition_client(topic_name.clone(), partition, rskafka::client::partition::UnknownTopicHandling::Retry)
+                .partition_client(
+                    topic_name.clone(),
+                    partition,
+                    rskafka::client::partition::UnknownTopicHandling::Retry,
+                )
                 .await
                 .map_err(|e| format!("Failed to create partition client: {}", e))?;
 
-            tasks.push(async move { 
-                partition_client.get_offset(rskafka::client::partition::OffsetAt::Latest).await
+            tasks.push(async move {
+                partition_client
+                    .get_offset(rskafka::client::partition::OffsetAt::Latest)
+                    .await
             });
         }
     }
 
     let results = futures::future::join_all(tasks).await;
-
     let mut total_messages = 0i64;
+
     for result in results {
         if let Ok(latest_offset) = result {
             total_messages += latest_offset;
-            if latest_offset > 0 {
-                leader_partitions += 1;
-            }
         }
     }
 
@@ -80,7 +82,7 @@ pub async fn get_cluster_metrics(
         active_controller_count: 1,
         offline_partition_count: 0,
         timestamp,
-        leader_partition_count: leader_partitions,
-        follower_partition_count: total_partitions - leader_partitions,
+        leader_partition_count: total_partitions,
+        follower_partition_count: 0,
     })
 }

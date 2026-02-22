@@ -14,6 +14,7 @@ interface ProduceHeaderProps {
     compression: string;
     onCompressionChange: (val: string) => void;
     topics: Topic[];
+    disabled?: boolean;
 }
 
 export const ProduceHeader: React.FC<ProduceHeaderProps> = ({
@@ -23,7 +24,8 @@ export const ProduceHeader: React.FC<ProduceHeaderProps> = ({
     onPartitionChange,
     compression,
     onCompressionChange,
-    topics
+    topics,
+    disabled
 }) => {
     const partitionCount = topics.find(t => t.name === topic)?.partitions ?? 0;
 
@@ -47,9 +49,10 @@ export const ProduceHeader: React.FC<ProduceHeaderProps> = ({
                                     onTopicChange(e.target.value);
                                     onPartitionChange('auto');
                                 }}
+                                disabled={disabled}
                                 sx={{ minHeight: 52 }}
                             >
-                                {topics.map(t => <MenuItem key={t.name} value={t.name}>{t.name}</MenuItem>)}
+                                {topics.map(t => <MenuItem key={t.name} value={t.name} disabled={disabled}>{t.name}</MenuItem>)}
                             </Select>
                         </FormControl>
                         <FormControl sx={{ minWidth: 120 }}>
@@ -58,11 +61,12 @@ export const ProduceHeader: React.FC<ProduceHeaderProps> = ({
                                 value={partition}
                                 label="Partition"
                                 onChange={(e: SelectChangeEvent) => onPartitionChange(e.target.value)}
+                                disabled={disabled}
                                 sx={{ minHeight: 52 }}
                             >
-                                <MenuItem value="auto">Auto</MenuItem>
+                                <MenuItem value="auto" disabled={disabled}>Auto</MenuItem>
                                 {[...Array(partitionCount)].map((_, i) => (
-                                    <MenuItem key={i} value={String(i)}>{i}</MenuItem>
+                                    <MenuItem key={i} value={String(i)} disabled={disabled}>{i}</MenuItem>
                                 ))}
                             </Select>
                         </FormControl>
@@ -83,7 +87,8 @@ export const ProduceHeader: React.FC<ProduceHeaderProps> = ({
                             <Chip
                                 key={c}
                                 label={c}
-                                onClick={() => onCompressionChange(c)}
+                                onClick={() => !disabled && onCompressionChange(c)}
+                                disabled={disabled}
                                 variant={compression === c ? 'filled' : 'outlined'}
                                 sx={{
                                     height: 36,

@@ -32,7 +32,7 @@ export const TopicStatsTable: React.FC<TopicStatsTableProps> = ({
                     <Stack direction="row" spacing={1} alignItems="center">
                         <BarChartIcon sx={{ fontSize: 16, color: theme.palette.success.main }} />
                         <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: theme.palette.success.main, letterSpacing: '0.05em' }}>
-                            Topic Overview
+                            TOPIC OVERVIEW
                         </Typography>
                     </Stack>
                     <IconButton size="small" onClick={onRefresh} disabled={loading}>
@@ -64,7 +64,7 @@ export const TopicStatsTable: React.FC<TopicStatsTableProps> = ({
                                     </TableCell>
                                     <TableCell>
                                         <Chip
-                                            label={`${t.consumer_groups} groups`}
+                                            label={`${t.consumer_groups} GROUPS`}
                                             size="small"
                                             sx={{ height: 18, fontSize: '0.65rem', fontWeight: 700, bgcolor: alpha(theme.palette.success.main, 0.1), color: theme.palette.success.main }}
                                         />
@@ -74,7 +74,7 @@ export const TopicStatsTable: React.FC<TopicStatsTableProps> = ({
                             {stats.length === 0 && !loading && (
                                 <TableRow>
                                     <TableCell colSpan={4} align="center" sx={{ py: 4, color: 'text.secondary', fontSize: '0.75rem' }}>
-                                        No topics found.
+                                        NO TOPICS FOUND.
                                     </TableCell>
                                 </TableRow>
                             )}

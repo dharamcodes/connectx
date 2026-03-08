@@ -91,9 +91,11 @@ const TopicList: React.FC<TopicListProps> = ({
         setEditOpen(true);
         const configs = await fetchTopicConfigs(topic.name);
         if (configs) {
+            // rdkafka marks DEFAULT_CONFIG source as is_read_only=true, but these
+            // are still alterable via AlterConfigs. Include all non-sensitive configs.
             const editable: Record<string, string> = {};
             configs.forEach((c: ConfigEntry) => {
-                if (!c.is_read_only) editable[c.name] = c.value;
+                if (!c.is_sensitive) editable[c.name] = c.value;
             });
             setCustomConfigs(editable);
         }

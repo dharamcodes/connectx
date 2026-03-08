@@ -165,13 +165,18 @@ pub async fn fetch_messages(
             }
         };
 
+        let earliest = pc.get_offset(OffsetAt::Earliest).await.unwrap_or(0);
+        let mut latest = pc.get_offset(OffsetAt::Latest).await.unwrap_or(0);
+
+        // Safety fallback against strange broker states
+        if latest < earliest {
+            latest = earliest;
+        }
+
         let start_offset = match req.offset {
-            -1 => pc.get_offset(OffsetAt::Earliest).await.unwrap_or(0),
-            -2 => {
-                let latest = pc.get_offset(OffsetAt::Latest).await.unwrap_or(0);
-                (latest - 10).max(0)
-            }
-            o => o,
+            -1 => earliest,
+            -2 => (latest - 10).max(earliest),
+            o => o.clamp(earliest, latest),
         };
 
         let (records, _hw) = match pc.fetch_records(start_offset, 1..max_bytes, 200).await {
@@ -431,13 +436,51 @@ pub async fn get_topic_stats(
         // Fetch real watermark offsets to compute total messages
         let mut total_messages: i64 = 0;
         for p in 0..partition_count {
-            if let Ok(pc) = client
-                .partition_client(&t.name, p, UnknownTopicHandling::Error)
+            match client
+                .partition_client(&t.name, p, UnknownTopicHandling::Retry)
                 .await
             {
-                let earliest = pc.get_offset(OffsetAt::Earliest).await.unwrap_or(0);
-                let latest = pc.get_offset(OffsetAt::Latest).await.unwrap_or(0);
-                total_messages += (latest - earliest).max(0);
+                Ok(pc) => {
+                    let earliest = match pc.get_offset(OffsetAt::Earliest).await {
+                        Ok(o) => o,
+                        Err(e) => {
+                            let _ = std::fs::OpenOptions::new()
+                                .create(true)
+                                .append(true)
+                                .open("/tmp/connectx_offsets.log")
+                                .map(|mut f| {
+                                    std::io::Write::write_fmt(
+                                        &mut f,
+                                        format_args!("Earliest Err {} [{}]: {}\n", t.name, p, e),
+                                    )
+                                });
+                            0
+                        }
+                    };
+                    let latest = match pc.get_offset(OffsetAt::Latest).await {
+                        Ok(o) => o,
+                        Err(e) => {
+                            let _ = std::fs::OpenOptions::new()
+                                .create(true)
+                                .append(true)
+                                .open("/tmp/connectx_offsets.log")
+                                .map(|mut f| {
+                                    std::io::Write::write_fmt(
+                                        &mut f,
+                                        format_args!("Latest Err {} [{}]: {}\n", t.name, p, e),
+                                    )
+                                });
+                            0
+                        }
+                    };
+                    total_messages += (latest - earliest).max(0);
+                }
+                Err(e) => {
+                    println!(
+                        "Failed to get partition client for {} [{}]: {}",
+                        t.name, p, e
+                    );
+                }
             }
         }
 

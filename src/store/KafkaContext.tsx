@@ -110,6 +110,17 @@ interface KafkaContextType {
     setProducerValue: (value: string) => void;
     producerHeaders: { key: string; value: string }[];
     setProducerHeaders: (headers: { key: string; value: string }[]) => void;
+    // Consumer Form State (Persisting across tab changes)
+    consumerTopic: string[];
+    setConsumerTopic: (topics: string[]) => void;
+    consumerOffsetType: string;
+    setConsumerOffsetType: (offsetType: string) => void;
+    consumerCustomOffset: string;
+    setConsumerCustomOffset: (offset: string) => void;
+    consumerGroupType: string;
+    setConsumerGroupType: (groupType: string) => void;
+    consumerCustomGroup: string;
+    setConsumerCustomGroup: (group: string) => void;
 }
 
 // ── Context ───────────────────────────────────────────────────────────────────
@@ -132,7 +143,7 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             return [];
         }
     });
-    const consumerPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const consumerPollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const activeSessionRef = useRef(0);
 
     // Metrics helpers
@@ -178,7 +189,7 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         if (!activeCluster) return;
 
         // Cancel any previously running stream
-        if (consumerPollRef.current) clearInterval(consumerPollRef.current);
+        if (consumerPollRef.current) clearTimeout(consumerPollRef.current);
 
         setIsConsuming(true);
         const initialRequests: { topic: string, partition: number, offset: number }[] = [];
@@ -246,17 +257,18 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
                     runningRequests = runningRequests.map(r => ({ ...r, offset: -2 }));
                     consecutiveErrors = 0;
                 }
-                // Never stop — interval keeps running regardless
+            } finally {
+                if (sessionId === activeSessionRef.current) {
+                    consumerPollRef.current = setTimeout(poll, 2000);
+                }
             }
         };
 
-        poll().then(() => {
-            consumerPollRef.current = setInterval(poll, 2000);
-        });
+        poll(); // start immediately
     };
 
     const stopConsumer = () => {
-        if (consumerPollRef.current) clearInterval(consumerPollRef.current);
+        if (consumerPollRef.current) clearTimeout(consumerPollRef.current);
         consumerPollRef.current = null;
         activeSessionRef.current++; // Invalidates any in-flight polls
         setIsConsuming(false);
@@ -299,6 +311,13 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             stopConsumer();
         }
     };
+
+    // ── Consumer Form State ──────────────────────────────────────────────
+    const [consumerTopic, setConsumerTopic] = useState<string[]>([]);
+    const [consumerOffsetType, setConsumerOffsetType] = useState<string>('latest');
+    const [consumerCustomOffset, setConsumerCustomOffset] = useState('');
+    const [consumerGroupType, setConsumerGroupType] = useState<string>('');
+    const [consumerCustomGroup, setConsumerCustomGroup] = useState('');
 
     const historyBatchRef = useRef<ProducerHistoryEntry[]>([]);
     const historyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -427,7 +446,12 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         producerCompression, setProducerCompression,
         producerKey, setProducerKey,
         producerValue, setProducerValue,
-        producerHeaders, setProducerHeaders
+        producerHeaders, setProducerHeaders,
+        consumerTopic, setConsumerTopic,
+        consumerOffsetType, setConsumerOffsetType,
+        consumerCustomOffset, setConsumerCustomOffset,
+        consumerGroupType, setConsumerGroupType,
+        consumerCustomGroup, setConsumerCustomGroup
     }), [
         activeCluster, metricsHistory,
         isConsuming, activeConsumer, consumerMessages,
@@ -442,7 +466,12 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         producerCompression,
         producerKey,
         producerValue,
-        producerHeaders
+        producerHeaders,
+        consumerTopic,
+        consumerOffsetType,
+        consumerCustomOffset,
+        consumerGroupType,
+        consumerCustomGroup
     ]);
 
     return (

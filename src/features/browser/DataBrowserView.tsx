@@ -3,7 +3,7 @@ import {
     Box, Typography, Stack, Card, CardContent, FormControl, Select, MenuItem, InputLabel,
     TextField, Table, TableBody, TableCell, TableHead, TableRow, TablePagination,
     alpha, useTheme, IconButton, Tooltip, Dialog, DialogTitle, DialogContent, Tabs, Tab,
-    CircularProgress, Chip, InputAdornment, List, ListItem, ListItemButton, ListItemText
+    CircularProgress, Chip, InputAdornment, List, ListItem, ListItemButton, ListItemText, useMediaQuery
 } from '@mui/material';
 import {
     SearchRounded as SearchIcon,
@@ -27,6 +27,7 @@ interface ConsumerTopic {
 
 const DataBrowserView: React.FC = () => {
     const theme = useTheme();
+    const isMobile = useMediaQuery(theme.breakpoints.down('md'));
     const { activeCluster } = useKafka();
 
     // Left Column State
@@ -171,78 +172,106 @@ const DataBrowserView: React.FC = () => {
     const paginatedMessages = displayMessages.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage);
     const selectedTopicInfo = topics.find(t => t.name === selectedTopic);
 
-    return (
-        <Box sx={{ display: 'flex', height: '100%', overflow: 'hidden', p: 3, gap: 3 }}>
-            {/* LEFT COLUMN: Topic List */}
-            <Card sx={{
-                width: 280,
-                flexShrink: 0,
-                display: 'flex', flexDirection: 'column', overflow: 'hidden',
-                borderRadius: 4,
-                boxShadow: `0 8px 32px -8px ${alpha(theme.palette.common.black, 0.2)}`,
-                border: '1px solid', borderColor: alpha(theme.palette.divider, 0.1),
-                bgcolor: alpha(theme.palette.background.paper, 0.6),
-                backdropFilter: 'blur(20px)'
-            }}>
-                <Box sx={{ p: 2, borderBottom: '1px solid', borderColor: alpha(theme.palette.divider, 0.1) }}>
-                    <Stack direction="row" spacing={1} alignItems="center" mb={1.5}>
-                        <TopicIcon color="primary" sx={{ fontSize: 20 }} />
-                        <Typography variant="subtitle2" fontWeight={800} textTransform="uppercase" letterSpacing="0.05em">
-                            Topics
-                        </Typography>
-                    </Stack>
-                    <TextField
-                        size="small"
-                        fullWidth
-                        placeholder="Search topics..."
-                        value={topicSearch}
-                        onChange={(e) => setTopicSearch(e.target.value)}
-                        InputProps={{
-                            startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18 }} /></InputAdornment>,
-                            endAdornment: topicSearch && (
-                                <InputAdornment position="end">
-                                    <IconButton size="small" onClick={() => setTopicSearch('')}>
-                                        <ClearIcon sx={{ fontSize: 16 }} />
-                                    </IconButton>
-                                </InputAdornment>
-                            ),
-                            sx: { fontSize: '0.85rem', borderRadius: 2 }
-                        }}
-                    />
-                </Box>
-                <List sx={{ flex: 1, overflow: 'auto', p: 1 }}>
-                    {filteredTopics.map(t => (
-                        <ListItem key={t.name} disablePadding sx={{ mb: 0.5 }}>
-                            <ListItemButton
-                                selected={selectedTopic === t.name}
-                                onClick={() => setSelectedTopic(t.name)}
-                                sx={{
-                                    borderRadius: 2,
-                                    '&.Mui-selected': {
-                                        bgcolor: alpha(theme.palette.primary.main, 0.15),
-                                        '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.2) }
-                                    }
-                                }}
-                            >
-                                <ListItemText
-                                    primary={t.name}
-                                    secondary={`${t.partitions} Partition${t.partitions > 1 ? 's' : ''}`}
-                                    primaryTypographyProps={{ fontSize: '0.85rem', fontWeight: selectedTopic === t.name ? 800 : 600, color: selectedTopic === t.name ? 'primary.main' : 'text.primary', noWrap: true }}
-                                    secondaryTypographyProps={{ fontSize: '0.7rem', fontWeight: 600 }}
-                                />
-                            </ListItemButton>
-                        </ListItem>
-                    ))}
-                    {filteredTopics.length === 0 && (
-                        <Box sx={{ p: 3, textAlign: 'center', opacity: 0.5 }}>
-                            <Typography variant="body2" fontWeight={600}>No topics found.</Typography>
-                        </Box>
-                    )}
-                </List>
-            </Card>
+    const sidebarJsx = (
+        <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <Box sx={{ px: 3, py: 2, borderBottom: '1px solid', borderColor: alpha(theme.palette.divider, 0.04) }}>
+                <Stack direction="row" spacing={1} alignItems="center" mb={1.5}>
+                    <TopicIcon color="primary" sx={{ fontSize: 20 }} />
+                    <Typography variant="overline" fontWeight={900} color="primary.main" sx={{ letterSpacing: '0.15em' }}>
+                        EXPLORER DIRECTORY
+                    </Typography>
+                </Stack>
+                <TextField
+                    size="small"
+                    fullWidth
+                    placeholder="Search topics..."
+                    value={topicSearch}
+                    onChange={(e) => setTopicSearch(e.target.value)}
+                    InputProps={{
+                        startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18 }} /></InputAdornment>,
+                        endAdornment: topicSearch && (
+                            <InputAdornment position="end">
+                                <IconButton size="small" onClick={() => setTopicSearch('')}>
+                                    <ClearIcon sx={{ fontSize: 16 }} />
+                                </IconButton>
+                            </InputAdornment>
+                        ),
+                        sx: { fontSize: '0.85rem', borderRadius: 2 }
+                    }}
+                />
+            </Box>
+            <List sx={{ flex: 1, overflow: 'auto', p: 1 }}>
+                {filteredTopics.map(t => (
+                    <ListItem key={t.name} disablePadding sx={{ mb: 0.5 }}>
+                        <ListItemButton
+                            selected={selectedTopic === t.name}
+                            onClick={() => setSelectedTopic(t.name)}
+                            sx={{
+                                borderRadius: 2,
+                                '&.Mui-selected': {
+                                    bgcolor: alpha(theme.palette.primary.main, 0.15),
+                                    '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.2) }
+                                }
+                            }}
+                        >
+                            <ListItemText
+                                primary={t.name}
+                                secondary={`${t.partitions} Partition${t.partitions > 1 ? 's' : ''}`}
+                                primaryTypographyProps={{ fontSize: '0.85rem', fontWeight: selectedTopic === t.name ? 800 : 600, color: selectedTopic === t.name ? 'primary.main' : 'text.primary', noWrap: true }}
+                                secondaryTypographyProps={{ fontSize: '0.7rem', fontWeight: 600 }}
+                            />
+                        </ListItemButton>
+                    </ListItem>
+                ))}
+                {filteredTopics.length === 0 && (
+                    <Box sx={{ p: 3, textAlign: 'center', opacity: 0.5 }}>
+                        <Typography variant="body2" fontWeight={600}>No topics found.</Typography>
+                    </Box>
+                )}
+            </List>
+        </Box>
+    );
 
-            {/* RIGHT COLUMN: Browser Data */}
-            <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 2, overflow: 'hidden' }}>
+    return (
+        <Box sx={{
+            height: '100%',
+            display: 'flex',
+            flexDirection: isMobile ? 'column' : 'row',
+            bgcolor: 'background.default',
+            overflow: 'hidden'
+        }}>
+            {/* LEFT COLUMN: Topic List (Sidebar Style) */}
+            {!isMobile && (
+                <Box sx={{
+                    width: 420,
+                    flexShrink: 0,
+                    borderRight: '1px solid',
+                    borderColor: 'divider',
+                    bgcolor: alpha(theme.palette.background.paper, 0.4),
+                    backdropFilter: 'blur(20px)',
+                    height: '100%',
+                    display: 'flex',
+                    flexDirection: 'column'
+                }}>
+                    {sidebarJsx}
+                </Box>
+            )}
+
+            {/* RIGHT COLUMN: Browser Data Container */}
+            <Box sx={{
+                flex: 1,
+                minWidth: 0,
+                height: '100%',
+                overflow: 'auto',
+                display: 'flex',
+                flexDirection: 'column',
+                pt: 3,
+                pb: 3,
+                pr: 3,
+                pl: 1.5,
+                gap: 2.5
+            }}>
+                {isMobile && sidebarJsx}
                 {!selectedTopic ? (
                     <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 2, bgcolor: alpha(theme.palette.background.paper, 0.2), borderRadius: 4, border: '1px dashed', borderColor: alpha(theme.palette.divider, 0.2) }}>
                         <TopicIcon sx={{ fontSize: 48, color: 'text.disabled' }} />
@@ -265,7 +294,7 @@ const DataBrowserView: React.FC = () => {
                             backdropFilter: 'blur(20px)'
                         }}>
                             <CardContent sx={{ p: '16px !important' }}>
-                                <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} alignItems="center">
+                                <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems="center">
                                     <Box sx={{ flexShrink: 0, minWidth: 120 }}>
                                         <Typography variant="h6" fontWeight={800} sx={{ lineHeight: 1, mb: 0.5, color: 'primary.main' }}>
                                             {selectedTopic}
@@ -277,10 +306,10 @@ const DataBrowserView: React.FC = () => {
 
                                     <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" sx={{ flex: 1, gap: { xs: 1.5, md: 0 } }}>
                                         <FormControl size="small" sx={{ minWidth: 120 }}>
-                                            <InputLabel sx={{ fontSize: '0.8rem', fontWeight: 600 }}>Partition</InputLabel>
+                                            <InputLabel sx={{ fontSize: '0.8rem', fontWeight: 600 }}>PARTITION</InputLabel>
                                             <Select
                                                 value={partition}
-                                                label="Partition"
+                                                label="PARTITION"
                                                 onChange={(e) => setPartition(e.target.value)}
                                                 sx={{ fontWeight: 600, fontSize: '0.85rem' }}
                                             >
@@ -293,10 +322,10 @@ const DataBrowserView: React.FC = () => {
                                         </FormControl>
 
                                         <FormControl size="small" sx={{ minWidth: 130 }}>
-                                            <InputLabel sx={{ fontSize: '0.8rem', fontWeight: 600 }}>Starting Offset</InputLabel>
+                                            <InputLabel sx={{ fontSize: '0.8rem', fontWeight: 600 }}>STARTING OFFSET</InputLabel>
                                             <Select
                                                 value={offsetType}
-                                                label="Starting Offset"
+                                                label="STARTING OFFSET"
                                                 onChange={(e) => setOffsetType(e.target.value)}
                                                 sx={{ fontWeight: 600, fontSize: '0.85rem' }}
                                             >
@@ -308,7 +337,7 @@ const DataBrowserView: React.FC = () => {
 
                                         {offsetType === 'custom' && (
                                             <TextField
-                                                label="Index #"
+                                                label="INDEX #"
                                                 size="small"
                                                 value={customOffset}
                                                 onChange={(e) => setCustomOffset(e.target.value)}
@@ -321,7 +350,7 @@ const DataBrowserView: React.FC = () => {
 
                                         <TextField
                                             size="small"
-                                            placeholder="Search by Key or Payload..."
+                                            placeholder="SEARCH BY KEY OR PAYLOAD..."
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}
                                             fullWidth
@@ -355,7 +384,7 @@ const DataBrowserView: React.FC = () => {
                         <Card sx={{
                             flex: 1,
                             display: 'flex', flexDirection: 'column', overflow: 'hidden',
-                            borderRadius: 4,
+                            borderRadius: 3,
                             boxShadow: `0 8px 32px -8px ${alpha(theme.palette.common.black, 0.2)}`,
                             border: '1px solid', borderColor: alpha(theme.palette.divider, 0.1),
                             bgcolor: alpha(theme.palette.background.paper, 0.6),
@@ -365,11 +394,11 @@ const DataBrowserView: React.FC = () => {
                                 <Table size="small" stickyHeader sx={{ '& th': { fontWeight: 800, fontSize: '0.75rem', textTransform: 'uppercase', color: 'text.secondary', bgcolor: alpha(theme.palette.background.paper, 0.9), backdropFilter: 'blur(10px)' } }}>
                                     <TableHead>
                                         <TableRow>
-                                            <TableCell sx={{ width: 160 }}>Timestamp</TableCell>
+                                            <TableCell sx={{ width: 160 }}>TIMESTAMP</TableCell>
                                             <TableCell sx={{ width: 80 }}>P/O</TableCell>
-                                            <TableCell sx={{ width: 120 }}>Key</TableCell>
-                                            <TableCell>Payload Preview</TableCell>
-                                            <TableCell align="right" sx={{ width: 80 }}>Details</TableCell>
+                                            <TableCell sx={{ width: 120 }}>KEY</TableCell>
+                                            <TableCell>PAYLOAD PREVIEW</TableCell>
+                                            <TableCell align="right" sx={{ width: 80 }}>DETAILS</TableCell>
                                         </TableRow>
                                     </TableHead>
                                     <TableBody>
@@ -463,8 +492,8 @@ const DataBrowserView: React.FC = () => {
                                 <DialogTitle sx={{ p: 2, pb: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid', borderColor: 'divider' }}>
                                     <Stack direction="row" spacing={1} alignItems="center">
                                         <InfoIcon color="primary" sx={{ fontSize: 24 }} />
-                                        <Typography variant="h6" fontWeight={800} letterSpacing="-0.02em">
-                                            Message Details
+                                        <Typography variant="h6" fontWeight={800} letterSpacing="-0.02em" sx={{ textTransform: 'uppercase' }}>
+                                            MESSAGE DETAILS
                                         </Typography>
                                     </Stack>
                                     <Box sx={{ display: 'flex', gap: 1 }}>
@@ -474,9 +503,9 @@ const DataBrowserView: React.FC = () => {
                                 </DialogTitle>
                                 <Box sx={{ borderBottom: 1, borderColor: 'divider', px: 2 }}>
                                     <Tabs value={msgTab} onChange={(_, v) => setMsgTab(v)} sx={{ minHeight: 36, '& .MuiTab-root': { minHeight: 36, py: 0, fontWeight: 700, fontSize: '0.75rem' } }}>
-                                        <Tab icon={<JsonIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="Payload" />
-                                        <Tab icon={<CodeIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="Headers" />
-                                        <Tab icon={<HistoryIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="Audit Info" />
+                                        <Tab icon={<JsonIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="PAYLOAD" />
+                                        <Tab icon={<CodeIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="HEADERS" />
+                                        <Tab icon={<HistoryIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="AUDIT INFO" />
                                     </Tabs>
                                 </Box>
                                 <DialogContent sx={{ p: 2, bgcolor: alpha(theme.palette.background.default, 0.5), minHeight: 300 }}>

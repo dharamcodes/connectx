@@ -187,7 +187,7 @@ const ConnectionView: React.FC = () => {
                                     WebkitBackgroundClip: 'text',
                                     WebkitTextFillColor: 'transparent'
                                 }}>
-                                    Broker Directory
+                                    BROKER DIRECTORY
                                 </Typography>
                                 <Typography color="text.secondary" variant="subtitle1" sx={{ fontWeight: 500 }}>
                                     {clusters.length} Cluster{clusters.length !== 1 ? 's' : ''} Configured. Connect to one to begin session.
@@ -206,7 +206,7 @@ const ConnectionView: React.FC = () => {
                                     }
                                 }}
                             >
-                                Register Broker
+                                REGISTER BROKER
                             </Button>
                         </Box>
 
@@ -240,7 +240,7 @@ const ConnectionView: React.FC = () => {
                                 }}>
                                     <DnsRounded sx={{ fontSize: 40 }} />
                                 </Box>
-                                <Typography variant="h5" fontWeight={800} sx={{ mb: 1 }}>No Brokers Found</Typography>
+                                <Typography variant="h5" fontWeight={800} sx={{ mb: 1, textTransform: 'uppercase', letterSpacing: '0.05em' }}>NO BROKERS FOUND</Typography>
                                 <Typography color="text.secondary" sx={{ mb: 4, maxWidth: 400 }}>
                                     Register a Kafka Cluster to start viewing metrics, exploring topics, and publishing messages seamlessly.
                                 </Typography>
@@ -256,7 +256,7 @@ const ConnectionView: React.FC = () => {
                                         boxShadow: `0 8px 24px -6px ${alpha(theme.palette.primary.main, 0.4)}`
                                     }}
                                 >
-                                    Register Broker First
+                                    REGISTER BROKER FIRST
                                 </Button>
                             </Card>
                         ) : (
@@ -292,7 +292,7 @@ const ConnectionView: React.FC = () => {
                         <Box>
                             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 2 }}>
                                 <Typography variant="overline" sx={{ fontWeight: 900, color: 'text.disabled', letterSpacing: '0.1em' }}>
-                                    Live Infrastructure Health
+                                    LIVE INFRASTRUCTURE HEALTH
                                 </Typography>
                                 <Box sx={{ width: 40, height: 2, bgcolor: alpha(theme.palette.divider, 0.1), borderRadius: 1 }} />
                             </Box>
@@ -303,7 +303,7 @@ const ConnectionView: React.FC = () => {
                                 <Stack direction="row" spacing={1.5} alignItems="center">
                                     <TopicIcon sx={{ color: 'primary.main', fontSize: 20 }} />
                                     <Typography variant="overline" sx={{ fontWeight: 900, color: 'text.primary', letterSpacing: '0.1em' }}>
-                                        Topics & Partitioning Explorer
+                                        TOPICS & PARTITIONING EXPLORER
                                     </Typography>
                                 </Stack>
                             </Box>

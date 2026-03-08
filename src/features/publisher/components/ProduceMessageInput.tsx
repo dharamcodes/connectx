@@ -69,7 +69,7 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                 <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5, flexShrink: 0 }}>
                     <DataObjectIcon sx={{ fontSize: 16, color: 'success.main' }} />
                     <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', color: 'success.main', letterSpacing: '0.05em' }}>
-                        Payload & Headers
+                        PAYLOAD & HEADERS
                     </Typography>
                 </Stack>
 
@@ -79,16 +79,16 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                         onChange={(_, v) => onFormatChange(v)}
                         sx={{ minHeight: 36 }}
                     >
-                        <Tab label="String" icon={<StringIcon sx={{ fontSize: 14 }} />} iconPosition="start" disabled={isPublishingLoop} sx={{ minHeight: 36, fontSize: '0.75rem' }} />
+                        <Tab label="STRING" icon={<StringIcon sx={{ fontSize: 14 }} />} iconPosition="start" disabled={isPublishingLoop} sx={{ minHeight: 36, fontSize: '0.75rem' }} />
                         <Tab label="JSON" icon={<JsonIcon sx={{ fontSize: 14 }} />} iconPosition="start" disabled={isPublishingLoop} sx={{ minHeight: 36, fontSize: '0.75rem' }} />
-                        <Tab label="Binary" icon={<BinaryIcon sx={{ fontSize: 14 }} />} iconPosition="start" disabled={isPublishingLoop} sx={{ minHeight: 36, fontSize: '0.75rem' }} />
+                        <Tab label="BINARY" icon={<BinaryIcon sx={{ fontSize: 14 }} />} iconPosition="start" disabled={isPublishingLoop} sx={{ minHeight: 36, fontSize: '0.75rem' }} />
                     </Tabs>
                 </Box>
 
                 <Stack spacing={2} sx={{ flex: 1, minHeight: 0, overflow: { xs: 'visible', sm: 'auto' }, pr: 0.5, pt: 1 }}>
                     <TextField
                         fullWidth
-                        label="Message Key (optional)"
+                        label="MESSAGE KEY (OPTIONAL)"
                         value={msgKey}
                         onChange={(e) => onKeyChange(e.target.value)}
                         disabled={isPublishingLoop}
@@ -113,7 +113,7 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                                 }
                             }}>
                                 <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ bgcolor: 'action.hover', px: 1.5, py: 0.75, borderBottom: '1px solid', borderColor: 'divider' }}>
-                                    <Typography variant="caption" fontWeight={700} color="text.secondary">Message Value (JSON)</Typography>
+                                    <Typography variant="caption" fontWeight={700} color="text.secondary">MESSAGE VALUE (JSON)</Typography>
                                     <Button
                                         size="small"
                                         disabled={isPublishingLoop}
@@ -125,7 +125,7 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                                         }}
                                         sx={{ fontSize: '0.65rem', minWidth: 0, py: 0.25 }}
                                     >
-                                        Format
+                                        FORMAT
                                     </Button>
                                 </Stack>
                                 <Box sx={{ flex: 1, overflow: 'auto', p: 1, pointerEvents: isPublishingLoop ? 'none' : 'auto', opacity: isPublishingLoop ? 0.6 : 1 }}>
@@ -148,7 +148,7 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                         ) : (
                             <TextField
                                 fullWidth
-                                label="Message Value"
+                                label="MESSAGE VALUE"
                                 required
                                 multiline
                                 minRows={5}
@@ -167,20 +167,20 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                     <Box>
                         <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}>
                             <Typography variant="caption" fontWeight={700} color="text.secondary">HEADERS</Typography>
-                            <Button size="small" startIcon={<AddIcon />} onClick={onAddHeader} disabled={isPublishingLoop} sx={{ fontSize: '0.7rem' }}>Add Header</Button>
+                            <Button size="small" startIcon={<AddIcon />} onClick={onAddHeader} disabled={isPublishingLoop} sx={{ fontSize: '0.7rem' }}>ADD HEADER</Button>
                         </Stack>
                         <Stack spacing={1}>
                             {headers.map((h, i) => (
                                 <Stack key={i} direction="row" spacing={1} alignItems="center">
                                     <TextField
-                                        placeholder="Key"
+                                        placeholder="KEY"
                                         value={h.key}
                                         onChange={(e) => onUpdateHeader(i, 'key', e.target.value)}
                                         disabled={isPublishingLoop}
                                         sx={{ flex: 1, '& .MuiInputBase-root': { minHeight: 48 } }}
                                     />
                                     <TextField
-                                        placeholder="Value"
+                                        placeholder="VALUE"
                                         value={h.value}
                                         onChange={(e) => onUpdateHeader(i, 'value', e.target.value)}
                                         disabled={isPublishingLoop}
@@ -209,16 +209,16 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                     <TextField
                         select
                         size="small"
-                        label="Delivery Mode"
+                        label="DELIVERY MODE"
                         value={publishMode}
                         onChange={(e) => onPublishModeChange(e.target.value as any)}
                         disabled={isPublishingLoop}
                         SelectProps={{ native: true }}
                         sx={{ minWidth: 140 }}
                     >
-                        <option value="once">Publish Once</option>
-                        <option value="interval">Fixed Interval</option>
-                        <option value="keep">Continuous Loop</option>
+                        <option value="once">PUBLISH ONCE</option>
+                        <option value="interval">FIXED INTERVAL</option>
+                        <option value="keep">CONTINUOUS LOOP</option>
                     </TextField>
 
                     {publishMode === 'interval' && (
@@ -226,7 +226,7 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                             <TextField
                                 type="number"
                                 size="small"
-                                label="Value"
+                                label="VALUE"
                                 value={intervalValue}
                                 disabled={isPublishingLoop}
                                 onChange={(e) => onIntervalValueChange(Math.max(1, parseInt(e.target.value) || 0))}
@@ -269,7 +269,7 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                         disabled={sending || !msgValue.trim()}
                         sx={{ mt: 2, height: 52, borderRadius: 2 }}
                     >
-                        {sending ? 'Sending Payload...' : 'Produce Message'}
+                        {sending ? 'SENDING PAYLOAD...' : 'PRODUCE MESSAGE'}
                     </Button>
                 ) : (
                     <Button
@@ -282,8 +282,8 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                         sx={{ mt: 2, height: 52, borderRadius: 2 }}
                     >
                         {isPublishingLoop
-                            ? (publishMode === 'keep' ? 'Stop Continuous Publishing' : 'Stop Interval Publishing')
-                            : (publishMode === 'keep' ? 'Start Continuous Publishing' : 'Start Interval Publishing')}
+                            ? (publishMode === 'keep' ? 'STOP CONTINUOUS PUBLISHING' : 'STOP INTERVAL PUBLISHING')
+                            : (publishMode === 'keep' ? 'START CONTINUOUS PUBLISHING' : 'START INTERVAL PUBLISHING')}
                     </Button>
                 )}
             </CardContent>

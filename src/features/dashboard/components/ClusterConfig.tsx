@@ -22,18 +22,18 @@ export const ClusterConfig: React.FC<ClusterConfigProps> = ({
 
     const configItems = [
         {
-            label: 'Replication',
+            label: 'REPLICATION',
             value: replicationFactor,
             icon: <ReplicationIcon sx={{ fontSize: 18 }} />,
             color: theme.palette.primary.main,
-            sub: 'Factor'
+            sub: 'FACTOR'
         },
         {
-            label: 'Retention',
+            label: 'RETENTION',
             value: `${retentionDays} days`,
             icon: <RetentionIcon sx={{ fontSize: 18 }} />,
             color: theme.palette.info.main,
-            sub: 'Window'
+            sub: 'WINDOW'
         }
     ];
 
@@ -68,7 +68,7 @@ export const ClusterConfig: React.FC<ClusterConfigProps> = ({
                         gap: 1
                     }}>
                         <Box sx={{ width: 4, height: 16, bgcolor: theme.palette.info.main, borderRadius: 1 }} />
-                        Global Configuration
+                        GLOBAL CONFIGURATION
                     </Typography>
                 </Box>
 
@@ -105,10 +105,10 @@ export const ClusterConfig: React.FC<ClusterConfigProps> = ({
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <Stack direction="row" spacing={1} alignItems="center">
                                 <AutoTopicIcon sx={{ fontSize: 16, color: autoTopicCreation ? 'success.main' : 'text.disabled' }} />
-                                <Typography variant="body2" sx={{ fontSize: '0.7rem', color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>Auto Creation</Typography>
+                                <Typography variant="body2" sx={{ fontSize: '0.7rem', color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>AUTO CREATION</Typography>
                             </Stack>
                             <Chip
-                                label={autoTopicCreation ? 'Enabled' : 'Disabled'}
+                                label={autoTopicCreation ? 'ENABLED' : 'DISABLED'}
                                 size="small"
                                 sx={{
                                     height: 20, fontSize: '0.6rem', fontWeight: 900, textTransform: 'uppercase',
@@ -122,10 +122,10 @@ export const ClusterConfig: React.FC<ClusterConfigProps> = ({
                         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <Stack direction="row" spacing={1} alignItems="center">
                                 <SecurityIcon sx={{ fontSize: 16, color: uncleanLeaderElection ? 'warning.main' : 'success.main' }} />
-                                <Typography variant="body2" sx={{ fontSize: '0.7rem', color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>Unclean Election</Typography>
+                                <Typography variant="body2" sx={{ fontSize: '0.7rem', color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>UNCLEAN ELECTION</Typography>
                             </Stack>
                             <Chip
-                                label={uncleanLeaderElection ? 'Allowed' : 'Prohibited'}
+                                label={uncleanLeaderElection ? 'ALLOWED' : 'PROHIBITED'}
                                 size="small"
                                 sx={{
                                     height: 20, fontSize: '0.6rem', fontWeight: 900, textTransform: 'uppercase',

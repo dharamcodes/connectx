@@ -4,7 +4,7 @@ import MainLayout from "./layout/MainLayout";
 import Dashboard from "./features/dashboard/Dashboard";
 import ConnectionView from "./features/connection/ConnectionView";
 import ProducerView from "./features/publisher/ProducerView";
-import ConsumerView from "./features/consumers/ConsumerView";
+import MessageConsumerView from "./features/consumers/MessageConsumerView";
 import DataBrowserView from "./features/browser/DataBrowserView";
 import { KafkaProvider } from "./store/KafkaContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
@@ -46,7 +46,7 @@ function App() {
           )}
           {activeView === 'consumers' && (
             <Box sx={{ height: '100%', overflow: 'auto' }}>
-              <ConsumerView />
+              <MessageConsumerView />
             </Box>
           )}
           {activeView === 'browser' && (

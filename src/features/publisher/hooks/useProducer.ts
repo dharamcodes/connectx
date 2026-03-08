@@ -47,7 +47,10 @@ export const useProducer = (activeClusterId: string | undefined) => {
             refreshTopicStats();
 
             // Set up interval for live updates
-            const interval = setInterval(() => refreshTopicStats(true), 10000);
+            const interval = setInterval(() => {
+                loadTopics();
+                refreshTopicStats(true);
+            }, 10000);
             return () => clearInterval(interval);
         }
     }, [activeClusterId, loadTopics, refreshTopicStats]);

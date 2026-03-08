@@ -1,9 +1,9 @@
 import React from 'react';
 import {
     Card, CardContent, Stack, Typography, Box, Table, TableBody, TableCell,
-    TableHead, TableRow, TablePagination, CircularProgress, IconButton, Tooltip, alpha, useTheme
+    TableHead, TableRow, TablePagination, CircularProgress, IconButton, Tooltip, alpha, useTheme, Button
 } from '@mui/material';
-import { CircleRounded as DotIcon, StopRounded as StopIcon, DeleteSweepRounded as ClearIcon, VisibilityRounded as ViewIcon } from '@mui/icons-material';
+import { ListRounded as ListIcon, StopRounded as StopIcon, DeleteSweepRounded as ClearIcon, VisibilityRounded as ViewIcon } from '@mui/icons-material';
 import { ConsumedMessage } from '../../../store/KafkaContext';
 
 interface LiveMessageStreamProps {
@@ -30,12 +30,12 @@ export const LiveMessageStream: React.FC<LiveMessageStreamProps> = ({
     const theme = useTheme();
     return (
         <Card sx={{ flex: 1.5, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
-            <CardContent sx={{ p: { xs: 1.5, sm: 2 }, flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', '&:last-child': { pb: { xs: 1, sm: 1.5 } } }}>
-                <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" sx={{ mb: { xs: 0.5, sm: 1 } }}>
+            <CardContent sx={{ p: { xs: 1.5, sm: 2 }, flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', '&:last-child': { pb: { xs: 1.5, sm: 2 } } }}>
+                <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" sx={{ mb: { xs: 1, sm: 1.5 } }}>
                     <Stack direction="row" spacing={1} alignItems="center">
-                        <DotIcon sx={{ fontSize: 10, color: isConsuming ? theme.palette.success.main : theme.palette.text.secondary }} className={isConsuming ? "pulse" : ""} />
-                        <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: isConsuming ? theme.palette.success.main : 'text.secondary', letterSpacing: '0.05em' }}>
-                            {isConsuming ? 'Live Message Stream' : 'Stream Paused'}
+                        <ListIcon sx={{ fontSize: 16, color: '#818CF8' }} />
+                        <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: '#818CF8', letterSpacing: '0.05em' }}>
+                            {isConsuming ? 'LIVE MESSAGE STREAM' : 'STREAM PAUSED'}
                         </Typography>
                     </Stack>
                     <Stack direction="row" spacing={0.5}>
@@ -47,24 +47,33 @@ export const LiveMessageStream: React.FC<LiveMessageStreamProps> = ({
                             </Tooltip>
                         )}
                         <Tooltip title="Clear History">
-                            <IconButton size="small" onClick={onClear} disabled={messages.length === 0}>
-                                <ClearIcon sx={{ fontSize: 16 }} />
-                            </IconButton>
+                            <Button size="small" color="error" startIcon={<ClearIcon fontSize="small" />} onClick={onClear} disabled={messages.length === 0} sx={{ fontSize: '0.65rem' }}>
+                                CLEAR
+                            </Button>
                         </Tooltip>
                     </Stack>
                 </Stack>
 
                 <Box sx={{ flex: 1, overflow: 'auto' }}>
-                    <Table size="small" stickyHeader>
+                    <Table size="small" stickyHeader sx={{ tableLayout: 'fixed' }}>
+                        <colgroup>
+                            <col style={{ width: '15%' }} />
+                            <col style={{ width: '20%' }} />
+                            <col style={{ width: '8%' }} />
+                            <col style={{ width: '10%' }} />
+                            <col style={{ width: '15%' }} />
+                            <col style={{ width: '22%' }} />
+                            <col style={{ width: '10%' }} />
+                        </colgroup>
                         <TableHead>
                             <TableRow sx={{ bgcolor: 'action.hover' }}>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800 }}>TIME</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800 }}>TOPIC</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800 }}>PART</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800 }}>OFF</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800 }}>KEY</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800 }}>VALUE</TableCell>
-                                <TableCell align="right" sx={{ fontSize: '0.65rem', fontWeight: 800 }}>VIEW</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>TIME</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>TOPIC</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>PART</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>OFF</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>KEY</TableCell>
+                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>VALUE</TableCell>
+                                <TableCell align="right" sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>VIEW</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>
@@ -72,12 +81,12 @@ export const LiveMessageStream: React.FC<LiveMessageStreamProps> = ({
                                 <TableRow
                                     key={`${m.timestamp_ms}-${m.offset}-${idx}`}
                                     hover
-                                    sx={{ '& td': { py: 0.5 } }}
+                                    sx={{ '& td': { py: 0.5, px: 1 } }}
                                 >
-                                    <TableCell sx={{ fontSize: '0.7rem', color: 'text.secondary', whiteSpace: 'nowrap' }}>
+                                    <TableCell sx={{ fontSize: '0.7rem', color: 'text.secondary', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                         {new Date(m.timestamp_ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                                     </TableCell>
-                                    <TableCell sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'primary.main', maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                    <TableCell sx={{ fontSize: '0.7rem', fontWeight: 700, color: 'primary.main', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                         {m.topic}
                                     </TableCell>
                                     <TableCell sx={{ fontSize: '0.7rem', fontWeight: 700 }}>
@@ -86,10 +95,10 @@ export const LiveMessageStream: React.FC<LiveMessageStreamProps> = ({
                                     <TableCell sx={{ fontSize: '0.7rem', fontFamily: 'monospace' }}>
                                         {m.offset}
                                     </TableCell>
-                                    <TableCell sx={{ fontSize: '0.7rem', fontFamily: 'monospace', maxWidth: 80, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                    <TableCell sx={{ fontSize: '0.7rem', fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                         {m.key || '-'}
                                     </TableCell>
-                                    <TableCell sx={{ fontSize: '0.7rem', fontFamily: 'monospace', maxWidth: 180, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                    <TableCell sx={{ fontSize: '0.7rem', fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                         {m.value}
                                     </TableCell>
                                     <TableCell align="right">
@@ -105,7 +114,7 @@ export const LiveMessageStream: React.FC<LiveMessageStreamProps> = ({
                                 <TableRow>
                                     <TableCell colSpan={7} align="center" sx={{ py: 6 }}>
                                         <Typography variant="body2" color="text.secondary">
-                                            {isConsuming ? 'Waiting for messages...' : 'No messages in buffer.'}
+                                            {isConsuming ? 'WAITING FOR MESSAGES...' : 'NO MESSAGES IN BUFFER.'}
                                         </Typography>
                                         {isConsuming && <CircularProgress size={20} sx={{ mt: 2, opacity: 0.5 }} />}
                                     </TableCell>
@@ -122,7 +131,11 @@ export const LiveMessageStream: React.FC<LiveMessageStreamProps> = ({
                     onPageChange={(_, p) => onPageChange(p)}
                     rowsPerPageOptions={[]}
                     labelDisplayedRows={({ from, to, count }) => `${from}-${to} of ${count}`}
-                    sx={{ '& .MuiTablePagination-toolbar': { minHeight: 32, px: 1 }, borderTop: '1px solid', borderColor: 'divider' }}
+                    sx={{
+                        '& .MuiTablePagination-toolbar': { minHeight: 36, px: 1 },
+                        '& .MuiTablePagination-actions': { ml: 0.5 },
+                        borderTop: '1px solid', borderColor: 'divider'
+                    }}
                 />
             </CardContent>
         </Card>

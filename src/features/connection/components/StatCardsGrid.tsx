@@ -3,7 +3,6 @@ import { Grid, Box, Stack, Typography, alpha, useTheme } from '@mui/material';
 import {
     TopicRounded as TopicIcon,
     GroupRounded as GroupIcon,
-    SecurityRounded as SecurityIcon,
     DnsRounded as BrokerIcon,
     AssessmentRounded as HealthIcon
 } from '@mui/icons-material';

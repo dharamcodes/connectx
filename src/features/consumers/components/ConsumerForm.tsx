@@ -56,20 +56,20 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                 <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 2 }}>
                     <PlayIcon sx={{ fontSize: 20, color: 'success.main' }} />
                     <Typography variant="subtitle2" fontWeight={800} sx={{ color: 'success.main', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                        {isConsuming ? 'Streaming Active' : 'Start Consumer'}
+                        {isConsuming ? 'STREAMING ACTIVE' : 'START CONSUMER'}
                     </Typography>
                 </Stack>
                 <Stack spacing={2.5}>
                     <FormControl fullWidth disabled={isConsuming}>
-                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>Consumer Group (optional)</InputLabel>
+                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>CONSUMER GROUP (OPTIONAL)</InputLabel>
                         <Select
                             value={dlgGroup}
-                            label="Consumer Group (optional)"
+                            label="CONSUMER GROUP (OPTIONAL)"
                             onChange={(e: SelectChangeEvent) => onGroupChange(e.target.value)}
                             sx={{ minHeight: 52 }}
                         >
-                            <MenuItem value=""><em style={{ opacity: 0.5 }}>— No group —</em></MenuItem>
-                            <MenuItem value="custom" sx={{ color: 'primary.main', fontWeight: 700 }}>+ Enter Custom Name...</MenuItem>
+                            <MenuItem value=""><em style={{ opacity: 0.5 }}>— NO GROUP —</em></MenuItem>
+                            <MenuItem value="custom" sx={{ color: 'primary.main', fontWeight: 700 }}>+ ENTER CUSTOM NAME...</MenuItem>
                             {groups.map(g => (
                                 <MenuItem key={g.id} value={g.id}>
                                     <Stack direction="row" alignItems="center" spacing={1}>
@@ -82,11 +82,11 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                         </Select>
                     </FormControl>
                     {dlgGroup === 'custom' && (
-                        <TextField label="Group Name" fullWidth value={dlgCustomGroup} onChange={e => onCustomGroupChange(e.target.value)} placeholder="e.g. debug-group-1" disabled={isConsuming} sx={{ '& .MuiInputBase-root': { minHeight: 48 } }} />
+                        <TextField label="GROUP NAME" fullWidth value={dlgCustomGroup} onChange={e => onCustomGroupChange(e.target.value)} placeholder="e.g. debug-group-1" disabled={isConsuming} sx={{ '& .MuiInputBase-root': { minHeight: 48 } }} />
                     )}
                     <FormControl fullWidth disabled={isConsuming}>
-                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>Topics *</InputLabel>
-                        <Select multiple value={dlgTopic as any} label="Topics *" onChange={(e: any) => {
+                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>TOPICS *</InputLabel>
+                        <Select multiple value={dlgTopic as any} label="TOPICS *" onChange={(e: any) => {
                             const { target: { value } } = e;
                             onTopicChange(typeof value === 'string' ? value.split(',') : value);
                         }} sx={{ minHeight: 52 }}
@@ -102,15 +102,15 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                         </Select>
                     </FormControl>
                     <FormControl fullWidth disabled={isConsuming}>
-                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>Start Offset</InputLabel>
-                        <Select value={dlgOffset} label="Start Offset" onChange={(e: SelectChangeEvent) => onOffsetChange(e.target.value)} sx={{ minHeight: 52 }}>
-                            <MenuItem value="latest">Latest Messages</MenuItem>
-                            <MenuItem value="earliest">Earliest (Beginning)</MenuItem>
-                            <MenuItem value="custom">Specific Offset...</MenuItem>
+                        <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>START OFFSET</InputLabel>
+                        <Select value={dlgOffset} label="START OFFSET" onChange={(e: SelectChangeEvent) => onOffsetChange(e.target.value)} sx={{ minHeight: 52 }}>
+                            <MenuItem value="latest">LATEST MESSAGES</MenuItem>
+                            <MenuItem value="earliest">EARLIEST (BEGINNING)</MenuItem>
+                            <MenuItem value="custom">SPECIFIC OFFSET...</MenuItem>
                         </Select>
                     </FormControl>
                     {dlgOffset === 'custom' && (
-                        <TextField label="Offset Number" fullWidth value={dlgCustomOffset} onChange={e => onCustomOffsetChange(e.target.value)} placeholder="e.g. 1500" disabled={isConsuming} sx={{ '& .MuiInputBase-root': { minHeight: 48 } }} />
+                        <TextField label="OFFSET NUMBER" fullWidth value={dlgCustomOffset} onChange={e => onCustomOffsetChange(e.target.value)} placeholder="e.g. 1500" disabled={isConsuming} sx={{ '& .MuiInputBase-root': { minHeight: 48 } }} />
                     )}
 
                     {!isConsuming ? (
@@ -123,7 +123,7 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                             disabled={dlgTopic.length === 0}
                             sx={{ fontWeight: 800, mt: 1, height: 52 }}
                         >
-                            Open Stream
+                            OPEN STREAM
                         </Button>
                     ) : (
                         <Button
@@ -134,7 +134,7 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                             onClick={onStop}
                             sx={{ fontWeight: 800, mt: 1, height: 52 }}
                         >
-                            Stop Consumer
+                            STOP CONSUMER
                         </Button>
                     )}
                 </Stack>

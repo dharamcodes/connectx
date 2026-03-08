@@ -4,20 +4,16 @@ import { invoke } from '@tauri-apps/api/core';
 import { useKafka } from '../../store/KafkaContext';
 import { ConsumerTopic } from './types';
 import { useConsumerGroups } from './hooks/useConsumerGroups';
-import { ConsumerForm } from './components/ConsumerForm';
 import { CreateGroupForm } from './components/CreateGroupForm';
 import { ConsumerStats } from './components/ConsumerStats';
 import { ConsumerGroupsTable } from './components/ConsumerGroupsTable';
-import { LiveMessageStream } from './components/LiveMessageStream';
-import { MessageDetailDialog } from './components/MessageDetailDialog';
 import { useTopicOffsets } from './hooks/useTopicOffsets';
 import { useLiveGroups } from './hooks/useLiveGroups';
 
 const ConsumerView: React.FC = () => {
     const {
         activeCluster,
-        isConsuming, activeConsumer, consumerMessages,
-        startConsumer, stopConsumer, clearMessages
+        isConsuming, activeConsumer, stopConsumer
     } = useKafka();
 
     const {
@@ -37,13 +33,6 @@ const ConsumerView: React.FC = () => {
             .catch(() => { });
     }, [activeCluster]);
 
-    // New consumer state
-    const [dlgTopic, setDlgTopic] = useState<string[]>([]);
-    const [dlgOffset, setDlgOffset] = useState<string>('latest');
-    const [dlgCustomOffset, setDlgCustomOffset] = useState('');
-    const [dlgGroup, setDlgGroup] = useState<string>('');
-    const [dlgCustomGroup, setDlgCustomGroup] = useState('');
-
     // Create group state
     const [cgGroupId, setCgGroupId] = useState('');
     const [cgTopics, setCgTopics] = useState<string[]>([]);
@@ -54,23 +43,10 @@ const ConsumerView: React.FC = () => {
     const { activeTopicHW } = useTopicOffsets(activeCluster, activeConsumer, isConsuming);
 
     // View state
-    const [selectedMessage, setSelectedMessage] = useState<any>(null);
-    const [detailOpen, setDetailOpen] = useState(false);
-    const [msgPage, setMsgPage] = useState(0);
     const [groupPage, setGroupPage] = useState(0);
     const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
     const [groupToDelete, setGroupToDelete] = useState<string | null>(null);
-    const MSG_PER_PAGE = 5;
     const GROUPS_PER_PAGE = 5;
-
-    useEffect(() => {
-        if (consumerMessages.length > 0) setMsgPage(0);
-    }, [consumerMessages.length]);
-
-    const handleViewMessage = (msg: any) => {
-        setSelectedMessage(msg);
-        setDetailOpen(true);
-    };
 
     const handleCreateGroup = async () => {
         if (!cgGroupId.trim()) return;
@@ -89,15 +65,12 @@ const ConsumerView: React.FC = () => {
     };
 
     const handleDeleteGroup = async (id: string) => {
-        console.log('[handleDeleteGroup] Called with id:', id);
         setGroupToDelete(id);
         setDeleteConfirmOpen(true);
     };
 
     const handleConfirmDelete = async () => {
         if (!groupToDelete) return;
-        console.log('[handleConfirmDelete] Proceeding with delete for:', groupToDelete);
-
         try {
             if (activeConsumer?.groupId === groupToDelete) {
                 stopConsumer();
@@ -105,7 +78,6 @@ const ConsumerView: React.FC = () => {
 
             await deleteGroup(groupToDelete);
             await fetchGroups();
-            console.log('[handleConfirmDelete] Delete completed');
         } catch (e) {
             console.error('[handleConfirmDelete] Error:', e);
             alert(`Failed to delete group "${groupToDelete}": ${e}`);
@@ -113,21 +85,6 @@ const ConsumerView: React.FC = () => {
             setDeleteConfirmOpen(false);
             setGroupToDelete(null);
         }
-    };
-
-    const handleStart = () => {
-        if (dlgTopic.length === 0) return;
-        const startOff = dlgOffset === 'earliest' ? -1 : dlgOffset === 'latest' ? -2 : parseInt(dlgCustomOffset || '0', 10);
-        const finalGroupId = dlgGroup === 'custom' ? dlgCustomGroup.trim() : dlgGroup;
-
-        const selectedTopicConfigs = dlgTopic.map(name => {
-            const found = topics.find(t => t.name === name);
-            return { topic: name, partitions: found ? found.partitions : 1 };
-        });
-
-        startConsumer(selectedTopicConfigs, startOff, finalGroupId || undefined);
-        setDlgGroup('');
-        setDlgCustomGroup('');
     };
 
     const finalGroups = useLiveGroups(groups, activeConsumer, activeTopicHW);
@@ -139,8 +96,8 @@ const ConsumerView: React.FC = () => {
         return (
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 2 }}>
                 <Box sx={{ fontSize: 48 }}>🔌</Box>
-                <Typography variant="h6" fontWeight={700} sx={{ color: 'primary.main' }}>No Cluster Connected</Typography>
-                <Typography color="text.secondary">Connect to a cluster from the Monitor tab first.</Typography>
+                <Typography variant="h6" fontWeight={700} sx={{ color: 'primary.main' }}>NO CLUSTER CONNECTED</Typography>
+                <Typography color="text.secondary">CONNECT TO A CLUSTER FROM THE CLUSTER MANAGER TAB FIRST.</Typography>
             </Box>
         );
     }
@@ -150,23 +107,6 @@ const ConsumerView: React.FC = () => {
             <Box sx={{ flex: 1, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 1, sm: 1.5 }, overflow: 'hidden' }}>
                 {/* Left Column (Forms) — 30% */}
                 <Stack spacing={{ xs: 1, sm: 1.5 }} sx={{ flex: { md: '0 0 30%' }, minWidth: 0, overflow: 'auto' }}>
-                    <ConsumerForm
-                        isConsuming={isConsuming}
-                        onStart={handleStart}
-                        onStop={stopConsumer}
-                        topics={topics}
-                        groups={groups}
-                        dlgTopic={dlgTopic}
-                        onTopicChange={setDlgTopic as any}
-                        dlgOffset={dlgOffset}
-                        onOffsetChange={setDlgOffset}
-                        dlgCustomOffset={dlgCustomOffset}
-                        onCustomOffsetChange={setDlgCustomOffset}
-                        dlgGroup={dlgGroup}
-                        onGroupChange={setDlgGroup}
-                        dlgCustomGroup={dlgCustomGroup}
-                        onCustomGroupChange={setDlgCustomGroup}
-                    />
                     <CreateGroupForm
                         topics={topics}
                         cgGroupId={cgGroupId}
@@ -193,32 +133,16 @@ const ConsumerView: React.FC = () => {
                         onRefresh={fetchGroups}
                         onDelete={handleDeleteGroup}
                     />
-                    <LiveMessageStream
-                        messages={consumerMessages}
-                        isConsuming={isConsuming}
-                        onStop={stopConsumer}
-                        onClear={clearMessages}
-                        onViewDetail={handleViewMessage}
-                        page={msgPage}
-                        rowsPerPage={MSG_PER_PAGE}
-                        onPageChange={setMsgPage}
-                    />
                 </Stack>
 
-                <MessageDetailDialog
-                    open={detailOpen}
-                    onClose={() => setDetailOpen(false)}
-                    message={selectedMessage}
-                />
-
                 <Dialog open={deleteConfirmOpen} onClose={() => setDeleteConfirmOpen(false)}>
-                    <DialogTitle>Delete Consumer Group</DialogTitle>
+                    <DialogTitle>DELETE CONSUMER GROUP</DialogTitle>
                     <DialogContent>
-                        <Typography>Are you sure you want to delete consumer group "{groupToDelete}"?</Typography>
+                        <Typography>ARE YOU SURE YOU WANT TO DELETE CONSUMER GROUP "{groupToDelete}"?</Typography>
                     </DialogContent>
                     <DialogActions>
-                        <Button onClick={() => setDeleteConfirmOpen(false)}>Cancel</Button>
-                        <Button onClick={handleConfirmDelete} color="error" variant="contained">Delete</Button>
+                        <Button onClick={() => setDeleteConfirmOpen(false)}>CANCEL</Button>
+                        <Button onClick={handleConfirmDelete} color="error" variant="contained">DELETE</Button>
                     </DialogActions>
                 </Dialog>
             </Box>

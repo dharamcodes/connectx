@@ -2,7 +2,15 @@ import React from 'react';
 import {
     AppBar, Toolbar, Box, Typography, Tabs, Tab, useTheme, alpha
 } from '@mui/material';
-import { Brightness4Rounded as DarkModeIcon, Brightness7Rounded as LightModeIcon, DashboardRounded as DashboardIcon, SettingsEthernetRounded as ConnectIcon, GroupRounded as ConsumersIcon, SendRounded as PublisherIcon, PageviewRounded as BrowserIcon } from '@mui/icons-material';
+import {
+    Brightness4Rounded as DarkModeIcon,
+    Brightness7Rounded as LightModeIcon,
+    StorageRounded as ClustersIcon,
+    FileUploadRounded as ProduceIcon,
+    FileDownloadRounded as ConsumeIcon,
+    LayersRounded as TopicsIcon,
+    TimelineRounded as MetricsIcon
+} from '@mui/icons-material';
 
 interface GlobalHeaderProps {
     mode: 'light' | 'dark';
@@ -18,11 +26,11 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
 }) => {
     const theme = useTheme();
     const tabs = [
-        { value: 'clusters', label: 'Cluster Manager', icon: <ConnectIcon sx={{ fontSize: 13 }} />, color: theme.palette.info.main },
-        { value: 'producers', label: 'Message Producer', icon: <PublisherIcon sx={{ fontSize: 13 }} />, color: theme.palette.warning.light },
-        { value: 'consumers', label: 'Consumer Groups', icon: <ConsumersIcon sx={{ fontSize: 13 }} />, color: theme.palette.success.light },
-        { value: 'browser', label: 'Topic Explorer', icon: <BrowserIcon sx={{ fontSize: 13 }} />, color: theme.palette.secondary.main },
-        { value: 'monitor', label: 'Cluster Metrics', icon: <DashboardIcon sx={{ fontSize: 13 }} />, color: theme.palette.primary.main },
+        { value: 'clusters', label: 'CLUSTERS', icon: <ClustersIcon sx={{ fontSize: 13 }} />, color: theme.palette.info.main },
+        { value: 'producers', label: 'PRODUCERS', icon: <ProduceIcon sx={{ fontSize: 13 }} />, color: theme.palette.warning.light },
+        { value: 'consumers', label: 'CONSUMERS', icon: <ConsumeIcon sx={{ fontSize: 13 }} />, color: theme.palette.error.light },
+        { value: 'browser', label: 'EXPLORER', icon: <TopicsIcon sx={{ fontSize: 13 }} />, color: theme.palette.secondary.main },
+        { value: 'monitor', label: 'METRICS', icon: <MetricsIcon sx={{ fontSize: 13 }} />, color: theme.palette.primary.main },
     ];
     return (
         <AppBar position="fixed" sx={{
@@ -133,7 +141,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                             letterSpacing: '0.05em',
                             display: { xs: 'none', sm: 'block' }
                         }}>
-                            {mode === 'dark' ? 'Light' : 'Dark'}
+                            {mode === 'dark' ? 'LIGHT' : 'DARK'}
                         </Typography>
                     </Box>
 
@@ -154,7 +162,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                             textTransform: 'uppercase', color: activeCluster ? '#34D399' : '#F87171',
                             maxWidth: 88, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
                         }}>
-                            {activeCluster ? activeCluster.name : 'Offline'}
+                            {activeCluster ? activeCluster.name.toUpperCase() : 'OFFLINE'}
                         </Typography>
                     </Box>
                 </Box>

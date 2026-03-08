@@ -74,8 +74,8 @@ export const TopicFormDialog: React.FC<TopicFormDialogProps> = ({
     return (
         <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
             <DialogTitle sx={{ borderBottom: 1, borderColor: 'divider' }}>
-                <Typography variant="h6">
-                    {isEdit ? `Edit Topic: ${selectedTopic?.name}` : 'Create New Topic'}
+                <Typography variant="h6" sx={{ textTransform: 'uppercase', fontWeight: 900, letterSpacing: '0.05em', fontSize: '1rem' }}>
+                    {isEdit ? `EDIT TOPIC: ${selectedTopic?.name}` : 'CREATE NEW TOPIC'}
                 </Typography>
             </DialogTitle>
             <DialogContent sx={{ p: 4, bgcolor: (theme) => alpha(theme.palette.background.default, 0.5) }}>
@@ -85,23 +85,23 @@ export const TopicFormDialog: React.FC<TopicFormDialogProps> = ({
                     <Box sx={{ mt: 2 }}>
                         <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
                             <Tabs value={formTab} onChange={(_, v) => onTabChange(v)}>
-                                <Tab icon={<SettingsIcon sx={{ fontSize: 18 }} />} label="General" iconPosition="start" />
-                                <Tab icon={<TimerIcon sx={{ fontSize: 18 }} />} label="Retention" iconPosition="start" />
-                                <Tab icon={<SpeedIcon sx={{ fontSize: 18 }} />} label="Performance" iconPosition="start" />
-                                <Tab icon={<SecurityIcon sx={{ fontSize: 18 }} />} label="Advanced" iconPosition="start" />
+                                <Tab icon={<SettingsIcon sx={{ fontSize: 18 }} />} label="GENERAL" iconPosition="start" />
+                                <Tab icon={<TimerIcon sx={{ fontSize: 18 }} />} label="RETENTION" iconPosition="start" />
+                                <Tab icon={<SpeedIcon sx={{ fontSize: 18 }} />} label="PERFORMANCE" iconPosition="start" />
+                                <Tab icon={<SecurityIcon sx={{ fontSize: 18 }} />} label="ADVANCED" iconPosition="start" />
                             </Tabs>
                         </Box>
 
                         {formTab === 0 && (
                             <Grid container spacing={3}>
                                 <Grid size={12}>
-                                    <TextField label="Topic Name" fullWidth value={topicName} onChange={(e) => onTopicNameChange(e.target.value)} disabled={isEdit} autoFocus={!isEdit} variant="outlined" placeholder="e.g. user-events-v1" helperText={isEdit ? "Topic name cannot be changed" : ""} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
+                                    <TextField label="TOPIC NAME" fullWidth value={topicName} onChange={(e) => onTopicNameChange(e.target.value)} disabled={isEdit} autoFocus={!isEdit} variant="outlined" placeholder="e.g. user-events-v1" helperText={isEdit ? "TOPIC NAME CANNOT BE CHANGED" : ""} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
                                 </Grid>
                                 <Grid size={6}>
-                                    <TextField label="Partitions" type="number" fullWidth value={partitions} onChange={(e) => onPartitionsChange(Number(e.target.value))} disabled={isEdit} inputProps={{ min: 1 }} helperText={isEdit ? "Use Partition Management for changes" : ""} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
+                                    <TextField label="PARTITIONS" type="number" fullWidth value={partitions} onChange={(e) => onPartitionsChange(Number(e.target.value))} disabled={isEdit} inputProps={{ min: 1 }} helperText={isEdit ? "USE PARTITION MANAGEMENT FOR CHANGES" : ""} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
                                 </Grid>
                                 <Grid size={6}>
-                                    <TextField label="Replication Factor" type="number" fullWidth value={replicationFactor} onChange={(e) => onReplicationFactorChange(Number(e.target.value))} disabled={isEdit} inputProps={{ min: 1 }} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
+                                    <TextField label="REPLICATION FACTOR" type="number" fullWidth value={replicationFactor} onChange={(e) => onReplicationFactorChange(Number(e.target.value))} disabled={isEdit} inputProps={{ min: 1 }} sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
                                 </Grid>
                                 {CONFIG_GROUPS.general.map(conf => (
                                     <Grid size={6} key={conf.key}>
@@ -145,9 +145,9 @@ export const TopicFormDialog: React.FC<TopicFormDialogProps> = ({
                         {formTab === 3 && (
                             <Stack spacing={2}>
                                 <Stack direction="row" spacing={1} alignItems="flex-start">
-                                    <TextField label="Config Key" fullWidth value={newConfigKey} onChange={(e) => onNewConfigKeyChange(e.target.value)} placeholder="e.g. segment.index.bytes" sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
-                                    <TextField label="Value" fullWidth value={newConfigValue} onChange={(e) => onNewConfigValueChange(e.target.value)} placeholder="10485760" sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
-                                    <Button variant="outlined" startIcon={<AddIcon />} onClick={onAddAdvancedConfig} sx={{ height: 52, whiteSpace: 'nowrap' }}>Add</Button>
+                                    <TextField label="CONFIG KEY" fullWidth value={newConfigKey} onChange={(e) => onNewConfigKeyChange(e.target.value)} placeholder="e.g. segment.index.bytes" sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
+                                    <TextField label="VALUE" fullWidth value={newConfigValue} onChange={(e) => onNewConfigValueChange(e.target.value)} placeholder="10485760" sx={{ '& .MuiInputBase-root': { minHeight: 52 } }} />
+                                    <Button variant="outlined" startIcon={<AddIcon />} onClick={onAddAdvancedConfig} sx={{ height: 52, whiteSpace: 'nowrap' }}>ADD</Button>
                                 </Stack>
                                 <Divider />
                                 <Box sx={{ maxHeight: 240, overflow: 'auto', pr: 1 }}>
@@ -165,9 +165,9 @@ export const TopicFormDialog: React.FC<TopicFormDialogProps> = ({
             </DialogContent>
             <Divider />
             <DialogActions sx={{ px: 3, py: 2 }}>
-                <Button onClick={onClose}>Cancel</Button>
+                <Button onClick={onClose}>CANCEL</Button>
                 <Button onClick={onSubmit} variant="contained" disabled={(!isEdit && !topicName) || (isEdit && (saving || fetchingConfigs))} size="large" startIcon={isEdit && saving ? <CircularProgress size={20} color="inherit" /> : isEdit ? <SaveIcon /> : <AddIcon />}>
-                    {isEdit ? (saving ? 'Saving...' : 'Save Changes') : 'Create Topic'}
+                    {isEdit ? (saving ? 'SAVING...' : 'SAVE CHANGES') : 'CREATE TOPIC'}
                 </Button>
             </DialogActions>
         </Dialog>

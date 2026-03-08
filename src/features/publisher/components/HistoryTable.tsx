@@ -35,11 +35,11 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({
                     <Stack direction="row" spacing={1} alignItems="center">
                         <ListIcon sx={{ fontSize: 16, color: '#818CF8' }} />
                         <Typography variant="caption" sx={{ fontWeight: 800, textTransform: 'uppercase', color: '#818CF8', letterSpacing: '0.05em' }}>
-                            Recent History
+                            RECENT HISTORY
                         </Typography>
                     </Stack>
                     <Button size="small" color="error" startIcon={<DeleteIcon />} onClick={onClearAll} sx={{ fontSize: '0.65rem' }} disabled={history.length === 0}>
-                        Clear All
+                        CLEAR ALL
                     </Button>
                 </Stack>
 
@@ -117,7 +117,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({
                             {history.length === 0 && (
                                 <TableRow>
                                     <TableCell colSpan={6} align="center" sx={{ py: 4, color: 'text.secondary', fontSize: '0.75rem' }}>
-                                        No messages produced yet.
+                                        NO MESSAGES PRODUCED YET.
                                     </TableCell>
                                 </TableRow>
                             )}

@@ -31,7 +31,7 @@ export const TopicViewDialog: React.FC<TopicViewDialogProps> = ({
                     <Box>
                         <Stack direction="row" spacing={1} alignItems="center">
                             <Typography variant="h6" fontWeight={800} color="primary">{topic.name}</Typography>
-                            {topic.is_internal && <Chip label="Internal" size="small" color="warning" sx={{ height: 20, fontSize: '10px', fontWeight: 800 }} />}
+                            {topic.is_internal && <Chip label="INTERNAL" size="small" color="warning" sx={{ height: 20, fontSize: '10px', fontWeight: 800 }} />}
                         </Stack>
                         <Typography variant="caption" color="text.secondary">
                             Created by {topic.created_by} · Updated {new Date(topic.updated_at * 1000).toLocaleString()}
@@ -39,10 +39,10 @@ export const TopicViewDialog: React.FC<TopicViewDialogProps> = ({
                     </Box>
                     <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                         <Tabs value={viewTab} onChange={(_, v) => onTabChange(v)}>
-                            <Tab label="Overview" sx={{ fontWeight: 700 }} />
-                            <Tab label="Partitions" sx={{ fontWeight: 700 }} />
-                            <Tab label="Configuration" sx={{ fontWeight: 700 }} />
-                            <Tab label="Metrics" sx={{ fontWeight: 700 }} />
+                            <Tab label="OVERVIEW" sx={{ fontWeight: 700 }} />
+                            <Tab label="PARTITIONS" sx={{ fontWeight: 700 }} />
+                            <Tab label="CONFIGURATION" sx={{ fontWeight: 700 }} />
+                            <Tab label="METRICS" sx={{ fontWeight: 700 }} />
                         </Tabs>
                     </Box>
                 </Box>
@@ -59,7 +59,7 @@ export const TopicViewDialog: React.FC<TopicViewDialogProps> = ({
                     </Box>
                 )}
             </DialogContent>
-            <DialogActions><Button onClick={onClose}>Close</Button></DialogActions>
+            <DialogActions><Button onClick={onClose}>CLOSE</Button></DialogActions>
         </Dialog>
     );
 };

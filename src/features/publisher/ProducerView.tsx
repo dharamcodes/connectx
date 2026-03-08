@@ -64,9 +64,9 @@ const ProducerView: React.FC = () => {
             <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 2 }}>
                 <Box sx={{ fontSize: 48 }}>🔌</Box>
                 <Typography variant="h6" fontWeight={700} sx={{ color: 'primary.main' }}>
-                    No Cluster Connected
+                    NO CLUSTER CONNECTED
                 </Typography>
-                <Typography color="text.secondary">Connect to a cluster from the Monitor tab first.</Typography>
+                <Typography color="text.secondary">CONNECT TO A CLUSTER FROM THE CLUSTER MANAGER TAB FIRST.</Typography>
             </Box>
         );
     }
@@ -131,6 +131,15 @@ const ProducerView: React.FC = () => {
             return () => clearTimeout(timer);
         }
     }, [feedback]);
+
+    // Live-update the "TOPIC OVERVIEW" message counts seamlessly while actively publishing
+    React.useEffect(() => {
+        if (!isPublishingLoop) return;
+        const intervalId = setInterval(() => {
+            refreshTopicStats(true); // silent refresh (does not toggle loading spinner)
+        }, 2000);
+        return () => clearInterval(intervalId);
+    }, [isPublishingLoop, refreshTopicStats]);
 
     const handleToggleLoop = () => {
         if (isPublishingLoop) {

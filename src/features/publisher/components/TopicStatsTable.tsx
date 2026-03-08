@@ -44,10 +44,10 @@ export const TopicStatsTable: React.FC<TopicStatsTableProps> = ({
                     <Table size="small" stickyHeader>
                         <TableHead>
                             <TableRow sx={{ bgcolor: 'action.hover' }}>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>NAME</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>PARTITIONS</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>TOTAL MSGS</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary' }}>GROUPS</TableCell>
+                                <TableCell>NAME</TableCell>
+                                <TableCell>PARTITIONS</TableCell>
+                                <TableCell>TOTAL MSGS</TableCell>
+                                <TableCell>GROUPS</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>

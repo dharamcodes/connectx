@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { Box, Typography, Stack } from '@mui/material';
 import { useKafka } from '../../store/KafkaContext';
 import { useProducer } from './hooks/useProducer';
@@ -10,6 +10,9 @@ import { MessageDetailDialog } from './components/MessageDetailDialog';
 import { HistoryEntry, FORMATS } from './types';
 
 const ProducerView: React.FC = () => {
+    // Global-ish lock to prevent parallel executions even across re-renders
+    const lockRef = useRef({ active: false, lastTime: 0 });
+
     const {
         activeCluster,
         producerHistory: history,
@@ -71,41 +74,23 @@ const ProducerView: React.FC = () => {
         );
     }
 
-    const handleSend = async () => {
-        if (!topic || !msgValue.trim()) return;
+    const handleSend = useCallback(async (e?: React.MouseEvent<HTMLButtonElement>) => {
+        e?.stopPropagation();
+        e?.preventDefault();
 
-        const isAuto = partition === 'auto';
+        const now = Date.now();
+        // Strict guard: No parallel sends, and at least 1s between manual sends to avoid double-triggers
+        if (!topic || !msgValue.trim() || sending || lockRef.current.active || (now - lockRef.current.lastTime < 1000)) {
+            return;
+        }
 
-        if (isAuto) {
-            const partitionCount = topics.find(t => t.name === topic)?.partitions ?? 1;
-            let successCount = 0;
-            let lastError = '';
+        lockRef.current.active = true;
+        lockRef.current.lastTime = now;
 
-            for (let p = 0; p < partitionCount; p++) {
-                const stepRes = await produceMessage({
-                    topic,
-                    partition: p,
-                    key: msgKey || null,
-                    value: msgValue,
-                    headers,
-                    compression,
-                    formatIndex: format
-                });
-                if (stepRes && stepRes.success) successCount++;
-                else if (stepRes && !stepRes.success) lastError = stepRes.error || 'Unknown Error';
-            }
-
-            if (successCount > 0) {
-                setHistPage(0);
-                setFeedback({ type: 'success', text: `✅ Delivered to ${successCount} partition(s)` });
-                refreshTopicStats();
-            } else if (lastError) {
-                setFeedback({ type: 'error', text: `❌ ${lastError}` });
-            }
-        } else {
+        try {
             const res = await produceMessage({
                 topic,
-                partition: parseInt(partition, 10),
+                partition: partition === 'auto' ? null : parseInt(partition, 10),
                 key: msgKey || null,
                 value: msgValue,
                 headers,
@@ -116,21 +101,24 @@ const ProducerView: React.FC = () => {
             if (res) {
                 setHistPage(0);
                 if (res.success) {
-                    setFeedback({ type: 'success', text: `✅ Delivered → partition ${res.result.partition}, offset ${res.result.offset}` });
+                    setFeedback({
+                        type: 'success',
+                        text: `Delivered to partition ${res.result.partition}, offset ${res.result.offset}`
+                    });
                     refreshTopicStats();
                 } else {
-                    setFeedback({ type: 'error', text: `❌ ${res.error}` });
+                    setFeedback({ type: 'error', text: `${res.error}` });
                 }
             }
+        } catch (err) {
+            console.error('Failed to produce message:', err);
+        } finally {
+            // Use longer timeout to ensure UI state (like 'sending') has stabilized
+            setTimeout(() => {
+                lockRef.current.active = false;
+            }, 500);
         }
-    };
-
-    React.useEffect(() => {
-        if (feedback) {
-            const timer = setTimeout(() => setFeedback(null), 5000);
-            return () => clearTimeout(timer);
-        }
-    }, [feedback]);
+    }, [topic, msgValue, sending, produceMessage, partition, msgKey, headers, compression, format, refreshTopicStats]);
 
     // Live-update the "TOPIC OVERVIEW" message counts seamlessly while actively publishing
     React.useEffect(() => {
@@ -141,7 +129,7 @@ const ProducerView: React.FC = () => {
         return () => clearInterval(intervalId);
     }, [isPublishingLoop, refreshTopicStats]);
 
-    const handleToggleLoop = () => {
+    const handleToggleLoop = useCallback(() => {
         if (isPublishingLoop) {
             togglePublishLoop();
         } else {
@@ -155,9 +143,9 @@ const ProducerView: React.FC = () => {
                 formatIndex: format
             });
         }
-    };
+    }, [isPublishingLoop, togglePublishLoop, topic, partition, msgKey, msgValue, headers, compression, format]);
 
-    const reproduce = (e: HistoryEntry) => {
+    const reproduce = useCallback((e: HistoryEntry) => {
         const fi = FORMATS.indexOf(e.format);
         setTopic(e.topic);
         setPartition(String(e.partition));
@@ -166,72 +154,88 @@ const ProducerView: React.FC = () => {
         setMsgValue(e.value);
         setHeaders(e.headers);
         setFeedback(null);
-    };
+    }, [setTopic, setPartition, setFormat, setMsgKey, setMsgValue, setHeaders]);
 
     return (
-        <Box sx={{ height: '100%', overflow: 'hidden', p: { xs: 1, sm: 1.5 }, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 1, sm: 1.5 } }}>
+        <Box sx={{ height: '100%', overflow: 'hidden', display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
 
-            {/* Left Column (Input Form) — 30% */}
-            <Stack spacing={{ xs: 1, sm: 1.5 }} sx={{ flex: { md: '0 0 30%' }, minWidth: 0, overflow: 'auto' }}>
-                <ProduceHeader
-                    topic={topic}
-                    onTopicChange={setTopic}
-                    partition={partition}
-                    onPartitionChange={setPartition}
-                    compression={compression}
-                    onCompressionChange={setCompression}
-                    topics={topics}
-                    disabled={isPublishingLoop}
-                />
-                <ProduceMessageInput
-                    formatIndex={format}
-                    onFormatChange={setFormat}
-                    msgKey={msgKey}
-                    onKeyChange={setMsgKey}
-                    msgValue={msgValue}
-                    onValueChange={setMsgValue}
-                    headers={headers}
-                    onAddHeader={() => setHeaders([...headers, { key: '', value: '' }])}
-                    onRemoveHeader={(idx: number) => setHeaders(headers.filter((_, i) => i !== idx))}
-                    onUpdateHeader={(idx: number, f: 'key' | 'value', v: string) => setHeaders(headers.map((h, i) => i === idx ? { ...h, [f]: v } : h))}
+            {/* Left Column (Input Form Sidebar) — 420px */}
+            <Box sx={{
+                width: 420,
+                flexShrink: 0,
+                borderRight: '1px solid',
+                borderColor: 'divider',
+                bgcolor: 'background.paper',
+                backdropFilter: 'blur(12px)',
+                height: '100%',
+                overflow: 'auto',
+                p: 2
+            }}>
+                <Stack spacing={2}>
+                    <ProduceHeader
+                        topic={topic}
+                        onTopicChange={setTopic}
+                        partition={partition}
+                        onPartitionChange={setPartition}
+                        compression={compression}
+                        onCompressionChange={setCompression}
+                        topics={topics}
+                        disabled={isPublishingLoop}
+                    />
+                    <ProduceMessageInput
+                        formatIndex={format}
+                        onFormatChange={setFormat}
+                        msgKey={msgKey}
+                        onKeyChange={setMsgKey}
+                        msgValue={msgValue}
+                        onValueChange={setMsgValue}
+                        headers={headers}
+                        onAddHeader={() => setHeaders([...headers, { key: '', value: '' }])}
+                        onRemoveHeader={(idx: number) => setHeaders(headers.filter((_, i) => i !== idx))}
+                        onUpdateHeader={(idx: number, f: 'key' | 'value', v: string) => setHeaders(headers.map((h, i) => i === idx ? { ...h, [f]: v } : h))}
 
-                    publishMode={publishMode}
-                    onPublishModeChange={setPublishMode}
-                    intervalValue={intervalValue}
-                    onIntervalValueChange={setIntervalValue}
-                    intervalUnit={intervalUnit}
-                    onIntervalUnitChange={setIntervalUnit}
-                    isPublishingLoop={isPublishingLoop}
-                    onTogglePublishLoop={handleToggleLoop}
+                        publishMode={publishMode}
+                        onPublishModeChange={setPublishMode}
+                        intervalValue={intervalValue}
+                        onIntervalValueChange={setIntervalValue}
+                        intervalUnit={intervalUnit}
+                        onIntervalUnitChange={setIntervalUnit}
+                        isPublishingLoop={isPublishingLoop}
+                        onTogglePublishLoop={handleToggleLoop}
 
-                    onSend={handleSend}
-                    sending={sending}
-                    feedback={feedback}
-                    onClearFeedback={() => setFeedback(null)}
-                />
-            </Stack>
+                        onSend={handleSend}
+                        sending={sending}
+                        feedback={feedback}
+                        onClearFeedback={() => setFeedback(null)}
+                    />
+                </Stack>
+            </Box>
 
-            {/* Right Column (Overview & History) — 70% */}
-            <Stack spacing={{ xs: 1, sm: 1.5 }} sx={{ flex: { md: '0 0 70%' }, minWidth: 0, height: '100%', overflow: 'hidden' }}>
-                <HistoryTable
-                    history={history}
-                    page={histPage}
-                    rowsPerPage={HIST_PER_PAGE}
-                    onPageChange={setHistPage}
-                    onView={setViewEntry}
-                    onReproduce={reproduce}
-                    onDelete={deleteHistoryEntry}
-                    onClearAll={clearHistory}
-                />
-                <TopicStatsTable
-                    stats={topicStats}
-                    loading={statsLoading}
-                    page={statsPage}
-                    rowsPerPage={STATS_PER_PAGE}
-                    onPageChange={setStatsPage}
-                    onRefresh={refreshTopicStats}
-                />
-            </Stack>
+            {/* Right Column (Overview & History) — Content Area */}
+            <Box sx={{ flex: 1, minWidth: 0, height: '100%', overflow: 'hidden', p: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <Box sx={{ flex: '1 1 50%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+                    <HistoryTable
+                        history={history}
+                        page={histPage}
+                        rowsPerPage={HIST_PER_PAGE}
+                        onPageChange={setHistPage}
+                        onView={setViewEntry}
+                        onReproduce={reproduce}
+                        onDelete={deleteHistoryEntry}
+                        onClearAll={clearHistory}
+                    />
+                </Box>
+                <Box sx={{ flex: '1 1 50%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+                    <TopicStatsTable
+                        stats={topicStats}
+                        loading={statsLoading}
+                        page={statsPage}
+                        rowsPerPage={STATS_PER_PAGE}
+                        onPageChange={setStatsPage}
+                        onRefresh={refreshTopicStats}
+                    />
+                </Box>
+            </Box>
 
             <MessageDetailDialog
                 open={!!viewEntry}

@@ -54,12 +54,12 @@ export const ConsumerGroupsTable: React.FC<ConsumerGroupsTableProps> = ({
                         </colgroup>
                         <TableHead>
                             <TableRow sx={{ bgcolor: 'action.hover' }}>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>ID</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>STATE</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>MEMBERS</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>TOPICS</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>LAG</TableCell>
-                                <TableCell align="right" sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>ACTIONS</TableCell>
+                                <TableCell>ID</TableCell>
+                                <TableCell>STATE</TableCell>
+                                <TableCell>MEMBERS</TableCell>
+                                <TableCell>TOPICS</TableCell>
+                                <TableCell>LAG</TableCell>
+                                <TableCell align="right">ACTIONS</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>

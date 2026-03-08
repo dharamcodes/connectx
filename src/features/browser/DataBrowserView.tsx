@@ -207,7 +207,7 @@ const DataBrowserView: React.FC = () => {
                             selected={selectedTopic === t.name}
                             onClick={() => setSelectedTopic(t.name)}
                             sx={{
-                                borderRadius: 2,
+                                borderRadius: 1,
                                 '&.Mui-selected': {
                                     bgcolor: alpha(theme.palette.primary.main, 0.15),
                                     '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.2) }
@@ -247,8 +247,8 @@ const DataBrowserView: React.FC = () => {
                     flexShrink: 0,
                     borderRight: '1px solid',
                     borderColor: 'divider',
-                    bgcolor: alpha(theme.palette.background.paper, 0.4),
-                    backdropFilter: 'blur(20px)',
+                    bgcolor: 'background.paper',
+                    backdropFilter: 'blur(12px)',
                     height: '100%',
                     display: 'flex',
                     flexDirection: 'column'
@@ -265,15 +265,12 @@ const DataBrowserView: React.FC = () => {
                 overflow: 'auto',
                 display: 'flex',
                 flexDirection: 'column',
-                pt: 3,
-                pb: 3,
-                pr: 3,
-                pl: 1.5,
-                gap: 2.5
+                p: { xs: 1.5, sm: 2 },
+                gap: 2
             }}>
                 {isMobile && sidebarJsx}
                 {!selectedTopic ? (
-                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 2, bgcolor: alpha(theme.palette.background.paper, 0.2), borderRadius: 4, border: '1px dashed', borderColor: alpha(theme.palette.divider, 0.2) }}>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', gap: 2, bgcolor: alpha(theme.palette.background.paper, 0.2), borderRadius: 2, border: '1px dashed', borderColor: alpha(theme.palette.divider, 0.2) }}>
                         <TopicIcon sx={{ fontSize: 48, color: 'text.disabled' }} />
                         <Typography variant="h6" fontWeight={700} color="text.secondary">
                             Select a Topic
@@ -287,13 +284,10 @@ const DataBrowserView: React.FC = () => {
                         {/* Data Query & Filters */}
                         <Card sx={{
                             flexShrink: 0,
-                            border: '1px solid', borderColor: alpha(theme.palette.divider, 0.1),
-                            boxShadow: `0 4px 20px -8px ${alpha(theme.palette.common.black, 0.2)}`,
-                            borderRadius: 3,
-                            bgcolor: alpha(theme.palette.background.paper, 0.6),
-                            backdropFilter: 'blur(20px)'
+                            borderRadius: 1.5,
+                            bgcolor: 'background.paper'
                         }}>
-                            <CardContent sx={{ p: '16px !important' }}>
+                            <CardContent>
                                 <Stack direction={{ xs: 'column', md: 'row' }} spacing={1.5} alignItems="center">
                                     <Box sx={{ flexShrink: 0, minWidth: 120 }}>
                                         <Typography variant="h6" fontWeight={800} sx={{ lineHeight: 1, mb: 0.5, color: 'primary.main' }}>
@@ -384,11 +378,8 @@ const DataBrowserView: React.FC = () => {
                         <Card sx={{
                             flex: 1,
                             display: 'flex', flexDirection: 'column', overflow: 'hidden',
-                            borderRadius: 3,
-                            boxShadow: `0 8px 32px -8px ${alpha(theme.palette.common.black, 0.2)}`,
-                            border: '1px solid', borderColor: alpha(theme.palette.divider, 0.1),
-                            bgcolor: alpha(theme.palette.background.paper, 0.6),
-                            backdropFilter: 'blur(20px)'
+                            borderRadius: 1.5,
+                            bgcolor: 'background.paper'
                         }}>
                             <Box sx={{ flex: 1, overflow: 'auto' }}>
                                 <Table size="small" stickyHeader sx={{ '& th': { fontWeight: 800, fontSize: '0.75rem', textTransform: 'uppercase', color: 'text.secondary', bgcolor: alpha(theme.palette.background.paper, 0.9), backdropFilter: 'blur(10px)' } }}>

@@ -121,7 +121,7 @@ const ConnectionView: React.FC = () => {
                     onClick={() => { setClusterToEdit(null); setClusterCreateOpen(true); }}
                     startIcon={<AddIcon sx={{ fontSize: 14 }} />}
                     sx={{
-                        borderRadius: 1.5, textTransform: 'uppercase', fontSize: '0.65rem', fontWeight: 900,
+                        borderRadius: 0.75, textTransform: 'uppercase', fontSize: '0.65rem', fontWeight: 900,
                         letterSpacing: '0.05em', px: 1.5, py: 0.5, minWidth: 'auto',
                         borderWidth: '1.5px !important', borderColor: alpha(theme.palette.divider, 0.15), color: 'text.secondary',
                         '&:hover': { borderColor: 'primary.main', bgcolor: alpha(theme.palette.primary.main, 0.04), color: 'primary.main' }
@@ -147,12 +147,12 @@ const ConnectionView: React.FC = () => {
             {/* Show left Sidebar ONLY if there is an active cluster. */}
             {!isMobile && activeCluster && (
                 <Box sx={{
-                    width: 420, // Increased by 50% (from 280)
+                    width: 420,
                     flexShrink: 0,
                     borderRight: '1px solid',
                     borderColor: 'divider',
-                    bgcolor: alpha(theme.palette.background.paper, 0.4),
-                    backdropFilter: 'blur(20px)',
+                    bgcolor: 'background.paper',
+                    backdropFilter: 'blur(12px)',
                     height: '100%',
                     display: 'flex',
                     flexDirection: 'column'
@@ -168,11 +168,8 @@ const ConnectionView: React.FC = () => {
                 overflow: 'auto',
                 display: 'flex',
                 flexDirection: 'column',
-                pt: 3,
-                pb: 3,
-                pr: 3,
-                pl: 1.5, // Specifically tighter towards the sidebar
-                gap: 2.5
+                p: { xs: 1.5, sm: 2 },
+                gap: 2
             }}>
                 {isMobile && activeCluster && sidebarJsx}
 
@@ -198,7 +195,7 @@ const ConnectionView: React.FC = () => {
                                 startIcon={<AddIcon />}
                                 onClick={() => { setClusterToEdit(null); setClusterCreateOpen(true); }}
                                 sx={{
-                                    borderRadius: 2, px: 3, py: 1,
+                                    borderRadius: 1, px: 3, py: 1,
                                     boxShadow: `0 4px 14px ${alpha(theme.palette.primary.main, 0.4)}`,
                                     fontWeight: 700,
                                     '&:hover': {
@@ -220,7 +217,7 @@ const ConnectionView: React.FC = () => {
                                 backdropFilter: 'blur(10px)',
                                 border: '2px dashed',
                                 borderColor: alpha(theme.palette.divider, 0.8),
-                                borderRadius: 4,
+                                borderRadius: 2,
                                 display: 'flex',
                                 flexDirection: 'column',
                                 alignItems: 'center',
@@ -250,7 +247,7 @@ const ConnectionView: React.FC = () => {
                                     startIcon={<AddIcon />}
                                     onClick={() => { setClusterToEdit(null); setClusterCreateOpen(true); }}
                                     sx={{
-                                        borderRadius: 2,
+                                        borderRadius: 1,
                                         px: 4, py: 1.5,
                                         fontWeight: 700,
                                         boxShadow: `0 8px 24px -6px ${alpha(theme.palette.primary.main, 0.4)}`
@@ -307,7 +304,7 @@ const ConnectionView: React.FC = () => {
                                     </Typography>
                                 </Stack>
                             </Box>
-                            <Card sx={{ flex: 1, borderRadius: 3, border: '1px solid', borderColor: alpha(theme.palette.divider, 0.08), boxShadow: `0 8px 32px -8px ${alpha(theme.palette.common.black, 0.1)}`, overflow: 'hidden', bgcolor: alpha(theme.palette.background.paper, 0.8), backdropFilter: 'blur(10px)' }}>
+                            <Card sx={{ flex: 1, borderRadius: 1.5, border: '1px solid', borderColor: alpha(theme.palette.divider, 0.08), boxShadow: `0 8px 32px -8px ${alpha(theme.palette.common.black, 0.1)}`, overflow: 'hidden', bgcolor: alpha(theme.palette.background.paper, 0.8), backdropFilter: 'blur(10px)' }}>
                                 <TopicList paginated={true} defaultPageSize={15} refreshTrigger={refreshKey} onTopicChange={handleRefresh} />
                             </Card>
                         </Box>

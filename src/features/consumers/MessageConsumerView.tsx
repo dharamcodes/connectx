@@ -139,10 +139,21 @@ const MessageConsumerView: React.FC = () => {
     }
 
     return (
-        <Box sx={{ height: '100%', overflow: 'hidden', p: { xs: 1, sm: 1.5 }, display: 'flex', flexDirection: 'column' }}>
-            <Box sx={{ flex: 1, display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: { xs: 1, sm: 1.5 }, overflow: 'hidden' }}>
-                {/* Left Column — 30% — Management Tools */}
-                <Stack spacing={1.5} sx={{ flex: { md: '0 0 30%' }, minWidth: 0, overflow: 'auto', pr: 0.5 }}>
+        <Box sx={{ height: '100%', overflow: 'hidden', display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
+
+            {/* Left Column (Management Sidebar) — 420px */}
+            <Box sx={{
+                width: 420,
+                flexShrink: 0,
+                borderRight: '1px solid',
+                borderColor: 'divider',
+                bgcolor: 'background.paper',
+                backdropFilter: 'blur(12px)',
+                height: '100%',
+                overflow: 'auto',
+                p: 2
+            }}>
+                <Stack spacing={2}>
                     <ConsumerForm
                         isConsuming={isConsuming}
                         onStart={handleStart}
@@ -176,38 +187,36 @@ const MessageConsumerView: React.FC = () => {
                         error={cgError}
                     />
                 </Stack>
+            </Box>
 
-                {/* Right Column — 70% — Viewport */}
-                <Stack spacing={1.5} sx={{ flex: { md: '0 0 70%' }, minWidth: 0, height: '100%', overflow: 'hidden' }}>
-                    <Box sx={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                        <Box sx={{ flex: '1 1 50%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-                            <LiveMessageStream
-                                messages={consumerMessages}
-                                isConsuming={isConsuming}
-                                onStop={stopConsumer}
-                                onClear={clearMessages}
-                                onViewDetail={handleViewMessage}
-                                page={msgPage}
-                                rowsPerPage={MSG_PER_PAGE}
-                                onPageChange={setMsgPage}
-                            />
-                        </Box>
-
-
-
-                        <Box sx={{ flex: '1 1 40%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-                            <ConsumerGroupsTable
-                                groups={finalGroups}
-                                loading={groupsLoading}
-                                page={groupPage}
-                                rowsPerPage={GROUPS_PER_PAGE}
-                                onPageChange={setGroupPage}
-                                onRefresh={fetchGroups}
-                                onDelete={handleDeleteGroup}
-                            />
-                        </Box>
+            {/* Right Column — Content Area */}
+            <Box sx={{ flex: 1, minWidth: 0, height: '100%', overflow: 'auto', p: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                <Box sx={{ flex: 1, overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <Box sx={{ flex: '1 1 50%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+                        <LiveMessageStream
+                            messages={consumerMessages}
+                            isConsuming={isConsuming}
+                            onStop={stopConsumer}
+                            onClear={clearMessages}
+                            onViewDetail={handleViewMessage}
+                            page={msgPage}
+                            rowsPerPage={MSG_PER_PAGE}
+                            onPageChange={setMsgPage}
+                        />
                     </Box>
-                </Stack>
+
+                    <Box sx={{ flex: '1 1 40%', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+                        <ConsumerGroupsTable
+                            groups={finalGroups}
+                            loading={groupsLoading}
+                            page={groupPage}
+                            rowsPerPage={GROUPS_PER_PAGE}
+                            onPageChange={setGroupPage}
+                            onRefresh={fetchGroups}
+                            onDelete={handleDeleteGroup}
+                        />
+                    </Box>
+                </Box>
             </Box>
 
             <MessageDetailDialog

@@ -44,7 +44,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                 {/* Logo */}
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexShrink: 0 }}>
                     <Box sx={{
-                        width: 32, height: 32, borderRadius: 2,
+                        width: 32, height: 32, borderRadius: 1,
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         flexShrink: 0, overflow: 'hidden',
                         boxShadow: mode === 'dark' ? '0 2px 8px rgba(139, 92, 246, 0.35)' : '0 2px 8px rgba(79, 70, 229, 0.25)',
@@ -69,7 +69,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                                     px: 1,
                                     minHeight: APPBAR_H,
                                     minWidth: 60,
-                                    borderRadius: 1,
+                                    borderRadius: 0.5,
                                     '&:hover': { bgcolor: mode === 'dark' ? 'rgba(148,163,184,0.05)' : 'rgba(15,23,42,0.04)' },
                                 }
                             }}
@@ -117,7 +117,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
                             gap: 0.5,
                             px: 1,
                             py: 0.5,
-                            borderRadius: 1.5,
+                            borderRadius: 0.75,
                             cursor: 'pointer',
                             bgcolor: mode === 'dark' ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.04)',
                             border: `1px solid ${mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)'}`,
@@ -147,7 +147,7 @@ export const GlobalHeader: React.FC<GlobalHeaderProps> = ({
 
                     <Box sx={{
                         display: { xs: 'none', md: 'flex' },
-                        alignItems: 'center', gap: 0.6, px: 1.1, py: 0.4, borderRadius: 1,
+                        alignItems: 'center', gap: 0.6, px: 1.1, py: 0.4, borderRadius: 0.5,
                         bgcolor: activeCluster ? alpha(theme.palette.success.main, 0.07) : alpha(theme.palette.error.main, 0.07),
                         border: `1px solid ${activeCluster ? alpha(theme.palette.success.main, 0.22) : alpha(theme.palette.error.main, 0.18)}`,
                     }}>

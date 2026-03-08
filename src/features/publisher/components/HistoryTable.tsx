@@ -29,7 +29,7 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({
     onClearAll
 }) => {
     return (
-        <Card sx={{ flex: '0 0 calc(50% - 8px)', display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
+        <Card sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, overflow: 'hidden' }}>
             <CardContent sx={{ p: { xs: 1.5, sm: 2 }, flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', '&:last-child': { pb: { xs: 1.5, sm: 2 } } }}>
                 <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" sx={{ mb: { xs: 1, sm: 1.5 } }}>
                     <Stack direction="row" spacing={1} alignItems="center">
@@ -55,12 +55,12 @@ export const HistoryTable: React.FC<HistoryTableProps> = ({
                         </colgroup>
                         <TableHead>
                             <TableRow sx={{ bgcolor: 'action.hover' }}>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>TIME</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>TOPIC</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>PART</TableCell>
-                                <TableCell sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>PAYLOAD</TableCell>
-                                <TableCell align="center" sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>STATE</TableCell>
-                                <TableCell align="right" sx={{ fontSize: '0.65rem', fontWeight: 800, color: 'text.secondary', px: 1 }}>ACTIONS</TableCell>
+                                <TableCell>TIME</TableCell>
+                                <TableCell>TOPIC</TableCell>
+                                <TableCell>PART</TableCell>
+                                <TableCell>PAYLOAD</TableCell>
+                                <TableCell align="center">STATE</TableCell>
+                                <TableCell align="right">ACTIONS</TableCell>
                             </TableRow>
                         </TableHead>
                         <TableBody>

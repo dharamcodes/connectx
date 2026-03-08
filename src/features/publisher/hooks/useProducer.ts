@@ -55,7 +55,7 @@ export const useProducer = (activeClusterId: string | undefined) => {
         }
     }, [activeClusterId, loadTopics, refreshTopicStats]);
 
-    const produceMessage = async (params: {
+    const produceMessage = useCallback(async (params: {
         topic: string;
         partition: number | null;
         key: string | null;
@@ -110,7 +110,7 @@ export const useProducer = (activeClusterId: string | undefined) => {
         } finally {
             setSending(false);
         }
-    };
+    }, [activeClusterId, addHistoryEntry]);
 
     return {
         topics,

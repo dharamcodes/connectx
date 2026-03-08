@@ -2,11 +2,10 @@ import React from 'react';
 import { Grid, Box, Stack, Typography, alpha, useTheme } from '@mui/material';
 import {
     TopicRounded as TopicIcon,
-    AssessmentRounded as SummaryIcon,
-    GroupRounded as GroupRoundedIcon,
+    GroupRounded as GroupIcon,
     SecurityRounded as SecurityIcon,
     DnsRounded as BrokerIcon,
-    SendRounded as ProducerIcon
+    AssessmentRounded as HealthIcon
 } from '@mui/icons-material';
 import { ClusterMetadata } from '../types';
 
@@ -32,27 +31,15 @@ export const StatCardsGrid: React.FC<StatCardsGridProps> = ({ metadata, loading 
             color: theme.palette.primary.main,
         },
         {
-            label: 'Producers',
-            value: loading ? '…' : (metadata?.producer_count ?? '—'),
-            icon: <ProducerIcon sx={{ fontSize: 16 }} />,
-            color: theme.palette.error.main,
-        },
-        {
-            label: 'Consumer Groups',
+            label: 'Groups',
             value: loading ? '…' : (metadata?.consumer_group_count ?? '—'),
-            icon: <GroupRoundedIcon sx={{ fontSize: 16 }} />,
+            icon: <GroupIcon sx={{ fontSize: 16 }} />,
             color: theme.palette.warning.main,
-        },
-        {
-            label: 'Partitions',
-            value: loading ? '…' : (metadata?.partition_count ?? '—'),
-            icon: <SecurityIcon sx={{ fontSize: 16 }} />,
-            color: theme.palette.info.main,
         },
         {
             label: 'Health',
             value: loading ? '…' : (metadata?.cluster_state ?? '—'),
-            icon: <SummaryIcon sx={{ fontSize: 16 }} />,
+            icon: <HealthIcon sx={{ fontSize: 16 }} />,
             color: metadata?.cluster_state === 'Healthy' ? theme.palette.success.main : theme.palette.warning.main,
         },
     ];
@@ -60,7 +47,7 @@ export const StatCardsGrid: React.FC<StatCardsGridProps> = ({ metadata, loading 
     return (
         <Grid container spacing={2}>
             {stats.map((card, idx) => (
-                <Grid size={{ xs: 12, sm: 4, md: 2 }} key={idx}>
+                <Grid size={{ xs: 12, sm: 6, md: 3 }} key={idx}>
                     <Box sx={{
                         p: 2,
                         borderRadius: 3.5,

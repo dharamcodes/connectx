@@ -7,7 +7,11 @@ export const useLiveGroups = (groups: ConsumerGroup[], activeConsumer: any, acti
 
         const gId = activeConsumer.groupId;
         const existingIndex = groups.findIndex(g => g.id === gId);
-        const liveLag = Math.max(0, activeTopicHW - activeConsumer.currentOffset);
+
+        // Sum current offsets from all partition requests
+        const totalCurrentOffset = activeConsumer.requests.reduce((s: number, r: any) => s + (r.offset || 0), 0);
+        const liveLag = Math.max(0, activeTopicHW - totalCurrentOffset);
+        const activeTopics = activeConsumer.topics || [];
 
         if (existingIndex >= 0) {
             const clone = [...groups];
@@ -15,9 +19,9 @@ export const useLiveGroups = (groups: ConsumerGroup[], activeConsumer: any, acti
             clone[existingIndex] = {
                 ...existing,
                 state: 'Stable',
-                members: existing.members + 1,
+                members: Math.max(existing.members, 1),
                 total_lag: liveLag,
-                topics: Array.from(new Set([...existing.topics, activeConsumer.topic])),
+                topics: Array.from(new Set([...existing.topics, ...activeTopics])),
             };
             return clone;
         } else {
@@ -25,7 +29,7 @@ export const useLiveGroups = (groups: ConsumerGroup[], activeConsumer: any, acti
                 id: gId,
                 state: 'Stable',
                 members: 1,
-                topics: [activeConsumer.topic],
+                topics: activeTopics,
                 total_lag: liveLag,
                 coordinator_id: 0,
                 protocol: 'simple'

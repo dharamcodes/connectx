@@ -39,7 +39,6 @@ const ClusterMetrics: React.FC<ClusterMetricsProps> = ({ timeRange = '1h' }) => 
         { label: 'Topics', value: metadata.topic_count, color: 'primary.main' },
         { label: 'Partitions', value: metadata.partition_count.toLocaleString(), color: 'info.main' },
         { label: 'Consumer Groups', value: metadata.consumer_group_count, color: 'success.main' },
-        { label: 'Producers', value: metadata.producer_count, color: 'warning.main' },
         { label: 'Offline', value: metadata.offline_partitions, alert: metadata.offline_partitions > 0, color: metadata.offline_partitions > 0 ? 'error.main' : 'text.secondary' },
         { label: 'Under-Rep.', value: metadata.under_replicated_partitions, alert: metadata.under_replicated_partitions > 20, color: metadata.under_replicated_partitions > 20 ? 'warning.main' : 'text.secondary' }
     ];

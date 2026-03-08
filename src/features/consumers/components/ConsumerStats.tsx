@@ -12,7 +12,7 @@ export const ConsumerStats: React.FC<ConsumerStatsProps> = ({ totalLag, totalMem
     return (
         <Stack direction="row" spacing={{ xs: 1, sm: 1.5 }} sx={{ flexWrap: 'wrap' }}>
             {[
-                { label: 'Total Lag', value: totalLag.toLocaleString(), color: theme.palette.error.main, labelFull: 'Unprocessed Messages' },
+                { label: 'Total Lag', value: (totalLag || 0).toLocaleString(), color: theme.palette.error.main, labelFull: 'Unprocessed Messages' },
                 { label: 'Active Members', value: totalMembers, color: theme.palette.success.main, labelFull: 'Live Consumers' },
                 { label: 'Managed Groups', value: groupCount, color: theme.palette.primary.main, labelFull: 'Tracked Consumer Groups' },
             ].map((s, idx) => (

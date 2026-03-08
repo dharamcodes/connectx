@@ -256,7 +256,7 @@ const AdminView: React.FC = () => {
                     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
                         <TopicList
                             paginated={true}
-                            defaultPageSize={10}
+                            defaultPageSize={15}
                             refreshTrigger={refreshKey}
                             onTopicChange={() => { handleRefresh(); setSelectedTopic(null); }}
                         />

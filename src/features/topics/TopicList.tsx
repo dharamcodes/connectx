@@ -11,7 +11,7 @@ import { DeleteConfirmDialog } from './components/DeleteConfirmDialog';
 
 const TopicList: React.FC<TopicListProps> = ({
     paginated = false,
-    defaultPageSize = 10,
+    defaultPageSize = 15,
     refreshTrigger = 0,
     onTopicChange
 }) => {
@@ -158,7 +158,7 @@ const TopicList: React.FC<TopicListProps> = ({
             {paginated && (
                 <Box sx={{ mt: 'auto', borderTop: '1px solid', borderColor: alpha(theme.palette.divider, 0.08), bgcolor: 'background.paper' }}>
                     <TablePagination
-                        rowsPerPageOptions={[5, 10, 25, 50]}
+                        rowsPerPageOptions={[10, 15, 25, 50, 100]}
                         component="div"
                         count={filteredTopics.length}
                         rowsPerPage={rowsPerPage}

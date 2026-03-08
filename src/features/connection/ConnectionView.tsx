@@ -308,7 +308,7 @@ const ConnectionView: React.FC = () => {
                                 </Stack>
                             </Box>
                             <Card sx={{ flex: 1, borderRadius: 3, border: '1px solid', borderColor: alpha(theme.palette.divider, 0.08), boxShadow: `0 8px 32px -8px ${alpha(theme.palette.common.black, 0.1)}`, overflow: 'hidden', bgcolor: alpha(theme.palette.background.paper, 0.8), backdropFilter: 'blur(10px)' }}>
-                                <TopicList paginated={true} defaultPageSize={10} refreshTrigger={refreshKey} onTopicChange={handleRefresh} />
+                                <TopicList paginated={true} defaultPageSize={15} refreshTrigger={refreshKey} onTopicChange={handleRefresh} />
                             </Card>
                         </Box>
                     </>

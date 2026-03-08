@@ -133,6 +133,7 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         }
     });
     const consumerPollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+    const activeSessionRef = useRef(0);
 
     // Metrics helpers
     const lastTotalMessagesRef = useRef<number | null>(null);
@@ -199,17 +200,24 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         const clusterId = activeCluster.id;
         let runningRequests = [...initialRequests];
         let consecutiveErrors = 0;
+        const sessionId = ++activeSessionRef.current;
 
         const poll = async () => {
+            if (sessionId !== activeSessionRef.current) return;
             try {
                 const batch = await invoke<ConsumedMessage[]>('fetch_messages', {
                     clusterId,
                     requests: runningRequests,
                     maxBytes: 65536,
                 });
+
+                if (sessionId !== activeSessionRef.current) return;
+
                 consecutiveErrors = 0;
                 if (batch.length > 0) {
-                    setConsumerMessages(prev => [...prev, ...batch].slice(-500));
+                    // Prepend newest messages to the top
+                    // batch usually arrives in ascending order, so reverse it for newest-first
+                    setConsumerMessages(prev => [...[...batch].reverse(), ...prev].slice(0, 500));
 
                     const latestOffsets: Record<string, number> = {};
                     batch.forEach(m => {
@@ -250,6 +258,7 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const stopConsumer = () => {
         if (consumerPollRef.current) clearInterval(consumerPollRef.current);
         consumerPollRef.current = null;
+        activeSessionRef.current++; // Invalidates any in-flight polls
         setIsConsuming(false);
         setActiveConsumer(null);
     };

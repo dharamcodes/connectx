@@ -1,5 +1,11 @@
 import React from 'react';
-import { Card, CardContent, Typography, Box, Chip, LinearProgress, alpha, useTheme } from '@mui/material';
+import { Card, CardContent, Typography, Box, Chip, alpha, useTheme, Stack, Divider } from '@mui/material';
+import {
+    TimerRounded as RetentionIcon,
+    LayersRounded as ReplicationIcon,
+    AutoAwesomeRounded as AutoTopicIcon,
+    SecurityRounded as SecurityIcon
+} from '@mui/icons-material';
 
 interface ClusterConfigProps {
     replicationFactor: number;
@@ -13,67 +19,126 @@ export const ClusterConfig: React.FC<ClusterConfigProps> = ({
 }) => {
     const theme = useTheme();
     const retentionDays = (retentionHours / 24).toFixed(0);
+
+    const configItems = [
+        {
+            label: 'Replication',
+            value: replicationFactor,
+            icon: <ReplicationIcon sx={{ fontSize: 18 }} />,
+            color: theme.palette.primary.main,
+            sub: 'Factor'
+        },
+        {
+            label: 'Retention',
+            value: `${retentionDays} days`,
+            icon: <RetentionIcon sx={{ fontSize: 18 }} />,
+            color: theme.palette.info.main,
+            sub: 'Window'
+        }
+    ];
+
     return (
-        <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-            <CardContent sx={{ p: { xs: 1.5, md: 2 }, flex: 1, display: 'flex', flexDirection: 'column' }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: theme.palette.info.main, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                    Configuration
-                </Typography>
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, flex: 1, justifyContent: 'center' }}>
-                    <Box>
-                        <Typography variant="caption" sx={{ fontSize: '0.7rem', color: 'text.secondary', display: 'block', mb: 0.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-                            Replication Factor
-                        </Typography>
-                        <Typography variant="h6" sx={{ fontWeight: 800 }}>
-                            {replicationFactor}
-                        </Typography>
-                    </Box>
-
-                    <Box>
-                        <Typography variant="caption" sx={{ fontSize: '0.7rem', color: 'text.secondary', display: 'block', mb: 0.5, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
-                            Log Retention
-                        </Typography>
-                        <Typography variant="h6" sx={{ fontWeight: 800 }}>
-                            {retentionDays} days
-                        </Typography>
-                        <LinearProgress
-                            variant="determinate"
-                            value={Math.min(((retentionHours / 168) * 100), 100)}
-                            sx={{
-                                height: 4, borderRadius: 2, mt: 0.5,
-                                bgcolor: alpha(theme.palette.primary.main, 0.1),
-                                '& .MuiLinearProgress-bar': { borderRadius: 2, bgcolor: theme.palette.primary.main }
-                            }}
-                        />
-                    </Box>
-
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pt: 1 }}>
-                        <Typography variant="body2" sx={{ fontSize: '0.7rem', color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>Auto Topic Creation</Typography>
-                        <Chip
-                            label={autoTopicCreation ? 'ON' : 'OFF'}
-                            size="small"
-                            sx={{
-                                height: 20, fontSize: '0.65rem', fontWeight: 700,
-                                bgcolor: autoTopicCreation ? alpha(theme.palette.success.main, 0.15) : alpha(theme.palette.text.secondary, 0.15),
-                                color: autoTopicCreation ? theme.palette.success.main : theme.palette.text.secondary
-                            }}
-                        />
-                    </Box>
-
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <Typography variant="body2" sx={{ fontSize: '0.7rem', color: 'text.secondary', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.03em' }}>Unclean Leader Election</Typography>
-                        <Chip
-                            label={uncleanLeaderElection ? 'ON' : 'OFF'}
-                            size="small"
-                            sx={{
-                                height: 20, fontSize: '0.65rem', fontWeight: 700,
-                                bgcolor: uncleanLeaderElection ? alpha(theme.palette.warning.main, 0.15) : alpha(theme.palette.success.main, 0.15),
-                                color: uncleanLeaderElection ? theme.palette.warning.main : theme.palette.success.main
-                            }}
-                        />
-                    </Box>
+        <Card sx={{
+            height: '100%',
+            display: 'flex',
+            flexDirection: 'column',
+            position: 'relative',
+            overflow: 'hidden',
+            '&::before': {
+                content: '""',
+                position: 'absolute',
+                top: 0,
+                right: 0,
+                width: 100,
+                height: 100,
+                background: `radial-gradient(circle at top right, ${alpha(theme.palette.info.main, 0.08)}, transparent 70%)`,
+                pointerEvents: 'none'
+            }
+        }}>
+            <CardContent sx={{ p: { xs: 2.5, md: 3 }, flex: 1, display: 'flex', flexDirection: 'column' }}>
+                <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>
+                    <Typography variant="subtitle2" sx={{
+                        fontWeight: 900,
+                        color: theme.palette.text.primary,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.1em',
+                        fontSize: '0.75rem',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 1
+                    }}>
+                        <Box sx={{ width: 4, height: 16, bgcolor: theme.palette.info.main, borderRadius: 1 }} />
+                        Global Configuration
+                    </Typography>
                 </Box>
+
+                <Stack spacing={2.5} sx={{ flex: 1 }}>
+                    <Box sx={{ display: 'flex', gap: 2 }}>
+                        {configItems.map((item, idx) => (
+                            <Box key={idx} sx={{
+                                flex: 1,
+                                p: 2,
+                                borderRadius: 3,
+                                bgcolor: alpha(item.color, 0.04),
+                                border: '1px solid',
+                                borderColor: alpha(item.color, 0.1)
+                            }}>
+                                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1 }}>
+                                    <Box sx={{ color: item.color, display: 'flex' }}>{item.icon}</Box>
+                                    <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', fontSize: '0.6rem' }}>
+                                        {item.label}
+                                    </Typography>
+                                </Stack>
+                                <Typography variant="h5" sx={{ fontWeight: 900, color: 'text.primary', display: 'flex', alignItems: 'baseline', gap: 0.5 }}>
+                                    {item.value}
+                                    <Typography variant="caption" sx={{ fontSize: '0.65rem', fontWeight: 700, opacity: 0.5, textTransform: 'uppercase' }}>
+                                        {item.sub}
+                                    </Typography>
+                                </Typography>
+                            </Box>
+                        ))}
+                    </Box>
+
+                    <Divider sx={{ opacity: 0.05 }} />
+
+                    <Stack spacing={1.5}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Stack direction="row" spacing={1} alignItems="center">
+                                <AutoTopicIcon sx={{ fontSize: 16, color: autoTopicCreation ? 'success.main' : 'text.disabled' }} />
+                                <Typography variant="body2" sx={{ fontSize: '0.7rem', color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>Auto Creation</Typography>
+                            </Stack>
+                            <Chip
+                                label={autoTopicCreation ? 'Enabled' : 'Disabled'}
+                                size="small"
+                                sx={{
+                                    height: 20, fontSize: '0.6rem', fontWeight: 900, textTransform: 'uppercase',
+                                    bgcolor: autoTopicCreation ? alpha(theme.palette.success.main, 0.1) : alpha(theme.palette.divider, 0.1),
+                                    color: autoTopicCreation ? 'success.main' : 'text.secondary',
+                                    borderRadius: 1.5
+                                }}
+                            />
+                        </Box>
+
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <Stack direction="row" spacing={1} alignItems="center">
+                                <SecurityIcon sx={{ fontSize: 16, color: uncleanLeaderElection ? 'warning.main' : 'success.main' }} />
+                                <Typography variant="body2" sx={{ fontSize: '0.7rem', color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>Unclean Election</Typography>
+                            </Stack>
+                            <Chip
+                                label={uncleanLeaderElection ? 'Allowed' : 'Prohibited'}
+                                size="small"
+                                sx={{
+                                    height: 20, fontSize: '0.6rem', fontWeight: 900, textTransform: 'uppercase',
+                                    bgcolor: uncleanLeaderElection ? alpha(theme.palette.warning.main, 0.1) : alpha(theme.palette.success.main, 0.1),
+                                    color: uncleanLeaderElection ? 'warning.main' : 'success.main',
+                                    borderRadius: 1.5
+                                }}
+                            />
+                        </Box>
+                    </Stack>
+                </Stack>
             </CardContent>
         </Card>
     );
 };
+

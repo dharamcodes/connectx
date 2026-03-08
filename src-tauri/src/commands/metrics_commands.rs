@@ -1,6 +1,8 @@
 use crate::kafka;
 use crate::state::SharedState;
+use rdkafka::consumer::{BaseConsumer, Consumer};
 use serde::Serialize;
+use std::time::Duration;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::State;
 
@@ -36,7 +38,6 @@ pub async fn get_cluster_metrics(
         .map_err(|e| format!("Failed to list topics: {}", e))?;
 
     let mut tasks = Vec::new();
-    let mut total_partitions = 0i32;
 
     for topic in topics {
         let topic_name = topic.name.clone();
@@ -45,7 +46,6 @@ pub async fn get_cluster_metrics(
             continue;
         }
         for partition in topic.partitions {
-            total_partitions += 1;
             let partition_client = client
                 .partition_client(
                     topic_name.clone(),
@@ -77,12 +77,35 @@ pub async fn get_cluster_metrics(
         .expect("Time went backwards")
         .as_millis() as u64;
 
+    // Fetch real health metrics via rdkafka
+    let mut offline_partition_count = 0;
+    let mut leader_partition_count = 0;
+    let mut follower_partition_count = 0;
+
+    let rd_config = crate::kafka::create_rdkafka_config(&config);
+    if let Ok(consumer) = rd_config.create::<BaseConsumer>() {
+        if let Ok(metadata) = consumer.fetch_metadata(None, Duration::from_secs(5)) {
+            for topic in metadata.topics() {
+                if topic.name().starts_with('_') {
+                    continue;
+                }
+                for partition in topic.partitions() {
+                    leader_partition_count += 1;
+                    if partition.leader() < 0 {
+                        offline_partition_count += 1;
+                    }
+                    follower_partition_count += (partition.replicas().len() as i32) - 1;
+                }
+            }
+        }
+    }
+
     Ok(ClusterMetrics {
         total_messages,
-        active_controller_count: 1,
-        offline_partition_count: 0,
+        active_controller_count: 1, // Usually 1 in Kafka
+        offline_partition_count,
         timestamp,
-        leader_partition_count: total_partitions,
-        follower_partition_count: 0,
+        leader_partition_count,
+        follower_partition_count,
     })
 }

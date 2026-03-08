@@ -1,6 +1,8 @@
 use crate::kafka;
 use crate::models::cluster_metadata::{ClusterMetadata, ClusterMode, ClusterState};
 use crate::state::SharedState;
+use rdkafka::admin::{AdminClient, AdminOptions, ResourceSpecifier};
+use rdkafka::client::DefaultClientContext;
 use rdkafka::consumer::{BaseConsumer, Consumer};
 use std::time::Duration;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -51,17 +53,22 @@ pub async fn get_cluster_metadata(
         under_replicated_partitions,
         total_groups,
         total_members,
-    ) = tokio::task::spawn_blocking(move || {
+        controller_id,
+    ): (u32, u32, u32, u32, u32, Option<i32>) = tokio::task::spawn_blocking(move || {
         let consumer_result: Result<BaseConsumer, _> = rd_config.create();
         if let Ok(consumer) = consumer_result {
-            let mut off = 0;
-            let mut ur = 0;
-            let mut broker_count = 0;
-            let mut groups_cnt = 0;
-            let mut members_cnt = 0;
+            let mut off: u32 = 0;
+            let mut ur: u32 = 0;
+            let mut broker_count: u32 = 0;
+            let mut groups_cnt: u32 = 0;
+            let mut members_cnt: u32 = 0;
+            let mut ctrl_id: Option<i32> = None;
 
             if let Ok(metadata) = consumer.fetch_metadata(None, Duration::from_secs(5)) {
                 broker_count = metadata.brokers().len() as u32;
+                // rdkafka doesn't easily expose controller_id in Metadata yet.
+                // We'll use orig_broker_id as a hint or leave as None if not sure.
+                ctrl_id = Some(metadata.orig_broker_id());
                 for t in metadata.topics() {
                     for p in t.partitions() {
                         if p.leader() < 0 {
@@ -83,33 +90,84 @@ pub async fn get_cluster_metadata(
                     .sum();
             }
 
-            (broker_count, off, ur, groups_cnt, members_cnt)
+            (broker_count, off, ur, groups_cnt, members_cnt, ctrl_id)
         } else {
-            (0, 0, 0, 0, 0)
+            (0, 0, 0, 0, 0, None)
         }
     })
     .await
-    .unwrap_or((0, 0, 0, 0, 0));
+    .unwrap_or((0, 0, 0, 0, 0, None));
 
-    let (stored_group_count, producer_count) = {
+    // Fetch dynamic configurations using AdminClient
+    let mut log_retention_hours = 168;
+    let mut auto_topic_creation = true;
+    let mut unclean_leader_election = false;
+    let kafka_version = "3.x".to_string();
+    let mut cluster_mode = ClusterMode::KRaft;
+
+    let mut message_format = "3.x".to_string();
+
+    if let Some(ctrl) = controller_id {
+        let admin_config = crate::kafka::create_rdkafka_config(&config);
+        if let Ok(admin_client) = admin_config.create::<AdminClient<DefaultClientContext>>() {
+            let resources = [ResourceSpecifier::Broker(ctrl)];
+            if let Ok(configs) = admin_client
+                .describe_configs(&resources, &AdminOptions::new())
+                .await
+            {
+                for config_res in configs {
+                    if let Ok(resource_configs) = config_res {
+                        for entry in resource_configs.entries {
+                            match entry.name.as_str() {
+                                "log.retention.hours" => {
+                                    if let Some(ref val) = entry.value {
+                                        if let Ok(v) = val.parse::<i64>() {
+                                            log_retention_hours = v;
+                                        }
+                                    }
+                                }
+                                "auto.create.topics.enable" => {
+                                    auto_topic_creation =
+                                        entry.value.as_deref().unwrap_or("true") == "true";
+                                }
+                                "unclean.leader.election.enable" => {
+                                    unclean_leader_election =
+                                        entry.value.as_deref().unwrap_or("false") == "true";
+                                }
+                                "log.message.format.version" => {
+                                    if let Some(val) = entry.value {
+                                        message_format = val;
+                                    }
+                                }
+                                "zookeeper.connect" => {
+                                    // If this exists, it's likely a ZooKeeper mode cluster
+                                    cluster_mode = ClusterMode::ZooKeeper;
+                                }
+                                _ => {}
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    let stored_group_count = {
         let app_state = state.0.lock().unwrap();
-        let groups = app_state
+        app_state
             .consumer_groups
             .get(&cluster_id)
             .map(|g| g.len())
-            .unwrap_or(0) as u32;
-
-        // Count user topics (non-internal) as a dynamic proxy for Producers
-        // In Kafka protocol, there is no global "active producers" count without JMX.
-        let pc = topic_count.saturating_sub(internal_topics as u32);
-        (groups, pc)
+            .unwrap_or(0) as u32
     };
+
+    let producer_count = topic_count;
 
     Ok(ClusterMetadata {
         cluster_id: cluster_id.clone(),
-        kafka_version: "3.x".to_string(),
-        mode: ClusterMode::KRaft,
-        controller_id: None,
+        kafka_version,
+        mode: cluster_mode,
+        controller_id,
         uptime_seconds: SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_secs())
@@ -133,9 +191,9 @@ pub async fn get_cluster_metadata(
         isr_expand_events: 0,
 
         default_replication_factor,
-        auto_topic_creation_enabled: true,
-        unclean_leader_election_enabled: false,
-        log_retention_hours: 168,
-        message_format_version: "3.x".to_string(),
+        auto_topic_creation_enabled: auto_topic_creation,
+        unclean_leader_election_enabled: unclean_leader_election,
+        log_retention_hours,
+        message_format_version: message_format,
     })
 }

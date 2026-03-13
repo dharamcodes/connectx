@@ -159,19 +159,18 @@ const ProducerView: React.FC = () => {
     return (
         <Box sx={{ height: '100%', overflow: 'hidden', display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
 
-            {/* Left Column (Input Form Sidebar) — 420px */}
+            {/* Left Column (Input Form Sidebar) — 480px */}
             <Box sx={{
-                width: 420,
+                width: 480,
                 flexShrink: 0,
                 borderRight: '1px solid',
                 borderColor: 'divider',
                 bgcolor: 'background.paper',
-                backdropFilter: 'blur(12px)',
                 height: '100%',
                 overflow: 'auto',
-                p: 2
+                p: 2.5
             }}>
-                <Stack spacing={2}>
+                <Stack spacing={2.5}>
                     <ProduceHeader
                         topic={topic}
                         onTopicChange={setTopic}

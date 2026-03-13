@@ -2,11 +2,10 @@ import React from 'react';
 import {
     Card, CardContent, Stack, Typography, Box, Tabs, Tab,
     TextField, IconButton, Button, Alert, CircularProgress, useTheme, alpha,
-    Dialog, DialogTitle, DialogContent, DialogActions, Tooltip,
+    Dialog, DialogTitle, DialogContent, DialogActions,
     Snackbar, Slide, SlideProps
 } from '@mui/material';
 import {
-    DataObjectRounded as DataObjectIcon,
     AddRounded as AddIcon,
     SendRounded as SendIcon,
     ClearRounded as ClearIcon,
@@ -19,36 +18,30 @@ import {
 import Editor from 'react-simple-code-editor';
 import Prism from 'prismjs';
 import 'prismjs/components/prism-json';
-import 'prismjs/components/prism-json';
+
+import { Header } from '../types';
+
 // Custom theme-aware syntax highlighting
 const getJsonEditorSx = (mode: 'light' | 'dark') => ({
     flex: 1,
     overflow: 'auto',
-    p: 1,
+    p: 1.5,
     fontFamily: '"Fira code", "Fira Mono", monospace',
     fontSize: 13,
     '& .token.property, & .token.key, & .token.attr-name': {
-        color: mode === 'dark' ? '#c07df7' : '#881391', // Purple/Pink
+        color: mode === 'dark' ? '#c397e8' : '#813da3',
     },
     '& .token.string': {
-        color: mode === 'dark' ? '#9ece6a' : '#1a5e1a', // Green
+        color: mode === 'dark' ? '#a5e075' : '#1a5e1a',
     },
     '& .token.number, & .token.boolean, & .token.null': {
-        color: mode === 'dark' ? '#ff9e64' : '#1c00cf', // Orange/Blue
-    },
-    '& .token.operator, & .token.punctuation': {
-        color: mode === 'dark' ? '#a9b1d6' : '#393a34', // Gray/Neutral
-    },
-    '& .token.comment': {
-        color: mode === 'dark' ? '#565f89' : '#008000', // Dimmed Gray/Green
+        color: mode === 'dark' ? '#ff9e64' : '#1c00cf',
     },
     '& textarea, & pre': {
-        color: mode === 'dark' ? '#cfd2d1' : '#1c1c1c',
+        color: mode === 'dark' ? '#f0f0f0' : '#1c1c1c',
         outline: 'none !important',
     }
 });
-
-import { Header } from '../types';
 
 interface ProduceMessageInputProps {
     formatIndex: number;
@@ -61,15 +54,14 @@ interface ProduceMessageInputProps {
     onAddHeader: () => void;
     onRemoveHeader: (idx: number) => void;
     onUpdateHeader: (idx: number, field: 'key' | 'value', val: string) => void;
-    publishMode: 'once' | 'keep' | 'interval';
-    onPublishModeChange: (val: 'once' | 'keep' | 'interval') => void;
+    publishMode: 'once' | 'loop' | 'interval';
+    onPublishModeChange: (val: 'once' | 'loop' | 'interval') => void;
     intervalValue: number;
     onIntervalValueChange: (val: number) => void;
     intervalUnit: 'ms' | 's' | 'm' | 'h' | 'd';
     onIntervalUnitChange: (val: 'ms' | 's' | 'm' | 'h' | 'd') => void;
     isPublishingLoop: boolean;
     onTogglePublishLoop: () => void;
-
     onSend: (e?: React.MouseEvent<HTMLButtonElement>) => void;
     sending: boolean;
     feedback: { type: 'success' | 'error'; text: string } | null;
@@ -79,30 +71,11 @@ interface ProduceMessageInputProps {
 const SlideTransition = (props: SlideProps) => <Slide {...props} direction="left" />;
 
 export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
-    formatIndex,
-    onFormatChange,
-    msgKey,
-    onKeyChange,
-    msgValue,
-    onValueChange,
-    headers,
-    onAddHeader,
-    onRemoveHeader,
-    onUpdateHeader,
-
-    publishMode,
-    onPublishModeChange,
-    intervalValue,
-    onIntervalValueChange,
-    intervalUnit,
-    onIntervalUnitChange,
-    isPublishingLoop,
-    onTogglePublishLoop,
-
-    onSend,
-    sending,
-    feedback,
-    onClearFeedback
+    formatIndex, onFormatChange, msgKey, onKeyChange, msgValue, onValueChange,
+    headers, onAddHeader, onRemoveHeader, onUpdateHeader,
+    publishMode, onPublishModeChange, intervalValue, onIntervalValueChange,
+    intervalUnit, onIntervalUnitChange, isPublishingLoop, onTogglePublishLoop,
+    onSend, sending, feedback, onClearFeedback
 }) => {
     const theme = useTheme();
     const [isFullEditOpen, setIsFullEditOpen] = React.useState(false);
@@ -119,59 +92,58 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
     };
 
     return (
-        <Card sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-            <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, '&:last-child': { pb: 2 } }}>
-                <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5, flexShrink: 0 }}>
-                    <DataObjectIcon sx={{ fontSize: 16, color: 'success.main' }} />
-                    <Typography variant="caption" sx={{ fontWeight: 700, textTransform: 'uppercase', color: 'success.main', letterSpacing: '0.05em' }}>
-                        PAYLOAD & HEADERS
-                    </Typography>
-                </Stack>
-
-                <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 4, flexShrink: 0 }}>
-                    <Tabs
-                        value={formatIndex}
-                        onChange={(_, v) => onFormatChange(v)}
-                        sx={{ minHeight: 36 }}
-                    >
-                        <Tab label="STRING" icon={<StringIcon sx={{ fontSize: 14 }} />} iconPosition="start" disabled={isPublishingLoop} sx={{ minHeight: 36, fontSize: '0.75rem' }} />
-                        <Tab label="JSON" icon={<JsonIcon sx={{ fontSize: 14 }} />} iconPosition="start" disabled={isPublishingLoop} sx={{ minHeight: 36, fontSize: '0.75rem' }} />
-                        <Tab label="BINARY" icon={<BinaryIcon sx={{ fontSize: 14 }} />} iconPosition="start" disabled={isPublishingLoop} sx={{ minHeight: 36, fontSize: '0.75rem' }} />
-                    </Tabs>
-                </Box>
-
-                <Stack spacing={2} sx={{ flex: 1, minHeight: 0, overflow: 'auto', pr: 0.5, pt: 1 }}>
+        <Card variant="outlined" sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, borderRadius: 2 }}>
+            <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, p: 2, '&:last-child': { pb: 2 } }}>
+                <Stack spacing={2} sx={{ flex: 1, minHeight: 0, overflow: 'auto', pr: 1, pt: 1.5 }}>
                     <TextField
                         fullWidth
                         label="MESSAGE KEY (OPTIONAL)"
                         value={msgKey}
                         onChange={(e) => onKeyChange(e.target.value)}
                         disabled={isPublishingLoop}
-                        placeholder="e.g. user_123"
-                        autoComplete="off"
-                        sx={{ '& .MuiInputBase-root': { minHeight: 52 }, flexShrink: 0 }}
+                        size="small"
+                        placeholder="e.g. key_001"
+                        InputLabelProps={{ shrink: true }}
+                        sx={{
+                            '& .MuiInputBase-root': {
+                                height: 44,
+                                borderRadius: 1.5,
+                                fontSize: '0.9rem',
+                                bgcolor: 'action.hover',
+                            },
+                            '& .MuiInputLabel-root': {
+                                bgcolor: 'background.paper',
+                                px: 0.5,
+                                zIndex: 1
+                            },
+                        }}
                     />
 
-                    <Box sx={{ height: 260, flexShrink: 0, display: 'flex', flexDirection: 'column' }}>
-                        {formatIndex === 1 ? (
-                            <Box sx={{
-                                flex: 1,
-                                display: 'flex',
-                                flexDirection: 'column',
-                                position: 'relative',
-                                borderRadius: 1,
-                                border: (theme) => `1px solid ${(() => { try { JSON.parse(msgValue || "{}"); return theme.palette.divider; } catch { return theme.palette.error.main; } })()}`,
-                                bgcolor: 'background.paper',
-                                overflow: 'hidden',
-                                '&:hover': {
-                                    borderColor: 'primary.main',
-                                }
-                            }}>
-                                <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ bgcolor: 'action.hover', px: 1.5, py: 0.75, borderBottom: '1px solid', borderColor: 'divider' }}>
-                                    <Stack direction="row" spacing={1} alignItems="center">
-                                        <Typography variant="caption" fontWeight={700} color="text.secondary">MESSAGE VALUE (JSON)</Typography>
-                                    </Stack>
-                                    <Stack direction="row" spacing={1} alignItems="center">
+                    <Box sx={{ flexShrink: 0 }}>
+                        <Tabs
+                            value={formatIndex}
+                            onChange={(_, v) => onFormatChange(v)}
+                            sx={{ minHeight: 40, borderBottom: '1px solid', borderColor: 'divider', mb: 2 }}
+                        >
+                            <Tab label="STRING" icon={<StringIcon sx={{ fontSize: 14 }} />} iconPosition="start" disabled={isPublishingLoop} sx={{ minHeight: 40, fontSize: '0.75rem', fontWeight: 700 }} />
+                            <Tab label="JSON" icon={<JsonIcon sx={{ fontSize: 14 }} />} iconPosition="start" disabled={isPublishingLoop} sx={{ minHeight: 40, fontSize: '0.75rem', fontWeight: 700 }} />
+                            <Tab label="BINARY" icon={<BinaryIcon sx={{ fontSize: 14 }} />} iconPosition="start" disabled={isPublishingLoop} sx={{ minHeight: 40, fontSize: '0.75rem', fontWeight: 700 }} />
+                        </Tabs>
+
+                        <Box sx={{
+                            height: 200,
+                            borderRadius: 1.5,
+                            border: '1px solid',
+                            borderColor: alpha(theme.palette.divider, 0.8),
+                            overflow: 'hidden',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            bgcolor: theme.palette.mode === 'dark' ? alpha('#000', 0.1) : '#fff'
+                        }}>
+                            <Box sx={{ bgcolor: 'action.hover', px: 1.5, py: 1, display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid', borderColor: 'divider' }}>
+                                <Typography variant="caption" sx={{ fontWeight: 700, opacity: 0.7, textTransform: 'uppercase' }}>Editor</Typography>
+                                <Stack direction="row" spacing={0.5}>
+                                    {formatIndex === 1 && (
                                         <Button
                                             size="small"
                                             disabled={isPublishingLoop}
@@ -181,262 +153,217 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                                                     onValueChange(formatted);
                                                 } catch (e) { }
                                             }}
-                                            sx={{ fontSize: '0.65rem', minWidth: 0, py: 0.25, fontWeight: 800 }}
+                                            sx={{ fontSize: '0.65rem', py: 0.25, fontWeight: 700, minWidth: 0, px: 1 }}
                                         >
                                             FORMAT
                                         </Button>
-                                        <Tooltip title="Expand Editor (Full Screen)">
-                                            <IconButton
-                                                size="small"
-                                                onClick={handleOpenFullEdit}
-                                                sx={{ color: 'primary.main', p: 0.25 }}
-                                            >
-                                                <ExpandIcon sx={{ fontSize: 18 }} />
-                                            </IconButton>
-                                        </Tooltip>
-                                    </Stack>
+                                    )}
+                                    <IconButton size="small" onClick={handleOpenFullEdit} sx={{ p: 0.25 }}>
+                                        <ExpandIcon sx={{ fontSize: 18 }} />
+                                    </IconButton>
                                 </Stack>
-                                <Box sx={{
-                                    ...getJsonEditorSx(theme.palette.mode as 'light' | 'dark'),
-                                    pointerEvents: isPublishingLoop ? 'none' : 'auto',
-                                    opacity: isPublishingLoop ? 0.6 : 1
-                                }}>
-                                    <Editor
-                                        value={msgValue}
-                                        onValueChange={onValueChange}
-                                        highlight={(code: string) => Prism.highlight(code, Prism.languages.json, 'json')}
-                                        padding={10}
-                                        readOnly={isPublishingLoop}
-                                        style={{
-                                            fontFamily: 'inherit',
-                                            fontSize: 'inherit',
-                                            minHeight: '100%',
-                                        }}
-                                        placeholder='{"key": "value"}'
-                                    />
-                                </Box>
-                                {msgValue.length > 0 && (() => { try { JSON.parse(msgValue); return null; } catch { return <Typography color="error" variant="caption" sx={{ px: 1, pb: 1 }}>Invalid JSON format</Typography>; } })()}
                             </Box>
-                        ) : (
-                            <TextField
-                                fullWidth
-                                label="MESSAGE VALUE"
-                                required
-                                multiline
-                                minRows={5}
-                                maxRows={15}
-                                value={msgValue}
-                                onChange={(e) => onValueChange(e.target.value)}
-                                disabled={isPublishingLoop}
-                                placeholder={
-                                    formatIndex === 0 ? 'Hello World' : '48656c6c6f20576f726c64'
-                                }
-                                sx={{ flex: 1, '& .MuiInputBase-root': { height: '100%', alignItems: 'flex-start' }, '& .MuiInputBase-input': { overflow: 'auto' } }}
-                            />
-                        )}
+                            <Box sx={getJsonEditorSx(theme.palette.mode as 'light' | 'dark')}>
+                                <Editor
+                                    value={msgValue}
+                                    onValueChange={onValueChange}
+                                    highlight={(code: string) => formatIndex === 1 ? Prism.highlight(code, Prism.languages.json, 'json') : code}
+                                    padding={12}
+                                    readOnly={isPublishingLoop}
+                                    style={{
+                                        fontFamily: '"Fira code", monospace',
+                                        fontSize: '13px',
+                                        minHeight: '100%',
+                                        pointerEvents: isPublishingLoop ? 'none' : 'auto',
+                                        opacity: isPublishingLoop ? 0.6 : 1
+                                    }}
+                                    placeholder={formatIndex === 1 ? '{"key": "value"}' : 'Enter message value...'}
+                                />
+                            </Box>
+                        </Box>
                     </Box>
 
-                    <Box sx={{ flexGrow: 0, overflow: 'auto', maxHeight: 200, pr: 0.5 }}>
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1, position: 'sticky', top: 0, bgcolor: 'background.paper', zIndex: 1 }}>
-                            <Typography variant="caption" fontWeight={700} color="text.secondary">HEADERS</Typography>
-                            <Button size="small" startIcon={<AddIcon />} onClick={onAddHeader} disabled={isPublishingLoop} sx={{ fontSize: '0.7rem' }}>ADD HEADER</Button>
+                    <Box sx={{ mt: 1 }}>
+                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1.5 }}>
+                            <Typography variant="caption" sx={{ fontWeight: 800, opacity: 0.6, letterSpacing: '0.05em' }}>HEADERS</Typography>
+                            <Button
+                                variant="outlined"
+                                startIcon={<AddIcon />}
+                                size="small"
+                                onClick={onAddHeader}
+                                disabled={isPublishingLoop}
+                                sx={{ borderRadius: 1.5, py: 0.25, fontSize: '0.65rem', fontWeight: 800 }}
+                            >
+                                NEW HEADER
+                            </Button>
                         </Stack>
-                        <Stack spacing={1}>
+                        <Stack spacing={1} sx={{ maxHeight: 150, overflowY: 'auto', pr: 0.5 }}>
                             {headers.map((h, i) => (
                                 <Stack key={i} direction="row" spacing={1} alignItems="center">
                                     <TextField
-                                        placeholder="KEY"
+                                        placeholder="Header Key"
                                         size="small"
                                         value={h.key}
                                         onChange={(e) => onUpdateHeader(i, 'key', e.target.value)}
                                         disabled={isPublishingLoop}
-                                        sx={{ flex: 1 }}
+                                        sx={{
+                                            flex: 1,
+                                            '& .MuiInputBase-root': { height: 36, borderRadius: 1.5, fontSize: '0.8rem' }
+                                        }}
                                     />
                                     <TextField
-                                        placeholder="VALUE"
+                                        placeholder="Value"
                                         size="small"
                                         value={h.value}
                                         onChange={(e) => onUpdateHeader(i, 'value', e.target.value)}
                                         disabled={isPublishingLoop}
-                                        sx={{ flex: 1 }}
+                                        sx={{
+                                            flex: 1,
+                                            '& .MuiInputBase-root': { height: 36, borderRadius: 1.5, fontSize: '0.8rem' }
+                                        }}
                                     />
-                                    <IconButton size="small" color="error" onClick={() => onRemoveHeader(i)} disabled={isPublishingLoop}>
+                                    <IconButton size="small" color="error" onClick={() => onRemoveHeader(i)} disabled={isPublishingLoop} sx={{ p: 0.5 }}>
                                         <ClearIcon sx={{ fontSize: 16 }} />
                                     </IconButton>
                                 </Stack>
                             ))}
+                            {headers.length === 0 && (
+                                <Typography variant="caption" sx={{ opacity: 0.4, textAlign: 'center', py: 1 }}>No headers provided</Typography>
+                            )}
                         </Stack>
                     </Box>
                 </Stack>
 
-                <Snackbar
-                    open={!!feedback}
-                    autoHideDuration={4000}
-                    onClose={onClearFeedback}
-                    anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-                    TransitionComponent={SlideTransition}
-                    sx={{ mb: 2, mr: 2 }}
-                >
-                    {feedback ? (
-                        <Alert
-                            onClose={onClearFeedback}
-                            severity={feedback.type}
-                            variant="filled"
+                <Box sx={{ mt: 3, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+                    <Stack spacing={2}>
+                        <Stack direction="row" spacing={2} alignItems="center">
+                            <Box sx={{ flex: 1 }}>
+                                <Typography variant="caption" sx={{ fontWeight: 800, opacity: 0.6, display: 'block', mb: 1 }}>DELIVERY BEHAVIOR</Typography>
+                                <Box sx={{ display: 'flex', gap: 1 }}>
+                                    {(['once', 'interval', 'loop'] as const).map((mode) => (
+                                        <Button
+                                            key={mode}
+                                            variant={publishMode === mode ? 'contained' : 'outlined'}
+                                            size="small"
+                                            onClick={() => onPublishModeChange(mode)}
+                                            disabled={isPublishingLoop}
+                                            sx={{
+                                                flex: 1,
+                                                borderRadius: 1.5,
+                                                fontSize: '0.65rem',
+                                                fontWeight: 800,
+                                                boxShadow: 'none',
+                                                height: 32,
+                                                '&:hover': { boxShadow: 'none' }
+                                            }}
+                                        >
+                                            {mode.toUpperCase()}
+                                        </Button>
+                                    ))}
+                                </Box>
+                            </Box>
+                        </Stack>
+
+                        {publishMode === 'interval' && (
+                            <Box sx={{ bgcolor: 'action.hover', p: 1.5, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+                                <Stack direction="row" spacing={2} alignItems="center">
+                                    <TextField
+                                        type="number"
+                                        size="small"
+                                        label="RATE"
+                                        value={intervalValue}
+                                        disabled={isPublishingLoop}
+                                        onChange={(e) => onIntervalValueChange(Math.max(1, parseInt(e.target.value) || 0))}
+                                        sx={{ width: 100, '& .MuiInputBase-root': { height: 40, borderRadius: 1.5 } }}
+                                    />
+                                    <Box sx={{ display: 'flex', gap: 0.5, flex: 1 }}>
+                                        {(['ms', 's', 'm', 'h'] as const).map((u) => (
+                                            <Button
+                                                key={u}
+                                                size="small"
+                                                variant={intervalUnit === u ? 'contained' : 'outlined'}
+                                                disabled={isPublishingLoop}
+                                                onClick={() => onIntervalUnitChange(u)}
+                                                sx={{
+                                                    minWidth: 40,
+                                                    height: 32,
+                                                    borderRadius: 1.5,
+                                                    fontSize: '0.7rem',
+                                                    fontWeight: 800,
+                                                    boxShadow: 'none',
+                                                }}
+                                            >
+                                                {u.toUpperCase()}
+                                            </Button>
+                                        ))}
+                                    </Box>
+                                </Stack>
+                            </Box>
+                        )}
+
+                        <Button
+                            variant="contained"
+                            fullWidth
+                            color={isPublishingLoop ? 'error' : 'primary'}
+                            size="large"
+                            onClick={publishMode === 'once' ? (e) => onSend(e) : onTogglePublishLoop}
+                            disabled={sending || !msgValue.trim()}
+                            startIcon={sending ? <CircularProgress size={18} color="inherit" /> : (isPublishingLoop ? <ClearIcon /> : <SendIcon />)}
                             sx={{
-                                width: '100%',
-                                borderRadius: 1.5,
-                                fontWeight: 600,
-                                fontSize: '0.8rem',
-                                boxShadow: theme.shadows[8]
+                                height: 52,
+                                borderRadius: 2,
+                                fontWeight: 900,
+                                fontSize: '0.9rem',
+                                boxShadow: theme.palette.mode === 'dark' ? '0 8px 32px rgba(139, 92, 246, 0.3)' : '0 8px 24px rgba(37, 99, 235, 0.2)',
+                                '&:hover': { boxShadow: 'none' }
                             }}
                         >
-                            {feedback.text}
-                        </Alert>
-                    ) : undefined}
-                </Snackbar>
-
-                <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
-                    <TextField
-                        select
-                        size="small"
-                        label="DELIVERY MODE"
-                        value={publishMode}
-                        onChange={(e) => onPublishModeChange(e.target.value as any)}
-                        disabled={isPublishingLoop}
-                        SelectProps={{ native: true }}
-                        sx={{ minWidth: 140 }}
-                    >
-                        <option value="once">PUBLISH ONCE</option>
-                        <option value="interval">FIXED INTERVAL</option>
-                        <option value="keep">CONTINUOUS LOOP</option>
-                    </TextField>
-
-                    {publishMode === 'interval' && (
-                        <>
-                            <TextField
-                                type="number"
-                                size="small"
-                                label="VALUE"
-                                value={intervalValue}
-                                disabled={isPublishingLoop}
-                                onChange={(e) => onIntervalValueChange(Math.max(1, parseInt(e.target.value) || 0))}
-                                sx={{ width: 80 }}
-                            />
-                            <Stack direction="row" spacing={0.5}>
-                                {(['ms', 's', 'm', 'h'] as const).map((u) => (
-                                    <IconButton
-                                        key={u}
-                                        size="small"
-                                        disabled={isPublishingLoop}
-                                        onClick={() => onIntervalUnitChange(u)}
-                                        sx={{
-                                            width: 32,
-                                            height: 32,
-                                            fontSize: '0.65rem',
-                                            fontWeight: 800,
-                                            border: '1px solid',
-                                            borderColor: intervalUnit === u ? 'primary.main' : 'divider',
-                                            bgcolor: intervalUnit === u ? alpha(theme.palette.primary.main, 0.1) : 'transparent',
-                                            color: intervalUnit === u ? 'primary.main' : 'text.secondary',
-                                            '&:hover': { bgcolor: alpha(theme.palette.primary.main, 0.05) }
-                                        }}
-                                    >
-                                        {u.toUpperCase()}
-                                    </IconButton>
-                                ))}
-                            </Stack>
-                        </>
-                    )}
+                            {sending ? 'SENDING...' : (
+                                isPublishingLoop ? 'STOP PUBLISHING' :
+                                    (publishMode === 'once' ? 'PRODUCE MESSAGE' : 'START CONTINUOUS DELIVERY')
+                            )}
+                        </Button>
+                    </Stack>
                 </Box>
-
-                {publishMode === 'once' ? (
-                    <Button
-                        variant="contained"
-                        fullWidth
-                        size="large"
-                        startIcon={sending ? <CircularProgress size={18} color="inherit" /> : <SendIcon />}
-                        onClick={(e: React.MouseEvent<HTMLButtonElement>) => onSend(e)}
-                        disabled={sending || !msgValue.trim()}
-                        sx={{ mt: 2, height: 52, borderRadius: 1 }}
-                    >
-                        {sending ? 'SENDING PAYLOAD...' : 'PRODUCE MESSAGE'}
-                    </Button>
-                ) : (
-                    <Button
-                        variant="contained"
-                        fullWidth
-                        size="large"
-                        color={isPublishingLoop ? "error" : "primary"}
-                        onClick={onTogglePublishLoop}
-                        disabled={!msgValue.trim()}
-                        sx={{ mt: 2, height: 52, borderRadius: 1 }}
-                    >
-                        {isPublishingLoop
-                            ? (publishMode === 'keep' ? 'STOP CONTINUOUS PUBLISHING' : 'STOP INTERVAL PUBLISHING')
-                            : (publishMode === 'keep' ? 'START CONTINUOUS PUBLISHING' : 'START INTERVAL PUBLISHING')}
-                    </Button>
-                )}
             </CardContent>
 
-            {/* Full Screen Editor Dialog */}
-            <Dialog
-                open={isFullEditOpen}
-                onClose={() => setIsFullEditOpen(false)}
-                maxWidth="md"
-                fullWidth
-                PaperProps={{
-                    sx: { height: '60vh', borderRadius: 1 }
-                }}
+            <Snackbar
+                open={!!feedback}
+                autoHideDuration={4000}
+                onClose={onClearFeedback}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+                TransitionComponent={SlideTransition}
             >
-                <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid', borderColor: 'divider' }}>
-                    <Typography variant="h6" fontWeight={800} fontSize="0.9rem">EXPANDED PAYLOAD EDITOR (JSON)</Typography>
-                    <IconButton size="small" onClick={() => setIsFullEditOpen(false)}>
+                {feedback ? (
+                    <Alert onClose={onClearFeedback} severity={feedback.type} variant="filled" sx={{ borderRadius: 2, fontWeight: 700 }}>
+                        {feedback.text}
+                    </Alert>
+                ) : undefined}
+            </Snackbar>
+
+            <Dialog open={isFullEditOpen} onClose={() => setIsFullEditOpen(false)} maxWidth="md" fullWidth PaperProps={{ sx: { height: '80vh', borderRadius: 3 } }}>
+                <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', p: 2.5 }}>
+                    <Typography variant="h6" sx={{ fontWeight: 900, fontSize: '1.1rem' }}>Expanded Payload Editor</Typography>
+                    <IconButton onClick={() => setIsFullEditOpen(false)}>
                         <ClearIcon />
                     </IconButton>
                 </DialogTitle>
-                <DialogContent sx={{ p: 0, overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
-                    <Box sx={{
-                        ...getJsonEditorSx(theme.palette.mode as 'light' | 'dark'),
-                        p: 2,
-                        bgcolor: theme.palette.mode === 'dark' ? '#0b0e14' : '#fafafa'
-                    }}>
+                <DialogContent sx={{ p: 0, borderTop: '1px solid', borderColor: 'divider', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+                    <Box sx={getJsonEditorSx(theme.palette.mode as 'light' | 'dark')}>
                         <Editor
                             value={tempValue}
                             onValueChange={setTempValue}
                             highlight={(code: string) => Prism.highlight(code, Prism.languages.json, 'json')}
                             padding={20}
-                            style={{
-                                fontFamily: 'inherit',
-                                fontSize: 'inherit',
-                                minHeight: '100%',
-                            }}
-                            placeholder='{"key": "value"}'
+                            style={{ fontFamily: '"Fira code", monospace', fontSize: '14px', minHeight: '100%' }}
                         />
                     </Box>
                 </DialogContent>
-                <DialogActions sx={{ p: 2, borderTop: '1px solid', borderColor: 'divider', gap: 1 }}>
-                    <Button
-                        variant="outlined"
-                        onClick={() => {
-                            try {
-                                const formatted = JSON.stringify(JSON.parse(tempValue), null, 4);
-                                setTempValue(formatted);
-                            } catch (e) { alert("Invalid JSON format"); }
-                        }}
-                        sx={{ borderRadius: 1 }}
-                    >
-                        FORMAT JSON
-                    </Button>
+                <DialogActions sx={{ p: 2.5, gap: 1.5 }}>
+                    <Button variant="outlined" onClick={() => { try { setTempValue(JSON.stringify(JSON.parse(tempValue), null, 4)); } catch (e) { } }} sx={{ borderRadius: 1.5 }}>FORMAT JSON</Button>
                     <Box sx={{ flex: 1 }} />
-                    <Button onClick={() => setIsFullEditOpen(false)} sx={{ borderRadius: 1 }}>CANCEL</Button>
-                    <Button
-                        variant="contained"
-                        startIcon={<ApplyIcon />}
-                        onClick={handleApplyFullEdit}
-                        sx={{ borderRadius: 1, px: 3 }}
-                    >
-                        SET PAYLOAD
-                    </Button>
+                    <Button onClick={() => setIsFullEditOpen(false)}>CANCEL</Button>
+                    <Button variant="contained" startIcon={<ApplyIcon />} onClick={handleApplyFullEdit} sx={{ borderRadius: 1.5, px: 3, fontWeight: 800 }}>APPLY CHANGES</Button>
                 </DialogActions>
             </Dialog>
         </Card>

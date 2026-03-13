@@ -51,7 +51,7 @@ interface ProducerHistoryEntry {
     error?: string;
 }
 
-export type PublishMode = 'once' | 'keep' | 'interval';
+export type PublishMode = 'once' | 'loop' | 'interval';
 export type TimeUnit = 'ms' | 's' | 'm' | 'h' | 'd';
 
 export interface ProducerParams {
@@ -418,7 +418,7 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
         if (!isPublishingLoop || !activeProducerParams || publishMode === 'once') return;
 
         const getDelayMs = () => {
-            if (publishMode === 'keep') return 100; // Small delay for "keep" to avoid blocking JS
+            if (publishMode === 'loop') return 100; // Small delay for "keep" to avoid blocking JS
             const units: Record<TimeUnit, number> = { ms: 1, s: 1000, m: 60000, h: 3600000, d: 86400000 };
             return intervalValue * units[intervalUnit];
         };

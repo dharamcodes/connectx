@@ -66,17 +66,6 @@ export const ProduceHeader: React.FC<ProduceHeaderProps> = ({
 
                     {/* Compression row */}
                     <Box>
-                        {/* <Typography variant="caption" sx={{
-                            fontWeight: 800,
-                            color: 'text.secondary',
-                            letterSpacing: '0.06em',
-                            textTransform: 'uppercase',
-                            fontSize: '0.6rem',
-                            display: 'block',
-                            mb: 1,
-                        }}>
-                            Compression
-                        </Typography> */}
                         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
                             {COMPRESSIONS.map((c) => (
                                 <Chip

@@ -13,9 +13,11 @@ import { ClusterCard } from './components/ClusterCard';
 import { ClusterModal } from './components/ClusterModal';
 import { ClusterDeleteDialog } from './components/ClusterDeleteDialog';
 import { Cluster } from './types';
+import { useError } from '../../components/ErrorBoundary';
 
 const HomeView: React.FC = () => {
     const theme = useTheme();
+    const { showError } = useError();
     const { activeCluster, setActiveCluster } = useKafka();
     const { clusters, loading, connectingId, connectCluster, deleteCluster, saveCluster } = useClusters();
 
@@ -33,7 +35,7 @@ const HomeView: React.FC = () => {
                 const success = await connectCluster(cluster.id);
                 if (success) setActiveCluster(cluster);
             } catch (error) {
-                alert('Connection failed: ' + error);
+                showError(String(error), 'Connection Failed');
             }
         }
     };
@@ -46,7 +48,7 @@ const HomeView: React.FC = () => {
             if (activeCluster?.id === clusterToDelete.id) setActiveCluster(null);
             setDeleteOpen(false);
         } catch (error) {
-            alert('Failed to delete: ' + error);
+            showError(String(error), 'Delete Failed');
         } finally {
             setDeleting(false);
             setClusterToDelete(null);

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useRef, ReactNode } from 'react';
 import { invoke } from '@tauri-apps/api/core';
+import { useError } from '../components/ErrorBoundary';
 
 // ── Shared types ──────────────────────────────────────────────────────────────
 
@@ -128,6 +129,7 @@ interface KafkaContextType {
 const KafkaContext = createContext<KafkaContextType | undefined>(undefined);
 
 export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+    const { showWarning } = useError();
     const [activeCluster, setActiveCluster] = useState<Cluster | null>(null);
     const [metricsHistory, setMetricsHistory] = useState<MetricPoint[]>([]);
 
@@ -265,9 +267,9 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
             } catch (e) {
                 consecutiveErrors++;
                 console.warn(`[Consumer] poll error #${consecutiveErrors}:`, e);
-                // After 3 failures auto-recover to latest so we never get stuck
                 if (consecutiveErrors >= 3) {
                     console.info('[Consumer] Auto-recovering to latest offset');
+                    showWarning('Consumer stream encountered repeated errors. Auto-recovering to latest offset.');
                     runningRequests = runningRequests.map(r => ({ ...r, offset: -2 }));
                     consecutiveErrors = 0;
                 }

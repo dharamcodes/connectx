@@ -38,20 +38,24 @@ export const ClusterCard: React.FC<ClusterCardProps> = ({
 
     return (
         <Card
-            elevation={isActive ? 2 : 0}
+            elevation={0}
             sx={{
                 position: 'relative',
-                borderRadius: 4,
+                borderRadius: 3,
                 overflow: 'hidden',
                 bgcolor: 'background.paper',
                 border: '1px solid',
-                borderColor: isActive ? 'success.main' : 'divider',
-                ...(isEditing && {
-                    borderColor: 'primary.main',
-                }),
+                borderColor: isActive ? alpha(theme.palette.success.main, 0.5) : 'divider',
+                transition: 'border-color 0.2s, box-shadow 0.2s, transform 0.15s',
+                animation: 'fadeInUp 0.25s ease both',
                 '&:hover': {
-                    borderColor: isActive ? 'success.main' : 'primary.main',
-                }
+                    borderColor: isActive ? alpha(theme.palette.success.main, 0.8) : alpha(theme.palette.primary.main, 0.4),
+                    boxShadow: isActive
+                        ? `0 4px 24px ${alpha(theme.palette.success.main, 0.15)}`
+                        : `0 4px 24px ${alpha(theme.palette.primary.main, 0.12)}`,
+                    transform: 'translateY(-1px)',
+                },
+                ...(isEditing && { borderColor: 'primary.main' }),
             }}
         >
             {/* Top accent line */}
@@ -91,22 +95,28 @@ export const ClusterCard: React.FC<ClusterCardProps> = ({
                                         border: `1px solid ${alpha(envPalette.main, 0.2)}`
                                     }}
                                 />
-                                {isActive && (
-                                    <Chip
-                                        label="ACTIVE"
-                                        size="small"
-                                        sx={{
-                                            height: 20,
-                                            fontSize: '0.65rem',
-                                            fontWeight: 800,
-                                            letterSpacing: '0.05em',
-                                            bgcolor: alpha(theme.palette.success.main, 0.1),
-                                            color: theme.palette.success.main,
-                                            border: `1px solid ${alpha(theme.palette.success.main, 0.2)}`,
-                                            borderRadius: 1
-                                        }}
-                                    />
-                                )}
+                        {isActive && (
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
+                                <Box sx={{
+                                    width: 7, height: 7, borderRadius: '50%',
+                                    bgcolor: 'success.light',
+                                    animation: 'pulse 1.8s infinite ease-in-out',
+                                    boxShadow: `0 0 6px ${alpha(theme.palette.success.main, 0.6)}`,
+                                }} />
+                                <Chip
+                                    label="CONNECTED"
+                                    size="small"
+                                    sx={{
+                                        height: 20, fontSize: '0.6rem', fontWeight: 800,
+                                        letterSpacing: '0.05em',
+                                        bgcolor: alpha(theme.palette.success.main, 0.1),
+                                        color: theme.palette.success.light,
+                                        border: `1px solid ${alpha(theme.palette.success.main, 0.25)}`,
+                                        borderRadius: 1
+                                    }}
+                                />
+                            </Box>
+                        )}
                             </Stack>
                         </Box>
                     </Stack>

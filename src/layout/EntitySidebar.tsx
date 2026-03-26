@@ -20,9 +20,11 @@ import { ClusterSidebarItem } from '../features/clusters/components/ClusterSideb
 import { ClusterModal } from '../features/clusters/components/ClusterModal';
 import { ClusterDeleteDialog } from '../features/clusters/components/ClusterDeleteDialog';
 import { Cluster } from '../features/clusters/types';
+import { useError } from '../components/ErrorBoundary';
 
 const EntitySidebar: React.FC = () => {
     const theme = useTheme();
+    const { showError } = useError();
     const {
         activeCluster, setActiveCluster,
         selectedTopic, setSelectedTopic
@@ -54,7 +56,7 @@ const EntitySidebar: React.FC = () => {
                 const success = await connectCluster(cluster.id);
                 if (success) setActiveCluster(cluster);
             } catch (error) {
-                alert('Connection failed: ' + error);
+                showError(String(error), 'Connection Failed');
             }
         }
     };
@@ -67,7 +69,7 @@ const EntitySidebar: React.FC = () => {
             if (activeCluster?.id === clusterToDelete.id) setActiveCluster(null);
             setDeleteOpen(false);
         } catch (error) {
-            alert('Failed to delete: ' + error);
+            showError(String(error), 'Delete Failed');
         } finally {
             setDeleting(false);
             setClusterToDelete(null);

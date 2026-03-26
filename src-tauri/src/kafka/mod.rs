@@ -46,6 +46,29 @@ pub fn create_rdkafka_config(cluster: &ClusterConfig) -> rdkafka::config::Client
             config.set("sasl.username", username);
             config.set("sasl.password", password);
         }
+        crate::models::cluster::KafkaAuth::SaslGssapi { principal, keytab } => {
+            config.set("sasl.mechanism", "GSSAPI");
+            config.set("sasl.kerberos.principal", principal);
+            config.set("sasl.kerberos.service.name", "kafka");
+            
+            // Configure keytab or use ticket cache
+            if let Some(keytab_path) = keytab {
+                if !keytab_path.is_empty() {
+                    // Use keytab file
+                    config.set("sasl.kerberos.keytab", keytab_path);
+                    // Disable kinit when using keytab directly
+                    config.set("sasl.kerberos.kinit.cmd", "");
+                } else {
+                    // Use existing Kerberos ticket cache
+                    config.set("sasl.kerberos.kinit.cmd", "kinit -R");
+                }
+            } else {
+                // Use existing Kerberos ticket cache (default behavior)
+                config.set("sasl.kerberos.kinit.cmd", "kinit -R");
+            }
+            
+            config.set("sasl.kerberos.min.time.before.relogin", "60000");
+        }
     }
 
     config

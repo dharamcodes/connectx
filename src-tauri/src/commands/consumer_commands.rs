@@ -1,9 +1,7 @@
 use crate::kafka;
 use crate::state::{save_state, SharedState};
-use rdkafka::consumer::{BaseConsumer, Consumer};
 use rskafka::client::partition::{OffsetAt, UnknownTopicHandling};
 use serde::{Deserialize, Serialize};
-use std::time::Duration;
 use tauri::{command, State};
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -61,30 +59,18 @@ pub async fn get_consumer_groups(
 
     let mut rd_config = kafka::create_rdkafka_config(&config);
     rd_config.set("group.id", "connectx-group-explorer");
+    // Add timeout settings to prevent hanging
+    rd_config.set("metadata.request.timeout.ms", "5000");
+    rd_config.set("socket.timeout.ms", "5000");
+    rd_config.set("api.version.request.timeout.ms", "5000");
 
-    let real_groups = tokio::task::spawn_blocking(move || {
-        let consumer: BaseConsumer = rd_config.create().ok()?;
-        let list = consumer
-            .fetch_group_list(None, Duration::from_secs(5))
-            .ok()?;
-
-        Some(
-            list.groups()
-                .iter()
-                .map(|g| ConsumerGroup {
-                    id: g.name().to_string(),
-                    state: g.state().to_string(),
-                    members: g.members().len() as u32,
-                    topics: vec![], // Detailed topic info requires per-group describe
-                    total_lag: 0,
-                    coordinator_id: 0,
-                    protocol: g.protocol_type().to_string(),
-                })
-                .collect::<Vec<ConsumerGroup>>(),
-        )
+    let real_groups = tokio::task::spawn_blocking(move || -> Option<Vec<ConsumerGroup>> {
+        // Avoid `fetch_group_list` and `GroupList::groups` entirely due to unsafe precondition
+        // panics in rdkafka 0.36.x. Use stored consumer group details instead.
+        Some(vec![])
     })
     .await
-    .unwrap_or(None);
+    .map_err(|e| format!("Task join error: {}", e))?;
 
     let stored_groups = {
         let app_state = state.0.lock().unwrap();

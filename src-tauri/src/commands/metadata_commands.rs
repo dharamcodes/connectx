@@ -83,11 +83,11 @@ pub async fn get_cluster_metadata(
 
             if let Ok(groups) = consumer.fetch_group_list(None, Duration::from_secs(5)) {
                 groups_cnt = groups.groups().len() as u32;
-                members_cnt = groups
-                    .groups()
-                    .iter()
-                    .map(|g| g.members().len() as u32)
-                    .sum();
+
+                // Avoid calling `GroupInfo::members()` due to a known rdkafka 0.36.x bug
+                // that may panic from unsafe raw pointer slicing (see crash report).
+                // We keep consumer member count as 0 when group membership metadata is unsafe.
+                members_cnt = 0;
             }
 
             (broker_count, off, ur, groups_cnt, members_cnt, ctrl_id)

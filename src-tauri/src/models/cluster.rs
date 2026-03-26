@@ -6,6 +6,7 @@ pub enum KafkaAuth {
     None,
     SaslPlain { username: String, password: String },
     SaslScram512 { username: String, password: String },
+    SaslGssapi { principal: String, keytab: Option<String> },
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]

@@ -49,7 +49,7 @@ export const DashboardConnectDialog: React.FC<DashboardConnectDialogProps> = ({
                         <Typography variant="caption" sx={{ fontWeight: 700, color: 'text.secondary', mb: 1, display: 'block', letterSpacing: '0.5px' }}>
                             SELECT TARGET CLUSTER
                         </Typography>
-                        <FormControl fullWidth size="small">
+                        <FormControl fullWidth>
                             <Select
                                 value={selectedBrokerId}
                                 onChange={(e) => onSelectedBrokerIdChange(e.target.value as string)}

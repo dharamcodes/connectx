@@ -42,18 +42,7 @@ export const ClusterConfig: React.FC<ClusterConfigProps> = ({
             height: '100%',
             display: 'flex',
             flexDirection: 'column',
-            position: 'relative',
             overflow: 'hidden',
-            '&::before': {
-                content: '""',
-                position: 'absolute',
-                top: 0,
-                right: 0,
-                width: 100,
-                height: 100,
-                background: `radial-gradient(circle at top right, ${alpha(theme.palette.info.main, 0.08)}, transparent 70%)`,
-                pointerEvents: 'none'
-            }
         }}>
             <CardContent sx={{ p: { xs: 2.5, md: 3 }, flex: 1, display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ display: 'flex', alignItems: 'center', mb: 3 }}>

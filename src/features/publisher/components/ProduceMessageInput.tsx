@@ -101,12 +101,10 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                         value={msgKey}
                         onChange={(e) => onKeyChange(e.target.value)}
                         disabled={isPublishingLoop}
-                        size="small"
                         placeholder="e.g. key_001"
                         InputLabelProps={{ shrink: true }}
                         sx={{
                             '& .MuiInputBase-root': {
-                                height: 44,
                                 borderRadius: 1.5,
                                 fontSize: '0.9rem',
                                 bgcolor: 'action.hover',
@@ -202,24 +200,22 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                                 <Stack key={i} direction="row" spacing={1} alignItems="center">
                                     <TextField
                                         placeholder="Header Key"
-                                        size="small"
                                         value={h.key}
                                         onChange={(e) => onUpdateHeader(i, 'key', e.target.value)}
                                         disabled={isPublishingLoop}
                                         sx={{
                                             flex: 1,
-                                            '& .MuiInputBase-root': { height: 36, borderRadius: 1.5, fontSize: '0.8rem' }
+                                            '& .MuiInputBase-root': { borderRadius: 1.5, fontSize: '0.8rem' }
                                         }}
                                     />
                                     <TextField
                                         placeholder="Value"
-                                        size="small"
                                         value={h.value}
                                         onChange={(e) => onUpdateHeader(i, 'value', e.target.value)}
                                         disabled={isPublishingLoop}
                                         sx={{
                                             flex: 1,
-                                            '& .MuiInputBase-root': { height: 36, borderRadius: 1.5, fontSize: '0.8rem' }
+                                            '& .MuiInputBase-root': { borderRadius: 1.5, fontSize: '0.8rem' }
                                         }}
                                     />
                                     <IconButton size="small" color="error" onClick={() => onRemoveHeader(i)} disabled={isPublishingLoop} sx={{ p: 0.5 }}>
@@ -269,12 +265,11 @@ export const ProduceMessageInput: React.FC<ProduceMessageInputProps> = ({
                                 <Stack direction="row" spacing={2} alignItems="center">
                                     <TextField
                                         type="number"
-                                        size="small"
                                         label="RATE"
                                         value={intervalValue}
                                         disabled={isPublishingLoop}
                                         onChange={(e) => onIntervalValueChange(Math.max(1, parseInt(e.target.value) || 0))}
-                                        sx={{ width: 100, '& .MuiInputBase-root': { height: 40, borderRadius: 1.5 } }}
+                                        sx={{ width: 100, '& .MuiInputBase-root': { borderRadius: 1.5 } }}
                                     />
                                     <Box sx={{ display: 'flex', gap: 0.5, flex: 1 }}>
                                         {(['ms', 's', 'm', 'h'] as const).map((u) => (

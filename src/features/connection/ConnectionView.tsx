@@ -177,12 +177,9 @@ const ConnectionView: React.FC = () => {
                     <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 3, maxWidth: 1200, mx: 'auto', width: '100%' }}>
                         <Box sx={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', mb: 2, mt: 1 }}>
                             <Box>
-                                <Typography variant="h3" fontWeight={900} sx={{
-                                    letterSpacing: '-0.03em',
+                                <Typography variant="h3" fontWeight={700} sx={{
                                     mb: 1,
-                                    background: `linear-gradient(45deg, ${theme.palette.text.primary}, ${theme.palette.primary.main})`,
-                                    WebkitBackgroundClip: 'text',
-                                    WebkitTextFillColor: 'transparent'
+                                    color: 'text.primary'
                                 }}>
                                     BROKER DIRECTORY
                                 </Typography>

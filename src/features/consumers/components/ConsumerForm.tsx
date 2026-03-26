@@ -66,7 +66,7 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                             value={dlgGroup}
                             label="CONSUMER GROUP (OPTIONAL)"
                             onChange={(e: SelectChangeEvent) => onGroupChange(e.target.value)}
-                            sx={{ minHeight: 52 }}
+
                         >
                             <MenuItem value=""><em style={{ opacity: 0.5 }}>— NO GROUP —</em></MenuItem>
                             <MenuItem value="custom" sx={{ color: 'primary.main', fontWeight: 700 }}>+ ENTER CUSTOM NAME...</MenuItem>
@@ -82,14 +82,14 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                         </Select>
                     </FormControl>
                     {dlgGroup === 'custom' && (
-                        <TextField label="GROUP NAME" fullWidth value={dlgCustomGroup} onChange={e => onCustomGroupChange(e.target.value)} placeholder="e.g. debug-group-1" disabled={isConsuming} sx={{ '& .MuiInputBase-root': { minHeight: 48 } }} />
+                        <TextField label="GROUP NAME" fullWidth value={dlgCustomGroup} onChange={e => onCustomGroupChange(e.target.value)} placeholder="e.g. debug-group-1" disabled={isConsuming} />
                     )}
                     <FormControl fullWidth disabled={isConsuming}>
                         <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>TOPICS *</InputLabel>
                         <Select multiple value={dlgTopic as any} label="TOPICS *" onChange={(e: any) => {
                             const { target: { value } } = e;
                             onTopicChange(typeof value === 'string' ? value.split(',') : value);
-                        }} sx={{ minHeight: 52 }}
+                        }}
                             renderValue={(selected: any) => (
                                 <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                                     {selected.map((value: string) => (
@@ -103,14 +103,14 @@ export const ConsumerForm: React.FC<ConsumerFormProps> = ({
                     </FormControl>
                     <FormControl fullWidth disabled={isConsuming}>
                         <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>START OFFSET</InputLabel>
-                        <Select value={dlgOffset} label="START OFFSET" onChange={(e: SelectChangeEvent) => onOffsetChange(e.target.value)} sx={{ minHeight: 52 }}>
+                        <Select value={dlgOffset} label="START OFFSET" onChange={(e: SelectChangeEvent) => onOffsetChange(e.target.value)}>
                             <MenuItem value="latest">LATEST MESSAGES</MenuItem>
                             <MenuItem value="earliest">EARLIEST (BEGINNING)</MenuItem>
                             <MenuItem value="custom">SPECIFIC OFFSET...</MenuItem>
                         </Select>
                     </FormControl>
                     {dlgOffset === 'custom' && (
-                        <TextField label="OFFSET NUMBER" fullWidth value={dlgCustomOffset} onChange={e => onCustomOffsetChange(e.target.value)} placeholder="e.g. 1500" disabled={isConsuming} sx={{ '& .MuiInputBase-root': { minHeight: 48 } }} />
+                        <TextField label="OFFSET NUMBER" fullWidth value={dlgCustomOffset} onChange={e => onCustomOffsetChange(e.target.value)} placeholder="e.g. 1500" disabled={isConsuming} />
                     )}
 
                     {!isConsuming ? (

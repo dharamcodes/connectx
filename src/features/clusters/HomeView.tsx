@@ -62,12 +62,9 @@ const HomeView: React.FC = () => {
             {/* Header Section */}
             <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 4, mt: 1 }}>
                 <Box>
-                    <Typography variant="h3" fontWeight={900} sx={{
-                        letterSpacing: '-0.03em',
+                    <Typography variant="h3" fontWeight={700} sx={{
                         mb: 1,
-                        background: `linear-gradient(45deg, ${theme.palette.text.primary}, ${theme.palette.primary.main})`,
-                        WebkitBackgroundClip: 'text',
-                        WebkitTextFillColor: 'transparent'
+                        color: 'text.primary'
                     }}>
                         Your Clusters
                     </Typography>

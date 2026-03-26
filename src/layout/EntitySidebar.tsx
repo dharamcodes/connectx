@@ -95,7 +95,6 @@ const EntitySidebar: React.FC = () => {
             <Box sx={{ px: 1.5, pb: 1 }}>
                 <TextField
                     fullWidth
-                    size="small"
                     placeholder="Search entities..."
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -105,7 +104,7 @@ const EntitySidebar: React.FC = () => {
                                 <SearchIcon sx={{ fontSize: 16, color: 'text.disabled' }} />
                             </InputAdornment>
                         ),
-                        sx: { fontSize: '0.75rem', height: 32, borderRadius: 1.5 }
+                        sx: { fontSize: '0.75rem', borderRadius: 1.5 }
                     }}
                 />
             </Box>

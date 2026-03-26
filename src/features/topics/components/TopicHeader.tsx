@@ -28,7 +28,6 @@ export const TopicHeader: React.FC<TopicHeaderProps> = ({
                 sx={{
                     width: { xs: '100%', md: 320 },
                     '& .MuiInputBase-root': {
-                        height: 40,
                         backgroundColor: 'background.paper',
                         borderRadius: 2,
                         fontSize: '0.875rem'

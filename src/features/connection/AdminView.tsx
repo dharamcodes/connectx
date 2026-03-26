@@ -31,21 +31,18 @@ interface ActionCardProps {
 }
 
 const ActionCard: React.FC<ActionCardProps> = ({ title, description, icon, color, onClick, actionText }) => {
-    const theme = useTheme();
     return (
         <Card
             onClick={onClick}
             sx={{
                 p: 2.5, height: '100%', display: 'flex', flexDirection: 'column', cursor: 'pointer',
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                border: '1px solid', borderColor: alpha(theme.palette.divider, 0.1),
-                background: theme.palette.mode === 'dark'
-                    ? `linear-gradient(135deg, ${alpha(color, 0.05)} 0%, ${alpha(theme.palette.background.paper, 0.5)} 100%)`
-                    : `linear-gradient(135deg, ${alpha(color, 0.02)} 0%, ${theme.palette.background.paper} 100%)`,
+                transition: 'none',
+                border: '1px solid', borderColor: 'divider',
+                bgcolor: 'background.paper',
+                boxShadow: 'none',
                 '&:hover': {
-                    transform: 'translateY(-4px)',
-                    borderColor: alpha(color, 0.4),
-                    boxShadow: `0 12px 30px -10px ${alpha(color, 0.2)}`
+                    borderColor: color,
+                    bgcolor: alpha(color, 0.04),
                 }
             }}
         >
@@ -55,25 +52,24 @@ const ActionCard: React.FC<ActionCardProps> = ({ title, description, icon, color
             }}>
                 {icon}
             </Box>
-            <Typography variant="h6" fontWeight={800} gutterBottom>{title}</Typography>
+            <Typography variant="h6" fontWeight={600} gutterBottom>{title}</Typography>
             <Typography variant="body2" color="text.secondary" sx={{ mb: 3, flex: 1 }}>{description}</Typography>
             <Button
                 fullWidth
                 variant="outlined"
                 size="small"
                 sx={{
-                    borderWidth: '2px !important',
-                    borderColor: alpha(color, 0.2),
-                    color: color,
-                    fontWeight: 800,
-                    textTransform: 'uppercase',
-                    fontSize: '0.65rem',
-                    letterSpacing: '0.05em',
-                    transition: 'all 0.2s ease',
+                    borderColor: 'divider',
+                    color: 'text.primary',
+                    fontWeight: 600,
+                    textTransform: 'none',
+                    fontSize: '0.85rem',
+                    boxShadow: 'none',
                     '&:hover': {
                         borderColor: color,
-                        bgcolor: alpha(color, 0.08),
-                        boxShadow: `0 4px 12px ${alpha(color, 0.2)}`
+                        bgcolor: alpha(color, 0.04),
+                        color: color,
+                        boxShadow: 'none',
                     }
                 }}
             >
@@ -178,9 +174,9 @@ const AdminView: React.FC = () => {
                 <Stack direction="row" spacing={2.5} alignItems="center">
                     <Box sx={{
                         p: 1.5, borderRadius: 2.5,
-                        background: `linear-gradient(135deg, ${theme.palette.primary.main}, ${theme.palette.secondary.main})`,
-                        display: 'flex', color: 'white',
-                        boxShadow: `0 8px 16px ${alpha(theme.palette.primary.main, 0.3)}`
+                        bgcolor: 'primary.main',
+                        display: 'flex', color: 'primary.contrastText',
+                        boxShadow: 'none'
                     }}>
                         <ToolsIcon sx={{ fontSize: 28 }} />
                     </Box>

@@ -38,28 +38,19 @@ export const ClusterCard: React.FC<ClusterCardProps> = ({
 
     return (
         <Card
-            elevation={isActive ? 8 : 2}
+            elevation={isActive ? 2 : 0}
             sx={{
                 position: 'relative',
                 borderRadius: 4,
                 overflow: 'hidden',
-                transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-                bgcolor: theme.palette.mode === 'dark'
-                    ? alpha(isActive ? theme.palette.success.main : theme.palette.background.paper, isActive ? 0.05 : 0.6)
-                    : alpha(isActive ? theme.palette.success.main : theme.palette.background.paper, isActive ? 0.05 : 0.8),
-                backdropFilter: 'blur(10px)',
+                bgcolor: 'background.paper',
                 border: '1px solid',
-                borderColor: isActive
-                    ? alpha(theme.palette.success.main, 0.5)
-                    : alpha(theme.palette.divider, 0.8),
+                borderColor: isActive ? 'success.main' : 'divider',
                 ...(isEditing && {
-                    borderColor: alpha(theme.palette.primary.main, 0.5),
-                    boxShadow: `0 0 0 4px ${alpha(theme.palette.primary.main, 0.1)}`
+                    borderColor: 'primary.main',
                 }),
                 '&:hover': {
-                    transform: 'translateY(-4px)',
-                    boxShadow: `0 12px 24px -10px ${alpha(isActive ? theme.palette.success.main : theme.palette.primary.main, 0.3)}`,
-                    borderColor: isActive ? theme.palette.success.main : alpha(theme.palette.primary.main, 0.5),
+                    borderColor: isActive ? 'success.main' : 'primary.main',
                 }
             }}
         >
@@ -67,9 +58,7 @@ export const ClusterCard: React.FC<ClusterCardProps> = ({
             <Box sx={{
                 height: 4,
                 width: '100%',
-                background: isActive
-                    ? `linear-gradient(90deg, ${theme.palette.success.main}, ${theme.palette.success.light})`
-                    : `linear-gradient(90deg, ${envPalette.main}, ${envPalette.light})`
+                bgcolor: isActive ? 'success.main' : envPalette.main
             }} />
 
             <CardContent sx={{ p: 3, pt: 2.5, '&:last-child': { pb: 3 } }}>

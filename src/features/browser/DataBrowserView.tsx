@@ -182,7 +182,6 @@ const DataBrowserView: React.FC = () => {
                     </Typography>
                 </Stack>
                 <TextField
-                    size="small"
                     fullWidth
                     placeholder="Search topics..."
                     value={topicSearch}
@@ -299,7 +298,7 @@ const DataBrowserView: React.FC = () => {
                                     </Box>
 
                                     <Stack direction="row" spacing={1.5} alignItems="center" flexWrap="wrap" sx={{ flex: 1, gap: { xs: 1.5, md: 0 } }}>
-                                        <FormControl size="small" sx={{ minWidth: 120 }}>
+                                        <FormControl sx={{ minWidth: 120 }}>
                                             <InputLabel sx={{ fontSize: '0.8rem', fontWeight: 600 }}>PARTITION</InputLabel>
                                             <Select
                                                 value={partition}
@@ -315,7 +314,7 @@ const DataBrowserView: React.FC = () => {
                                             </Select>
                                         </FormControl>
 
-                                        <FormControl size="small" sx={{ minWidth: 130 }}>
+                                        <FormControl sx={{ minWidth: 130 }}>
                                             <InputLabel sx={{ fontSize: '0.8rem', fontWeight: 600 }}>STARTING OFFSET</InputLabel>
                                             <Select
                                                 value={offsetType}
@@ -332,7 +331,6 @@ const DataBrowserView: React.FC = () => {
                                         {offsetType === 'custom' && (
                                             <TextField
                                                 label="INDEX #"
-                                                size="small"
                                                 value={customOffset}
                                                 onChange={(e) => setCustomOffset(e.target.value)}
                                                 type="number"
@@ -343,7 +341,6 @@ const DataBrowserView: React.FC = () => {
                                         )}
 
                                         <TextField
-                                            size="small"
                                             placeholder="SEARCH BY KEY OR PAYLOAD..."
                                             value={searchQuery}
                                             onChange={(e) => setSearchQuery(e.target.value)}

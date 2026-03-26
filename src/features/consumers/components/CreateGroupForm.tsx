@@ -47,7 +47,7 @@ export const CreateGroupForm: React.FC<CreateGroupFormProps> = ({
                         value={cgGroupId}
                         onChange={e => onGroupIdChange(e.target.value)}
                         placeholder="e.g. analytics-consumers"
-                        sx={{ '& .MuiInputBase-root': { minHeight: 52 } }}
+
                     />
                     <FormControl fullWidth>
                         <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>TOPICS</InputLabel>
@@ -69,7 +69,7 @@ export const CreateGroupForm: React.FC<CreateGroupFormProps> = ({
                                 }
                                 return '';
                             }}
-                            sx={{ minHeight: 52 }}
+
                         >
                             {topics.map((t) => (
                                 <MenuItem key={t.name} value={t.name}>
@@ -81,7 +81,7 @@ export const CreateGroupForm: React.FC<CreateGroupFormProps> = ({
                     </FormControl>
                     <FormControl fullWidth>
                         <InputLabel sx={{ bgcolor: 'background.paper', px: 1 }}>PROTOCOL</InputLabel>
-                        <Select value={cgProtocol} label="PROTOCOL" onChange={(e: SelectChangeEvent) => onProtocolChange(e.target.value)} sx={{ minHeight: 52 }}>
+                        <Select value={cgProtocol} label="PROTOCOL" onChange={(e: SelectChangeEvent) => onProtocolChange(e.target.value)}>
                             <MenuItem value="roundrobin">ROUND ROBIN</MenuItem>
                             <MenuItem value="range">RANGE</MenuItem>
                             <MenuItem value="sticky">STICKY</MenuItem>

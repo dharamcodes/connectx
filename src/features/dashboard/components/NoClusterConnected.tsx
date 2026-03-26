@@ -1,5 +1,5 @@
 import React from 'react';
-import { Box, Typography, Button, useTheme, alpha } from '@mui/material';
+import { Box, Typography, Button } from '@mui/material';
 import { StorageRounded as ClusterIcon, CloudQueueRounded as CloudIcon } from '@mui/icons-material';
 
 interface NoClusterConnectedProps {
@@ -7,7 +7,6 @@ interface NoClusterConnectedProps {
 }
 
 export const NoClusterConnected: React.FC<NoClusterConnectedProps> = ({ onConnect }) => {
-    const theme = useTheme();
     return (
         <Box sx={{
             height: '100%',
@@ -20,30 +19,15 @@ export const NoClusterConnected: React.FC<NoClusterConnectedProps> = ({ onConnec
             bgcolor: 'transparent',
         }}>
             <Box sx={{
-                position: 'relative',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                mb: 3,
-                animation: 'float 6s ease-in-out infinite',
-                '@keyframes float': {
-                    '0%, 100%': { transform: 'translateY(0)' },
-                    '50%': { transform: 'translateY(-10px)' },
-                }
+                display: 'flex', alignItems: 'center', justifyItems: 'center',
+                mb: 3
             }}>
                 <Box sx={{
-                    position: 'absolute',
-                    width: 100, height: 100, borderRadius: '50%',
-                    background: `radial-gradient(circle, ${alpha(theme.palette.primary.main, 0.4)} 0%, transparent 70%)`,
-                    filter: 'blur(15px)',
-                    zIndex: 0,
-                }} />
-                <Box sx={{
                     width: 72, height: 72, borderRadius: 4,
-                    bgcolor: alpha(theme.palette.background.paper, 0.8),
-                    backdropFilter: 'blur(10px)',
-                    border: `1px solid ${alpha(theme.palette.primary.main, 0.2)}`,
-                    boxShadow: `0 8px 32px ${alpha(theme.palette.primary.main, 0.15)}`,
+                    bgcolor: 'background.paper',
+                    border: '1px solid', borderColor: 'divider',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    zIndex: 1,
+                    position: 'relative', zIndex: 1
                 }}>
                     <ClusterIcon sx={{ fontSize: 36, color: 'primary.main' }} />
                 </Box>

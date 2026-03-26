@@ -146,6 +146,20 @@ export const KafkaProvider: React.FC<{ children: ReactNode }> = ({ children }) =
     const consumerPollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const activeSessionRef = useRef(0);
 
+    // ── Cleanup on window close ───────────────────────────────────────────
+    React.useEffect(() => {
+        const cleanup = () => {
+            // Stop consumer polling
+            if (consumerPollRef.current) {
+                clearTimeout(consumerPollRef.current);
+                consumerPollRef.current = null;
+            }
+            activeSessionRef.current++;
+        };
+        window.addEventListener('beforeunload', cleanup);
+        return () => window.removeEventListener('beforeunload', cleanup);
+    }, []);
+
     // Metrics helpers
     const lastTotalMessagesRef = useRef<number | null>(null);
     const lastFetchTimeRef = useRef<number | null>(null);

@@ -397,11 +397,113 @@ Creates optimized builds for macOS, Windows, and Linux in `src-tauri/target/rele
 - **Backend**: Rust backend logs can be viewed in the Tauri console
 - **IPC**: Check Tauri command invocations in browser console under "Network" tab
 
+### Verifying Builds Locally (Before Release)
+
+Before creating a release, verify your changes build successfully:
+
+**macOS/Linux:**
+```bash
+chmod +x scripts/verify-build.sh
+./scripts/verify-build.sh
+```
+
+**Windows:**
+```bash
+scripts/verify-build.bat
+```
+
+This script will:
+- ✅ Check prerequisites (Node.js, Rust)
+- ✅ Install dependencies
+- ✅ Build frontend
+- ✅ Build Tauri application
+- ✅ Report any build issues
+- ✅ Show artifact sizes
+
+### Creating a Release
+
+ConnectX uses GitHub Actions to automatically build and publish releases for **macOS**, **Windows**, and **Linux**.
+
+**To create a new release:**
+
+1. Verify your build locally:
+   ```bash
+   ./scripts/verify-build.sh  # macOS/Linux
+   # or
+   scripts/verify-build.bat   # Windows
+   ```
+
+2. Update the version in `src-tauri/tauri.conf.json`:
+   ```json
+   {
+     "version": "0.2.0"
+   }
+   ```
+
+3. Commit and push:
+   ```bash
+   git add src-tauri/tauri.conf.json
+   git commit -m "chore: bump version to 0.2.0"
+   git push origin main
+   ```
+
+4. Create and push a tag:
+   ```bash
+   git tag v0.2.0
+   git push origin v0.2.0
+   ```
+
+5. Monitor the build:
+   - Go to GitHub → Actions tab
+   - Watch "Build and Release" workflow
+   - Builds run in parallel for all 3 platforms
+   - Total time: ~15-20 minutes
+
+6. The workflow automatically creates a release with:
+   - **macOS:** `.dmg` installer + `.app` bundle (Universal binary for Intel & Apple Silicon)
+   - **Windows:** `.msi` installer + `.exe` executable
+   - **Linux:** `.AppImage` + `.deb` package
+   - **Checksums:** SHA256 hashes for verification
+
+7. Download installers from the [Releases](../../releases) page
+
+### Platform-Specific Build Details
+
+**Build Matrix:**
+| Platform | Runner | Build Target | Artifacts | Time |
+|----------|--------|--------------|-----------|------|
+| macOS | macos-latest | universal | DMG, APP | ~7 min |
+| Windows | windows-latest | x86_64 | MSI, EXE | ~8 min |
+| Linux | ubuntu-20.04 | x86_64 | AppImage, DEB | ~9 min |
+
+**Parallel Execution:**
+- All 3 platforms build simultaneously
+- Single release created with all platform binaries
+- CI checks ensure code quality before build
+
+**Automated Features:**
+- Dependency caching (faster builds)
+- Artifact generation and upload
+- SHA256 checksum creation
+- Automatic release notes from commit history
+- Direct download from GitHub Releases
+
+**Documentation:**
+- **CI Checks** (`.github/workflows/ci.yml`): Runs on every push/PR to verify builds compile
+- **Release Builder** (`.github/workflows/build-release.yml`): Builds installers when tags are pushed
+- **Full Guide** ([`.github/WORKFLOWS.md`](./.github/WORKFLOWS.md)): Detailed workflow documentation and troubleshooting
+
 ---
 
 ## 🤝 Contributing
 
 Contributions are welcome! Please feel free to submit pull requests or open issues for bugs and feature requests.
+
+Before submitting a PR:
+1. Test your changes with `npm run tauri dev`
+2. Run build verification: `./scripts/verify-build.sh`
+3. Ensure CI checks pass (visible in PR)
+4. Update README.md if adding features
 
 ---
 

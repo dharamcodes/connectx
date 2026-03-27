@@ -1,7 +1,7 @@
 import React from 'react';
 import {
     Card, CardContent, Stack, FormControl, InputLabel,
-    Select, MenuItem, SelectChangeEvent, Chip, Box, alpha, Typography, Divider, useTheme
+    Select, MenuItem, SelectChangeEvent, Chip, Box, alpha, Divider, useTheme
 } from '@mui/material';
 import { Topic, COMPRESSIONS } from '../types';
 

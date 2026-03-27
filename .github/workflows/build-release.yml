@@ -84,6 +84,45 @@ jobs:
             libssl-dev \
             libayatana-appindicator3-dev
 
+      - name: Install Windows build tools
+        if: matrix.platform == 'Windows'
+        shell: powershell
+        run: |
+          Write-Output "Installing CMake and Perl for Windows build..."
+          
+          # Use Windows Package Manager (WinGet) or Scoop if available, fallback to Chocolatey
+          try {
+            # Try installing with winget (usually available on Windows-latest runners)
+            winget install -e --id Kitware.CMake -h | Write-Output
+            winget install -e --id StrawberryPerl.StrawberryPerl -h | Write-Output
+            Write-Output "✓ Installed via winget"
+          }
+          catch {
+            Write-Output "winget not available, trying Chocolatey..."
+            
+            # Fall back to Chocolatey
+            if (-not (Test-Path "C:\ProgramData\chocolatey\choco.exe")) {
+              Write-Output "Installing Chocolatey..."
+              [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
+              iex ((New-Object System.Net.WebClient).DownloadString('https://community.chocolatey.org/install.ps1'))
+            }
+            
+            choco install -y cmake strawberryperl 2>&1 | Write-Output
+            Write-Output "✓ Installed via Chocolatey"
+          }
+          
+          # Add to PATH if not already there
+          $env:PATH += ";C:\Program Files\CMake\bin"
+          if (Get-Command cmake -ErrorAction SilentlyContinue) {
+            Write-Output "✓ CMake available"
+            cmake --version
+          }
+          
+          if (Get-Command perl -ErrorAction SilentlyContinue) {
+            Write-Output "✓ Perl available"
+            perl --version | Select-Object -First 2
+          }
+
       - name: Install frontend dependencies
         run: npm ci
 
@@ -103,7 +142,21 @@ jobs:
         shell: bash
 
       - name: Build Tauri app for ${{ matrix.platform }}
+        env:
+          CARGO_BUILD_JOBS: 4
+          RUST_BACKTRACE: 1
+          # Windows-specific environment for rdkafka build
+          LIBRDKAFKA_STATIC: 1
+          CARGO_NET_RETRY: 5
         run: npm run tauri build -- ${{ matrix.args }}
+        continue-on-error: false
+
+      - name: Windows build retry (if failed)
+        if: failure() && matrix.platform == 'Windows'
+        run: |
+          echo "⚠️ Windows build failed, attempting cleanup and retry..."
+          npm run tauri build -- ${{ matrix.args }}
+        continue-on-error: true
 
       - name: Check build artifacts
         run: |
